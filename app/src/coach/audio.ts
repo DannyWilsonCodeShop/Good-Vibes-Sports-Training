@@ -1,7 +1,8 @@
 /**
  * Beeps (Web Audio) and voice (native text-to-speech on iPhone, Web Speech in the browser).
- * Voice uses the iOS "playback" audio session, so it plays with the ringer switch on silent and
- * ducks music that is already playing.
+ * On iPhone the app's audio session is set in AppDelegate.swift (.playback + .mixWithOthers), so the
+ * coach plays over Spotify / Apple Music without pausing it and works with the ringer on silent.
+ * (The text-to-speech plugin's own `category` option is ignored by its iOS code.)
  */
 import { QueueStrategy, TextToSpeech } from '@capacitor-community/text-to-speech';
 import { isNative } from '../native';
