@@ -263,6 +263,81 @@ EX["calf-raises"] = {
 }
 
 
+# ---------------------------------------------------------------- basketball
+BALL = "#eb8121"
+
+
+def ball(c, r=10):
+    x, y = c
+    return (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{BALL}"/>'
+            f'<path d="M{x - r:.1f} {y:.1f} h{2 * r}" stroke="#7c2d12" stroke-width="1.6"/>'
+            f'<path d="M{x:.1f} {y - r:.1f} v{2 * r}" stroke="#7c2d12" stroke-width="1.6"/>'
+            f'<path d="M{x - r * 0.7:.1f} {y - r * 0.7:.1f} q{r * 0.55:.1f} {r * 0.7:.1f} 0 {r * 1.4:.1f}" fill="none" stroke="#7c2d12" stroke-width="1.4"/>'
+            f'<path d="M{x + r * 0.7:.1f} {y - r * 0.7:.1f} q{-r * 0.55:.1f} {r * 0.7:.1f} 0 {r * 1.4:.1f}" fill="none" stroke="#7c2d12" stroke-width="1.4"/>')
+
+
+def hoop(x=178):
+    return (line((x + 14, -14), (x + 14, GROUND), GEAR, 5)
+            + f'<rect x="{x + 6}" y="-14" width="5" height="34" rx="1.5" fill="#cbd5e1"/>'
+            + line((x - 18, 14), (x + 6, 14), BALL, 3.5)
+            + f'<path d="M{x - 16} 15 l4 14 h12 l4 -14" fill="none" stroke="#cbd5e1" stroke-width="1.4"/>')
+
+
+def with_ball(extra=None):
+    """Gear function: draws the ball at pose['_ball'] (plus optional extra gear)."""
+    def gear(pose):
+        return (extra(pose) if extra else "") + (ball(pose["_ball"]) if "_ball" in pose else "")
+    return gear
+
+
+_ready = dict(head=(100, 28), neck=(100, 42), shoulder=(100, 48), hip=(98, 102),
+              knee=(108, 140), foot=(100, 180), toe=(116, 181), f_knee=(94, 140), f_foot=(86, 180))
+
+EX["form-shooting"] = {
+    "name": "Form Shooting",
+    "gear": with_ball(),
+    "start": {**_ready, "hip": (96, 104), "knee": (110, 140), "f_knee": (96, 142),
+              "elbow": (112, 66), "hand": (110, 40), "f_elbow": (108, 76), "f_hand": (116, 46), "_ball": (113, 30)},
+    "end": {**_ready, "head": (100, 24), "neck": (100, 38), "shoulder": (100, 44), "hip": (100, 98),
+            "knee": (102, 138), "foot": (102, 176), "toe": (118, 178), "f_knee": (98, 138), "f_foot": (92, 176),
+            "elbow": (114, 20), "hand": (126, 2), "f_elbow": (112, 40), "f_hand": (122, 30), "_ball": (150, -6), "face": 1},
+    "front": True,
+}
+
+EX["chest-pass"] = {
+    "name": "Chest Pass",
+    "gear": with_ball(),
+    "start": {**_ready, "elbow": (92, 84), "hand": (114, 76), "f_elbow": (96, 86), "f_hand": (116, 78), "_ball": (124, 74)},
+    "end": {**_ready, "head": (106, 30), "neck": (104, 44), "shoulder": (104, 50), "hip": (96, 102),
+            "knee": (118, 140), "foot": (126, 180), "toe": (142, 181), "f_knee": (90, 140), "f_foot": (78, 180),
+            "elbow": (128, 62), "hand": (150, 64), "f_elbow": (126, 66), "f_hand": (148, 68), "_ball": (176, 66)},
+    "front": True,
+}
+
+_low = dict(head=(104, 42), neck=(102, 56), shoulder=(102, 62), hip=(92, 112),
+            knee=(118, 140), foot=(110, 180), toe=(126, 181), f_knee=(78, 144), f_foot=(76, 180))
+EX["crossover"] = {
+    "name": "Crossover",
+    "gear": with_ball(),
+    "start": {**_low, "elbow": (120, 96), "hand": (132, 124), "f_elbow": (88, 92), "f_hand": (84, 112), "_ball": (136, 156)},
+    "end": {**_low, "elbow": (110, 96), "hand": (112, 124), "f_elbow": (80, 96), "f_hand": (70, 124), "_ball": (66, 156)},
+    "front": True,
+}
+
+EX["layup"] = {
+    "name": "Right-Hand Layup",
+    "gear": with_ball(lambda pose: hoop()),
+    "start": {**_ready, "head": (70, 28), "neck": (70, 42), "shoulder": (70, 48), "hip": (68, 100),
+              "knee": (86, 128), "foot": (80, 168), "toe": (96, 170), "f_knee": (60, 140), "f_foot": (48, 178),
+              "elbow": (82, 74), "hand": (92, 62), "f_elbow": (80, 78), "f_hand": (92, 70), "_ball": (100, 64)},
+    "end": {**_ready, "head": (126, 6), "neck": (124, 20), "shoulder": (124, 26), "hip": (118, 80),
+            "knee": (140, 102), "foot": (134, 138), "toe": (148, 140), "f_knee": (114, 120), "f_foot": (106, 156),
+            "elbow": (138, 4), "hand": (150, -10), "f_elbow": (132, 30), "f_hand": (140, 22), "_ball": (158, -16)},
+    "air": True,
+    "front": True,
+}
+
+
 def panel(ex, which, ox):
     pose = ex[which]
     parts = [f'<g transform="translate({ox},0)">', floor(), ex["gear"](pose)]
@@ -278,6 +353,8 @@ def panel(ex, which, ox):
         parts.append(dumbbell(pose["hand"]))
     else:
         parts.append(figure(pose))
+    if ex.get("front") and "_ball" in pose:
+        parts.append(ball(pose["_ball"]))  # ball in front of the hands
     if ex.get("air") and which == "end":
         parts.append(f'<path d="M86 172 q14 -10 28 0" fill="none" stroke="#475569" stroke-width="3" stroke-dasharray="4 4"/>')
     label = "START" if which == "start" else "END"
