@@ -89,8 +89,9 @@ export class GoodVibesStack extends Stack {
 
     const api = new HttpApi(this, 'Api', {
       corsPreflight: {
+        // The iOS app sends requests through native HTTP (CapacitorHttp), so it needs no CORS origin here.
         allowOrigins: [siteUrl, 'http://localhost:5173', 'http://localhost:5199'],
-        allowMethods: [CorsHttpMethod.GET, CorsHttpMethod.POST, CorsHttpMethod.OPTIONS],
+        allowMethods: [CorsHttpMethod.GET, CorsHttpMethod.POST, CorsHttpMethod.DELETE, CorsHttpMethod.OPTIONS],
         allowHeaders: ['authorization', 'content-type'],
         maxAge: Duration.hours(1),
       },
@@ -100,6 +101,9 @@ export class GoodVibesStack extends Stack {
     });
     const integration = new HttpLambdaIntegration('ApiIntegration', fn);
     api.addRoutes({ path: '/items', methods: [HttpMethod.GET, HttpMethod.POST], integration, authorizer });
+    // In-app account deletion (App Store guideline 5.1.1(v)): removes all of the caller's data.
+    // The app then deletes the Cognito user itself with its access token.
+    api.addRoutes({ path: '/account', methods: [HttpMethod.DELETE], integration, authorizer });
 
     // ---------- Deploy the built web app + runtime config ----------
     const config = {

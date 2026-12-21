@@ -21,9 +21,14 @@ export interface Settings {
   jumpRun: number;
   /** Workouts per week to aim for (any type). */
   weeklyGoal: number;
+  /** Audio coach: spoken call-outs and beeps. */
+  voice: boolean;
+  beeps: boolean;
+  /** Break between strength sets and exercises, in seconds (0 = off). */
+  restSec: number;
 }
 
-export const DEFAULT_SETTINGS: Settings = { unit: 'lb', goal: 'strength', barWeight: 45, jumpRun: 1, weeklyGoal: 5 };
+export const DEFAULT_SETTINGS: Settings = { unit: 'lb', goal: 'strength', barWeight: 45, jumpRun: 1, weeklyGoal: 5, voice: true, beeps: true, restSec: 90 };
 
 export type SyncState = 'idle' | 'syncing' | 'offline' | 'error';
 
@@ -141,6 +146,12 @@ export function useAppData(user: User, onSessionExpired: () => void) {
 }
 
 export type AppData = ReturnType<typeof useAppData>;
+
+/** Remove everything stored on this device for a user. */
+export function clearLocalData(sub: string): void {
+  const prefix = `gv.${sub}.`;
+  for (const k of Object.keys(localStorage)) if (k.startsWith(prefix)) localStorage.removeItem(k);
+}
 
 export function newId(): string {
   return crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;

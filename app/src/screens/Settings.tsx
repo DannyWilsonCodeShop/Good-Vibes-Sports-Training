@@ -4,9 +4,11 @@ import { STEP, type Unit } from '../engine/weightEngine';
 import { todayLocal } from '../format';
 import type { AppData } from '../store';
 import { TRACKING_NOTICE } from '../legal';
+import { DeleteAccount } from './DeleteAccount';
+import { speak, unlockAudio } from '../coach/audio';
 import { GoalPicker } from './WeeklyGoal';
 
-export function SettingsScreen({ data, onSignOut }: { data: AppData; onSignOut: () => void }) {
+export function SettingsScreen({ data, onSignOut, onDeleted }: { data: AppData; onSignOut: () => void; onDeleted: () => void }) {
   const { settings, setSettings, active, sync, user, sessions, heights } = data;
   const [exportMsg, setExportMsg] = useState<string | null>(null);
   const finished = sessions.filter((s) => s.finishedAt).length;
@@ -39,6 +41,40 @@ export function SettingsScreen({ data, onSignOut }: { data: AppData; onSignOut: 
 
       <div className="caps section-title">Weekly goal</div>
       <GoalPicker value={settings.weeklyGoal} onPick={(n) => setSettings({ ...settings, weeklyGoal: n })} />
+
+      <div className="caps section-title">Audio coach</div>
+      <div className="switch-row">
+        <span>
+          Voice call-outs
+          <div className="muted tiny">Exercise names, sets, weights, breaks</div>
+        </span>
+        <button
+          className={`switch ${settings.voice ? 'on' : ''}`}
+          aria-label="Voice call-outs"
+          onClick={() => {
+            unlockAudio();
+            const voice = !settings.voice;
+            setSettings({ ...settings, voice });
+            if (voice) speak('Voice on.');
+          }}
+        />
+      </div>
+      <div className="switch-row">
+        <span>
+          Beeps
+          <div className="muted tiny">3-2-1 countdowns and go</div>
+        </span>
+        <button className={`switch ${settings.beeps ? 'on' : ''}`} aria-label="Beeps" onClick={() => { unlockAudio(); setSettings({ ...settings, beeps: !settings.beeps }); }} />
+      </div>
+      <div className="muted small" style={{ margin: '14px 0 8px' }}>Break between strength sets</div>
+      <div className="segmented">
+        {[0, 60, 90, 120, 180].map((sec) => (
+          <button key={sec} className={settings.restSec === sec ? 'active' : ''} onClick={() => setSettings({ ...settings, restSec: sec })}>
+            <strong>{sec === 0 ? 'Off' : sec < 120 ? `${sec}s` : `${sec / 60}m`}</strong>
+          </button>
+        ))}
+      </div>
+      <p className="muted tiny">Plyometrics uses its program timing: up to 2:00 between sets, none between exercises.</p>
 
       <div className="caps section-title">Export all records</div>
       <div className="card">
@@ -103,6 +139,16 @@ export function SettingsScreen({ data, onSignOut }: { data: AppData; onSignOut: 
 
       <div className="caps section-title">About</div>
       <p className="muted small">{TRACKING_NOTICE}</p>
+      <p className="small">
+        <a className="link" href="https://dezxq17lmelb4.cloudfront.net/privacy.html" target="_blank" rel="noreferrer">
+          Privacy policy
+        </a>
+        {' · '}
+        <a className="link" href="https://dezxq17lmelb4.cloudfront.net/support.html" target="_blank" rel="noreferrer">
+          Support
+        </a>
+      </p>
+      <DeleteAccount data={data} onDeleted={onDeleted} />
     </>
   );
 }

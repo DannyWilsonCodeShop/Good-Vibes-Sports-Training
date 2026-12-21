@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
-import { JUMP_EXERCISES, JUMP_REST_LIMIT_SEC } from '../data/plyometrics';
+import { useEffect, useRef, useState } from 'react';
+import { beep, speak, stopSpeaking, unlockAudio, type BeepKind } from '../coach/audio';
+import { allDonePhrase, introPhrase, noRestPhrase, restPhrase, skipPhrase, startPhrase } from '../coach/phrases';
 import { COACHING_KEYS, HOOPS_SECTIONS } from '../data/basketball';
 import { EXERCISE_BY_ID } from '../data/exercises';
-import { recommendAfter, startFor } from '../engine/session';
+import { JUMP_EXERCISES, JUMP_REST_LIMIT_SEC } from '../data/plyometrics';
+import { recommendAfter, startFor, suggestedWeight } from '../engine/session';
 import type { LoggedSet, Session, SessionItem } from '../engine/types';
 import {
   currentIndex,
@@ -19,6 +21,7 @@ import {
 } from '../engine/wizard';
 import { GOALS, STEP, classify, perSide, type Recommendation, type RepRange, type Unit } from '../engine/weightEngine';
 import { fmtClock, fmtDayShort } from '../format';
+import { cancelRestReminder, scheduleRestReminder, setKeepAwake, tapHaptic } from '../native';
 import type { AppData } from '../store';
 
 export function useNow(ms = 1000): number {
@@ -28,6 +31,19 @@ export function useNow(ms = 1000): number {
     return () => clearInterval(t);
   }, [ms]);
   return now;
+}
+
+export interface Coach {
+  say: (text: string) => void;
+  tone: (kind: BeepKind) => void;
+}
+
+export function useCoach(data: AppData): Coach {
+  const { voice, beeps } = data.settings;
+  return {
+    say: (t) => voice && speak(t),
+    tone: (k) => beeps && beep(k),
+  };
 }
 
 interface Props {
@@ -40,7 +56,8 @@ interface Props {
 }
 
 export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress }: Props) {
-  const now = useNow();
+  const now = useNow(250);
+  const coach = useCoach(data);
   const [sheet, setSheet] = useState<'list' | 'exit' | null>(null);
   const update = (s: Session) => data.setActive(s);
   const idx = currentIndex(session);
@@ -48,13 +65,130 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
   const total = totalSets(session);
   const done = total - setsLeft(session);
   const clock = item ? liveActiveSec(session, idx, now) : (now - Date.parse(session.startedAt)) / 1000;
+  const soundOn = data.settings.voice || data.settings.beeps;
+
+  const intro = (s: Session, i = currentIndex(s)) => (i === -1 ? '' : introPhrase(s, i, suggestedWeight(data.sessions, s, i).weight));
+  const announce = (s: Session, prefix = '') => {
+    if (currentIndex(s) === -1) {
+      coach.tone('done');
+      coach.say(allDonePhrase);
+    } else coach.say(`${prefix}${intro(s)}`);
+  };
+
+  // Screen awake + opening call-out (once per workout screen, even if React re-runs effects).
+  const opened = useRef(false);
+  useEffect(() => {
+    setKeepAwake(true);
+    if (!session.rest && !opened.current) {
+      opened.current = true;
+      const resumed = session.items.some((i) => i.sets.length > 0);
+      coach.say(`${startPhrase(session, resumed)} ${intro(session)}`);
+    }
+    return () => {
+      setKeepAwake(false);
+      stopSpeaking();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Break countdown: "10 seconds", 3-2-1 beeps, then "Go" with the next set.
+  const lastCue = useRef<number | null>(null);
+  const rest = session.rest;
+  const remaining = rest ? Math.max(0, Math.ceil((rest.until - now) / 1000)) : 0;
+  useEffect(() => {
+    if (!rest) {
+      lastCue.current = null;
+      return;
+    }
+    if (remaining <= 0) {
+      const next = { ...session, rest: undefined };
+      update(next);
+      cancelRestReminder();
+      coach.tone('go');
+      announce(next, 'Go. ');
+      return;
+    }
+    if (remaining !== lastCue.current) {
+      lastCue.current = remaining;
+      if (remaining === 10 && rest.total > 15) coach.say('10 seconds');
+      if (remaining <= 3) coach.tone('tick');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [remaining, rest?.until]);
+
+  function onLog(set: Omit<LoggedSet, 'at'>) {
+    unlockAudio();
+    tapHaptic();
+    const t = Date.now();
+    const next: Session = { ...logSet(session, set, t), rest: undefined };
+    const ni = currentIndex(next);
+    const cur = session.items[idx];
+    let restSec = 0;
+    let program = false;
+    if (ni !== -1) {
+      if (session.type === 'jump' && ni === idx) {
+        restSec = JUMP_REST_LIMIT_SEC; // program: up to 2:00 between sets, none between exercises
+        program = true;
+      } else if (session.type === 'strength' && data.settings.restSec > 0 && cur.tracking !== 'check' && next.items[ni].tracking !== 'check') {
+        restSec = data.settings.restSec;
+      }
+    }
+    if (restSec) {
+      next.rest = { until: t + restSec * 1000, total: restSec, program };
+      coach.say(restPhrase(restSec, program));
+      scheduleRestReminder(restSec, next.items[ni].name);
+    } else {
+      cancelRestReminder();
+      if (ni === -1) announce(next);
+      else coach.say(session.type === 'jump' && ni !== idx ? noRestPhrase(intro(next, ni)) : intro(next, ni));
+    }
+    update(next);
+  }
+
+  function onSkip() {
+    unlockAudio();
+    cancelRestReminder();
+    const next: Session = { ...skip(session, Date.now()), rest: undefined };
+    if (currentIndex(next) === -1) announce(next);
+    else coach.say(skipPhrase(intro(next)));
+    update(next);
+  }
+
+  function endRest(extraSec?: number) {
+    unlockAudio();
+    if (!rest) return;
+    if (extraSec) {
+      const until = Math.max(rest.until, Date.now()) + extraSec * 1000;
+      update({ ...session, rest: { ...rest, until, total: rest.total + extraSec } });
+      scheduleRestReminder(Math.round((until - Date.now()) / 1000), item?.name ?? 'next set');
+      coach.say(`Plus ${extraSec} seconds.`);
+      return;
+    }
+    const next = { ...session, rest: undefined };
+    update(next);
+    cancelRestReminder();
+    coach.tone('go');
+    announce(next, 'Go. ');
+  }
+
+  function toggleSound() {
+    const on = !soundOn;
+    if (!on) stopSpeaking();
+    else unlockAudio();
+    data.setSettings({ ...data.settings, voice: on, beeps: on });
+  }
 
   return (
     <>
       <div className="wiz-top">
-        <button className="icon-btn" aria-label="Close" onClick={() => setSheet('exit')}>
-          ✕
-        </button>
+        <div className="row" style={{ justifyContent: 'flex-start', gap: 6 }}>
+          <button className="icon-btn" aria-label="Close" onClick={() => setSheet('exit')}>
+            ✕
+          </button>
+          <button className="icon-btn" aria-label={soundOn ? 'Mute coach' : 'Unmute coach'} onClick={toggleSound}>
+            {soundOn ? '🔊' : '🔇'}
+          </button>
+        </div>
         <div className="title">{session.title}</div>
         <div className="timer" title="Time on this exercise">
           ⏱ {fmtClock(clock)}
@@ -64,8 +198,30 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
         <div style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
       </div>
 
+      {rest && item && (
+        <div className="rest-panel">
+          <div className="caps accent-text">{rest.program ? 'Rest · program allows up to 2:00' : 'Rest'}</div>
+          <div className={`rest-clock ${remaining <= 3 ? 'soon' : ''}`}>{fmtClock(remaining)}</div>
+          <div className="rest-bar">
+            <div style={{ width: `${(remaining / rest.total) * 100}%` }} />
+          </div>
+          <div className="muted small">
+            Next: {item.name}
+            {item.targetSets > 1 ? ` · set ${item.sets.length + 1} of ${item.targetSets}` : ''}
+          </div>
+          <div className="row" style={{ marginTop: 12 }}>
+            <button className="secondary" style={{ padding: 12 }} onClick={() => endRest(30)}>
+              +30 s
+            </button>
+            <button className="primary" style={{ padding: 12 }} onClick={() => endRest()}>
+              Skip rest
+            </button>
+          </div>
+        </div>
+      )}
+
       {item ? (
-        <Step key={`${idx}-${item.sets.length}`} data={data} session={session} idx={idx} item={item} now={now} update={update} />
+        <Step key={`${idx}-${item.sets.length}`} data={data} session={session} idx={idx} item={item} now={now} coach={coach} onLog={onLog} onSkip={onSkip} />
       ) : (
         <AllDone session={session} update={update} onFinish={onFinish} />
       )}
@@ -92,11 +248,17 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
           now={now}
           onClose={() => setSheet(null)}
           onDoNow={(i) => {
-            update(doNow(session, i, Date.now()));
+            const next = { ...doNow(session, i, Date.now()), rest: undefined };
+            cancelRestReminder();
+            update(next);
+            announce(next);
             setSheet(null);
           }}
           onUndo={() => {
-            update(undoLastSet(session, Date.now()));
+            const next = { ...undoLastSet(session, Date.now()), rest: undefined };
+            cancelRestReminder();
+            update(next);
+            announce(next);
             setSheet(null);
           }}
         />
@@ -165,10 +327,12 @@ interface StepProps {
   idx: number;
   item: SessionItem;
   now: number;
-  update: (s: Session) => void;
+  coach: Coach;
+  onLog: (set: Omit<LoggedSet, 'at'>) => void;
+  onSkip: () => void;
 }
 
-function Step({ data, session, idx, item, now, update }: StepProps) {
+function Step({ data, session, idx, item, now, coach, onLog, onSkip }: StepProps) {
   const unit = session.unit ?? data.settings.unit;
   const goal = session.goal ?? 'strength';
   const range = GOALS[goal].range;
@@ -186,15 +350,44 @@ function Step({ data, session, idx, item, now, update }: StepProps) {
   const [weight, setWeight] = useState<string>(initialWeight?.toString() ?? '');
   const [reps, setReps] = useState<string>(initialReps?.toString() ?? '');
 
-  const sinceSec = Math.round((now - Date.parse(last?.at ?? item.startedAt ?? new Date(now).toISOString())) / 1000);
+  // Timed holds and sprints: Start -> 3, 2, 1 beeps -> "Go" -> stopwatch.
   const timedEntry = item.tracking === 'timed' || item.tracking === 'seconds';
-  const value = timedEntry && reps === '' ? sinceSec : Number(reps);
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const [goAt, setGoAt] = useState<number | null>(null);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  function startTimer() {
+    unlockAudio();
+    timers.current.forEach(clearTimeout);
+    setGoAt(null);
+    [3, 2, 1].forEach((n, i) =>
+      timers.current.push(
+        setTimeout(() => {
+          setCountdown(n);
+          coach.tone('tick');
+        }, i * 1000),
+      ),
+    );
+    timers.current.push(
+      setTimeout(() => {
+        setCountdown(null);
+        setGoAt(Date.now());
+        coach.tone('go');
+        coach.say('Go');
+      }, 3000),
+    );
+  }
+
+  const sinceSec = Math.round((now - Date.parse(last?.at ?? item.startedAt ?? new Date(now).toISOString())) / 1000);
+  const liveSec = goAt ? Math.round((now - goAt) / 1000) : sinceSec;
+  const value = timedEntry && reps === '' ? liveSec : Number(reps);
   const w = Number(weight);
   const canLog = item.tracking === 'check' || (value > 0 && (!weighted || w > 0));
 
   function log() {
     if (!canLog) return;
-    update(logSet(session, item.tracking === 'check' ? { weight: 0, reps: 1 } : { weight: weighted ? w : 0, reps: value }, Date.now()));
+    if (timedEntry && goAt) coach.tone('done');
+    onLog(item.tracking === 'check' ? { weight: 0, reps: 1 } : { weight: weighted ? w : 0, reps: value });
   }
   const bump = (d: number) => setReps(String(Math.max(0, (reps === '' ? value : Number(reps)) + d)));
 
@@ -204,7 +397,6 @@ function Step({ data, session, idx, item, now, update }: StepProps) {
   const sectionItems = session.items.filter((it) => it.group === item.group);
   const firstInSection = sectionItems[0] === item;
 
-  // ---- header line
   let over = '';
   if (session.type === 'hoops') over = `${item.group} · ${sectionItems.indexOf(item) + 1} of ${sectionItems.length}`;
   else if (item.tracking === 'check') over = item.group;
@@ -236,7 +428,6 @@ function Step({ data, session, idx, item, now, update }: StepProps) {
         </div>
       )}
       {item.detail && <p className="note">{item.detail}</p>}
-      {session.type === 'jump' && <JumpRest session={session} idx={idx} now={now} />}
       {session.type === 'hoops' && firstInSection && section?.details && <p className="note accent-text">{section.details.join(' ')}</p>}
       {session.type === 'hoops' && firstInSection && <p className="note">{COACHING_KEYS[sectionIdx % COACHING_KEYS.length]}</p>}
 
@@ -256,11 +447,7 @@ function Step({ data, session, idx, item, now, update }: StepProps) {
               +
             </button>
           </div>
-          {last ? (
-            <div className="tip done-text">{strengthTip(rec, last, unit, range)}</div>
-          ) : (
-            <div className="hint">{start?.reason}</div>
-          )}
+          {last ? <div className="tip done-text">{strengthTip(rec, last, unit, range)}</div> : <div className="hint">{start?.reason}</div>}
           {lib?.equipment === 'barbell' && w > data.settings.barWeight && (
             <div className="hint">
               {perSide(w, data.settings.barWeight)} {unit} per side
@@ -271,6 +458,20 @@ function Step({ data, session, idx, item, now, update }: StepProps) {
       )}
 
       {item.tracking === 'check' && session.type === 'hoops' && <div className="big-clock">{fmtClock(liveActiveSec(session, idx, now))}</div>}
+
+      {timedEntry && (
+        <div className="center" style={{ marginTop: 18 }}>
+          {countdown !== null ? (
+            <div className="big-clock" style={{ margin: 0 }}>
+              {countdown}
+            </div>
+          ) : (
+            <button className="secondary" style={{ width: 'auto', padding: '10px 22px' }} onClick={startTimer}>
+              {goAt ? '↺ Restart timer' : '▶ Start timer'}
+            </button>
+          )}
+        </div>
+      )}
 
       {item.tracking !== 'check' && (
         <div className="dial active">
@@ -284,7 +485,7 @@ function Step({ data, session, idx, item, now, update }: StepProps) {
                 inputMode="numeric"
                 type="number"
                 value={reps}
-                placeholder={timedEntry ? String(sinceSec) : '0'}
+                placeholder={timedEntry ? String(liveSec) : '0'}
                 onChange={(e) => setReps(e.target.value)}
                 aria-label={timedEntry ? 'Seconds' : 'Reps'}
               />
@@ -295,14 +496,12 @@ function Step({ data, session, idx, item, now, update }: StepProps) {
           </div>
           <div className="hint">
             {isStrength && !timedEntry && `Aim for ${range.min}-${range.max}`}
-            {timedEntry && 'The clock fills this in. Adjust if needed.'}
+            {timedEntry && (goAt ? 'Timing… tap Log when you stop.' : 'Start the timer, or type the seconds.')}
             {item.tracking === 'reps' && `Target ${item.targetReps}${jumpInfo?.eachLeg ? ' per leg' : ''}`}
             {item.tracking === 'count' && 'How many went in'}
           </div>
           {isStrength && item.tracking === 'bodyweight' && last && (
-            <div className="tip done-text">
-              {last.reps >= range.max ? 'Top of your range' : last.reps < range.min ? 'Under your range' : 'In your range'}
-            </div>
+            <div className="tip done-text">{last.reps >= range.max ? 'Top of your range' : last.reps < range.min ? 'Under your range' : 'In your range'}</div>
           )}
         </div>
       )}
@@ -311,28 +510,12 @@ function Step({ data, session, idx, item, now, update }: StepProps) {
         <button className="primary big" disabled={!canLog} onClick={log}>
           {item.tracking === 'check' ? (session.type === 'hoops' ? 'Done · next drill' : 'Done') : session.type === 'hoops' ? 'Log it' : 'Log set'}
         </button>
-        <button className="text-btn" onClick={() => update(skip(session, Date.now()))}>
+        <button className="text-btn" onClick={onSkip}>
           {item.skipped ? 'Skip it for today' : 'Skip for now'}
         </button>
       </div>
     </>
   );
-}
-
-function JumpRest({ session, idx, now }: { session: Session; idx: number; now: number }) {
-  const ll = lastLogged(session);
-  if (!ll) return null;
-  const sec = (now - Date.parse(ll.set.at)) / 1000;
-  if (ll.idx === idx) {
-    const over = sec > JUMP_REST_LIMIT_SEC;
-    return (
-      <div className={`rest-line ${over ? 'over' : ''}`}>
-        {over ? `Rest ${fmtClock(sec)} · past the program's 2:00` : `Rest ${fmtClock(sec)} · program allows up to 2:00`}
-      </div>
-    );
-  }
-  if (sec < 180 && session.items[idx].sets.length === 0) return <div className="rest-line">This program goes straight into the next exercise.</div>;
-  return null;
 }
 
 function AllDone({ session, update, onFinish }: { session: Session; update: (s: Session) => void; onFinish: () => void }) {

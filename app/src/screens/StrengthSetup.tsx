@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { type DayId, type DayPlan } from '../data/exercises';
 import { buildStrength } from '../engine/session';
 import type { Session } from '../engine/types';
+import { unlockAudio } from '../coach/audio';
 import { begin } from '../engine/wizard';
 import { GOALS, type GoalId } from '../engine/weightEngine';
 import { fmtDayShort } from '../format';
@@ -30,6 +31,7 @@ export function StrengthSetup({ data, onBack }: { data: AppData; onBack: () => v
     sessions.filter((s) => s.type === 'strength' && s.finishedAt && s.dayId === id).sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0];
 
   function start() {
+    unlockAudio();
     const now = new Date();
     const s = buildStrength({ id: newId(), plan, goal: settings.goal, unit: settings.unit, history: sessions, now });
     setActive(begin(s, now.getTime()));

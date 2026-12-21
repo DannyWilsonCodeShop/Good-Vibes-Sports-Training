@@ -100,6 +100,19 @@ export function bestSet(history: Session[], key: string, unit: Unit): SetResult 
   return best;
 }
 
+/** Suggested weight for the current set of a weighted strength item (null = lifter picks). */
+export function suggestedWeight(history: Session[], session: Session, idx: number): { weight: number | null; inBaseline: boolean } {
+  const it = session.items[idx];
+  if (!it || session.type !== 'strength' || it.tracking !== 'weighted') return { weight: null, inBaseline: false };
+  const goal = session.goal ?? 'strength';
+  const unit = session.unit ?? 'lb';
+  const range = GOALS[goal].range;
+  const inBaseline = !!it.baseline && !it.sets.some((s) => classify(s.reps, range) === 'stay');
+  const last = it.sets[it.sets.length - 1];
+  if (last) return { weight: recommendAfter(last, goal, unit, inBaseline).weight, inBaseline };
+  return { weight: startFor(history, it.key, goal, unit).weight, inBaseline };
+}
+
 // ---------------------------------------------------------------- builders
 
 const check = (key: string, name: string, group: string): SessionItem => ({

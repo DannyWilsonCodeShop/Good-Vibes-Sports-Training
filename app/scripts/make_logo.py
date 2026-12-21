@@ -65,4 +65,28 @@ icon(180, "apple-touch-icon.png")
 icon(512, "icon-512.png")
 icon(192, "icon-192.png")
 icon(64, "favicon.png")
+
+# iOS app (Capacitor): 1024 opaque App Store icon and 2732 launch image.
+IOS = ROOT / "app" / "ios" / "App" / "App" / "Assets.xcassets"
+if IOS.exists():
+    canvas = Image.new("RGBA", (1024, 1024), NAVY)
+    target_w = int(1024 * 0.80)
+    mark = vybe.resize((target_w, int(vybe.height * target_w / vybe.width)), Image.LANCZOS)
+    canvas.alpha_composite(mark, ((1024 - mark.width) // 2, (1024 - mark.height) // 2))
+    canvas.convert("RGB").save(IOS / "AppIcon.appiconset" / "AppIcon-512@2x.png", optimize=True)
+
+    # Launch screen logo: 240pt wide, centered on navy by LaunchScreen.storyboard (1x/2x/3x).
+    splash_dir = IOS / "Splash.imageset"
+    for old in splash_dir.glob("*.png"):
+        old.unlink()
+    images = []
+    for scale in (1, 2, 3):
+        w = 240 * scale
+        img = logo.resize((w, round(logo.height * w / logo.width)), Image.LANCZOS)
+        name = f"splash-logo@{scale}x.png"
+        img.save(splash_dir / name, optimize=True)
+        images.append({"idiom": "universal", "filename": name, "scale": f"{scale}x"})
+    import json
+    (splash_dir / "Contents.json").write_text(json.dumps({"images": images, "info": {"version": 1, "author": "xcode"}}, indent=2))
+    print("ios icon + launch logo written", round(logo.height * 240 / logo.width), "pt tall")
 print("logo", logo.size, "sports_top", sports_top)

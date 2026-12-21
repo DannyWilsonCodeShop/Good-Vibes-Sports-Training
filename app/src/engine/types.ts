@@ -62,6 +62,8 @@ export interface Session {
   focus?: number;
   /** Weekly workout goal in effect when this workout was finished. */
   weeklyGoal?: number;
+  /** A running break between sets/exercises: ends at `until` (epoch ms). */
+  rest?: { until: number; total: number; program?: boolean };
 }
 
 export interface JumpHeight {

@@ -12,6 +12,10 @@ import { StrengthSetup } from './screens/StrengthSetup';
 import { Summary } from './screens/Summary';
 import { TrainHome } from './screens/TrainHome';
 import { Wizard } from './screens/Wizard';
+import { beep, speak } from './coach/audio';
+import { finishPhrase } from './coach/phrases';
+import { weeklyStats } from './engine/weekly';
+import { cancelRestReminder } from './native';
 import { useAppData } from './store';
 
 type Tab = 'train' | 'progress' | 'settings';
@@ -61,7 +65,11 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
 
   function finishActive() {
     if (!data.active) return;
-    const done: Session = { ...finish(data.active, Date.now()), weeklyGoal: data.settings.weeklyGoal };
+    cancelRestReminder();
+    const done: Session = { ...finish(data.active, Date.now()), weeklyGoal: data.settings.weeklyGoal, rest: undefined };
+    const week = weeklyStats([...data.sessions, done], data.settings.weeklyGoal, new Date(), 1)[0];
+    if (data.settings.beeps) beep('done');
+    if (data.settings.voice) speak(finishPhrase(week.count, week.goal));
     setSummary({ session: done, before: data.sessions });
     data.saveSession(done);
     data.setActive(null);
@@ -94,6 +102,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
           session={data.active}
           onFinish={finishActive}
           onDiscard={() => {
+            cancelRestReminder();
             data.setActive(null);
             setSetup(null);
           }}
@@ -108,7 +117,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
   } else if (tab === 'progress') {
     screen = <ProgressTab data={data} onExercise={setExKey} onSession={setOpenSession} />;
   } else {
-    screen = <SettingsScreen data={data} onSignOut={() => signOut().finally(onSignedOut)} />;
+    screen = <SettingsScreen data={data} onSignOut={() => signOut().finally(onSignedOut)} onDeleted={onSignedOut} />;
   }
 
   return (

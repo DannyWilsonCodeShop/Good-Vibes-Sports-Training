@@ -1,6 +1,7 @@
 import { nextSlot } from '../data/plyometrics';
 import { jumpProgress } from '../engine/session';
 import type { TrainingType } from '../engine/types';
+import { unlockAudio } from '../coach/audio';
 import { currentIndex } from '../engine/wizard';
 import { fmtDate, fmtDayShort } from '../format';
 import type { AppData } from '../store';
@@ -29,7 +30,7 @@ export function TrainHome({ data, onSetup, onResume }: { data: AppData; onSetup:
       </p>
 
       {active && (
-        <button className="card accent row" onClick={onResume}>
+        <button className="card accent row" onClick={() => { unlockAudio(); onResume(); }}>
           <span>
             <strong>Keep going: {active.title}</strong>
             <div className="muted small">

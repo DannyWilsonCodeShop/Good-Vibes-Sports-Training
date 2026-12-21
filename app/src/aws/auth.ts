@@ -165,6 +165,15 @@ export async function idToken(): Promise<string> {
   }
 }
 
+/** Permanently delete the signed-in Cognito user (call after their data is deleted). */
+export async function deleteCurrentUser(): Promise<void> {
+  await idToken(); // refreshes tokens if needed
+  const t = loadTokens();
+  if (!t) throw new SessionExpired('Not signed in');
+  await call('DeleteUser', { AccessToken: t.accessToken });
+  saveTokens(null);
+}
+
 export async function signOut(): Promise<void> {
   const t = loadTokens();
   saveTokens(null);

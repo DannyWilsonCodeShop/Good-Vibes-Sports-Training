@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { REST_WEEK, TOTAL_WEEKS, nextSlot, prescription, weekDays } from '../data/plyometrics';
 import { buildJump, jumpDayLabel, jumpProgress } from '../engine/session';
+import { unlockAudio } from '../coach/audio';
 import { begin } from '../engine/wizard';
 import { fmtDate, todayLocal } from '../format';
 import { newId, type AppData } from '../store';
@@ -75,6 +76,7 @@ export function JumpSetup({ data, onBack }: { data: AppData; onBack: () => void 
   const inRestWeek = slot?.week === 14 && restUntil && restUntil.getTime() > Date.now();
 
   function start() {
+    unlockAudio();
     const now = new Date();
     const s = buildJump({ id: newId(), history: sessions, run: settings.jumpRun, now });
     if (s) setActive(begin(s, now.getTime()));

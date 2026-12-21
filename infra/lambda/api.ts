@@ -1,5 +1,11 @@
 import { ConditionalCheckFailedException, DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, PutCommand, QueryCommand, type QueryCommandInput } from '@aws-sdk/lib-dynamodb';
+import {
+  BatchWriteCommand,
+  DynamoDBDocumentClient,
+  PutCommand,
+  QueryCommand,
+  type QueryCommandInput,
+} from '@aws-sdk/lib-dynamodb';
 import type { APIGatewayProxyEventV2WithJWTAuthorizer, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { isValidPrefix, validateWrite } from './validate';
 
@@ -25,6 +31,36 @@ export async function handler(event: APIGatewayProxyEventV2WithJWTAuthorizer): P
   const pk = `USER#${sub}`;
 
   try {
+    if (event.routeKey === 'DELETE /account') {
+      let deleted = 0;
+      let ExclusiveStartKey: QueryCommandInput['ExclusiveStartKey'];
+      do {
+        const res = await db.send(
+          new QueryCommand({
+            TableName: TABLE,
+            KeyConditionExpression: 'pk = :pk',
+            ExpressionAttributeValues: { ':pk': pk },
+            ProjectionExpression: 'pk, sk',
+            ExclusiveStartKey,
+          }),
+        );
+        const keys = (res.Items ?? []).map((it) => ({ pk: it.pk, sk: it.sk }));
+        for (let i = 0; i < keys.length; i += 25) {
+          let batch = keys.slice(i, i + 25).map((Key) => ({ DeleteRequest: { Key } }));
+          for (let attempt = 0; batch.length && attempt < 5; attempt++) {
+            const out = await db.send(new BatchWriteCommand({ RequestItems: { [TABLE]: batch } }));
+            batch = (out.UnprocessedItems?.[TABLE] ?? []) as typeof batch;
+            if (batch.length) await new Promise((r) => setTimeout(r, 100 * 2 ** attempt));
+          }
+          if (batch.length) throw new Error('Could not delete every item');
+          deleted += keys.slice(i, i + 25).length;
+        }
+        ExclusiveStartKey = res.LastEvaluatedKey;
+      } while (ExclusiveStartKey);
+      console.log('Account data deleted', { items: deleted });
+      return json(200, { deleted });
+    }
+
     if (event.requestContext.http.method === 'GET') {
       const prefix = event.queryStringParameters?.prefix;
       if (prefix !== undefined && !isValidPrefix(prefix)) return json(400, { error: 'Invalid prefix' });

@@ -8,9 +8,9 @@ export interface Doc<T = unknown> {
   data?: T;
 }
 
-async function request<T>(method: 'GET' | 'POST', body?: unknown): Promise<T> {
+async function request<T>(method: 'GET' | 'POST' | 'DELETE', body?: unknown, path = '/items'): Promise<T> {
   const token = await idToken();
-  const res = await fetch(`${config().apiUrl}/items`, {
+  const res = await fetch(`${config().apiUrl}${path}`, {
     method,
     headers: { authorization: `Bearer ${token}`, ...(body ? { 'content-type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined,
@@ -24,6 +24,11 @@ async function request<T>(method: 'GET' | 'POST', body?: unknown): Promise<T> {
 
 export async function fetchAll(): Promise<Doc[]> {
   return (await request<{ items: Doc[] }>('GET')).items;
+}
+
+/** Delete every record the signed-in user has stored. */
+export async function deleteAccountData(): Promise<void> {
+  await request('DELETE', undefined, '/account');
 }
 
 export async function putDocs(docs: Doc[]): Promise<void> {
