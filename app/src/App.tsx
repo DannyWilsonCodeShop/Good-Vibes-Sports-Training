@@ -15,6 +15,7 @@ import { Wizard } from './screens/Wizard';
 import { beep, speak } from './coach/audio';
 import { finishPhrase } from './coach/phrases';
 import { weeklyStats } from './engine/weekly';
+import { saveToHealth } from './health';
 import { cancelRestReminder } from './native';
 import { useAppData } from './store';
 
@@ -70,6 +71,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     const week = weeklyStats([...data.sessions, done], data.settings.weeklyGoal, new Date(), 1)[0];
     if (data.settings.beeps) beep('done');
     if (data.settings.voice) speak(finishPhrase(week.count, week.goal));
+    if (data.settings.appleHealth) saveToHealth(done);
     setSummary({ session: done, before: data.sessions });
     data.saveSession(done);
     data.setActive(null);

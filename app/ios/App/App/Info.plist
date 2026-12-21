@@ -37,6 +37,8 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>VYBE Sports saves your finished workouts (type, start and end time) to Apple Health when you turn this on in Settings.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>UIStatusBarStyle</key>

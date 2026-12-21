@@ -26,9 +26,11 @@ export interface Settings {
   beeps: boolean;
   /** Break between strength sets and exercises, in seconds (0 = off). */
   restSec: number;
+  /** Save finished workouts to Apple Health (iPhone app only). */
+  appleHealth: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { unit: 'lb', goal: 'strength', barWeight: 45, jumpRun: 1, weeklyGoal: 5, voice: true, beeps: true, restSec: 90 };
+export const DEFAULT_SETTINGS: Settings = { unit: 'lb', goal: 'strength', barWeight: 45, jumpRun: 1, weeklyGoal: 5, voice: true, beeps: true, restSec: 90, appleHealth: false };
 
 export type SyncState = 'idle' | 'syncing' | 'offline' | 'error';
 

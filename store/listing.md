@@ -46,6 +46,7 @@ TRACK EVERYTHING
 • Skip for now and come back later
 • Works offline and syncs to your account
 • Export all records to a spreadsheet (CSV) or a full backup
+• Optional: save finished workouts to Apple Health (type, start and end time)
 
 VYBE Sports is a tracking tool. It does not give medical, health or fitness advice and does not promise any results.
 
@@ -61,6 +62,11 @@ Data collection: **Yes**. Tracking: **No** (no data used to track across other c
 | Contact Info → Name | Yes (optional) | Yes | No | App Functionality |
 | Health & Fitness → Fitness | Yes (workouts you enter) | Yes | No | App Functionality |
 | Everything else | No | | | |
+
+### HealthKit
+- Capability: HealthKit on the App ID `com.vybesports.app` (Xcode automatic signing adds it).
+- The app only WRITES workouts (type, start, end). It reads nothing. In App Privacy, "Fitness" already covers it.
+- The description above mentions the Apple Health integration (required by guideline 2.5.1).
 
 ## Export compliance
 The app only uses standard HTTPS. `ITSAppUsesNonExemptEncryption = NO` is set in Info.plist, so App Store Connect will not ask on each build.
