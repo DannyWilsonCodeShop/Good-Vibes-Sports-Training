@@ -5,7 +5,7 @@
 import type { JumpHeight, Session } from './types';
 import { GOALS } from './weightEngine';
 
-const TYPE_LABEL = { strength: 'Strength', jump: 'Jump', hoops: 'Basketball' } as const;
+const TYPE_LABEL = { strength: 'Strength', jump: 'Plyometrics', hoops: 'Basketball' } as const;
 
 export const CSV_HEADER = [
   'date',
@@ -90,7 +90,7 @@ export function recordsCsv(sessions: Session[], heights: JumpHeight[]): string {
   }
   for (const h of [...heights].sort((a, b) => a.date.localeCompare(b.date))) {
     rows.push(
-      [h.date, '', 'Jump', 'Vertical jump', '', '', 'Vertical jump', '', '', '', h.inches, 'inches', '', '', '', '', '', 'measured'].map(cell),
+      [h.date, '', 'Plyometrics', 'Vertical jump', '', '', 'Vertical jump', '', '', '', h.inches, 'inches', '', '', '', '', '', 'measured'].map(cell),
     );
   }
   // Sort all rows by date and time so the file reads in order.

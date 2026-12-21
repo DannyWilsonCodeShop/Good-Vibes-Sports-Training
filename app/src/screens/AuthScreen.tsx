@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { TRACKING_NOTICE } from '../legal';
 import { AuthError, confirmForgotPassword, confirmSignUp, forgotPassword, resendCode, signIn, signUp, type User } from '../aws/auth';
 
 type Mode = 'signin' | 'signup' | 'confirm' | 'forgot' | 'reset';
@@ -131,6 +132,7 @@ export function AuthScreen({ onSignedIn }: { onSignedIn: (u: User) => void }) {
             />
           </label>
         )}
+        {mode === 'signup' && <p className="tiny muted">{TRACKING_NOTICE}</p>}
         {info && <p className="small accent-text">{info}</p>}
         {error && <p className="error">{error}</p>}
         <button className="primary" disabled={busy}>

@@ -1,4 +1,4 @@
-import { nextSlot } from '../data/airAlert';
+import { nextSlot } from '../data/plyometrics';
 import { jumpProgress } from '../engine/session';
 import type { TrainingType } from '../engine/types';
 import { currentIndex } from '../engine/wizard';
@@ -15,7 +15,7 @@ export function TrainHome({ data, onSetup, onResume }: { data: AppData; onSetup:
 
   const choices: { type: TrainingType; icon: string; name: string; sub: string }[] = [
     { type: 'strength', icon: '🏋️', name: 'Strength', sub: `${nextDay(plans, sessions).name} is next` },
-    { type: 'jump', icon: '🚀', name: 'Jump', sub: slot ? `Air Alert III · Week ${slot.week}, Day ${slot.dayIndex + 1}` : 'Air Alert III complete' },
+    { type: 'jump', icon: '🚀', name: 'Plyometrics', sub: slot ? `Week ${slot.week}, Day ${slot.dayIndex + 1}` : '15-week program complete' },
     { type: 'hoops', icon: '🏀', name: 'Basketball', sub: 'Camp routine' },
   ];
 

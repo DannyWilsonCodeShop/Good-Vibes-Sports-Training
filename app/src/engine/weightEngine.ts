@@ -7,7 +7,6 @@
  *   fall below the bottom -> drop one step.
  * - Next workout: start at the last working weight (a weight you landed inside the range with).
  *   Never start at a weight you hit the top of the range with; you've outgrown it.
- * - Every set should end about one rep short of failure.
  *
  * Baseline day: same rules, but when reps are far outside the range we jump by an
  * estimated-max calculation instead of single steps, so the lifter finds a working

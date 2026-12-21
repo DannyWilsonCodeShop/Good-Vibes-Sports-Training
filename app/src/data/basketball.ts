@@ -85,7 +85,7 @@ export const HOOPS_SECTIONS: HoopsSection[] = [
   {
     key: 'sprints',
     name: 'Sprints',
-    details: ['Timed run. Goal: 60 seconds.', "It's for their benefit: become ELITE and never get tired."],
+    details: ['Timed run. Goal: 60 seconds.'],
     drills: [
       d('seventeens', '17s', {
         detail: 'Run sideways the width of the court, touching the line 17 times. Enter the time. Do 3 to 5 sets.',

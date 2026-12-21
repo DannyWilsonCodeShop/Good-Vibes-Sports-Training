@@ -1,4 +1,4 @@
-import { nextSlot, prescription, weekDays } from '../data/airAlert';
+import { nextSlot, prescription, weekDays } from '../data/plyometrics';
 import { HOOPS_SECTIONS } from '../data/basketball';
 import { COOLDOWN, DEFAULT_SETS, EXERCISE_BY_ID, WARMUP, type DayPlan } from '../data/exercises';
 import type { Session, SessionItem } from './types';
@@ -80,7 +80,7 @@ export function startFor(history: Session[], key: string, goal: GoalId, unit: Un
       reason: `Estimated from your ${GOALS[other.session.goal ?? 'strength'].label} sets`,
     };
   }
-  return { weight: null, baseline: true, reason: 'Baseline: pick a weight you can lift with good form' };
+  return { weight: null, baseline: true, reason: 'Baseline: enter a starting weight' };
 }
 
 export function recommendAfter(last: SetResult, goal: GoalId, unit: Unit, baseline: boolean): Recommendation {
@@ -156,7 +156,7 @@ export function buildStrength(opts: {
   };
 }
 
-/** Days done per week in the current Air Alert run. */
+/** Days done per week in the current plyometric program run. */
 export function jumpProgress(history: Session[], run: number): Record<number, number> {
   const done: Record<number, number> = {};
   for (const s of history) {
@@ -182,7 +182,7 @@ export function buildJump(opts: { id: string; history: Session[]; run: number; n
   return {
     id: opts.id,
     type: 'jump',
-    title: `Air Alert III · Week ${slot.week}`,
+    title: `Plyometrics · Week ${slot.week}`,
     run: opts.run,
     week: slot.week,
     dayIndex: slot.dayIndex,

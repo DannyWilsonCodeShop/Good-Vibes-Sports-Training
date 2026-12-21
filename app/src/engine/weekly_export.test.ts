@@ -75,7 +75,7 @@ describe('recordsCsv', () => {
     expect(lines).toHaveLength(5);
     expect(lines[1]).toContain('2027-01-18,10:00,Strength,Push Day,Strength,Chest,Bench Press,1,120,lb,8,reps');
     expect(lines.some((l) => l.includes('"Dips, weighted ""x"""') && l.endsWith('skipped'))).toBe(true);
-    expect(lines[4]).toContain('2027-01-19,,Jump,Vertical jump');
+    expect(lines[4]).toContain('2027-01-19,,Plyometrics,Vertical jump');
     expect(lines[4]).toContain('24.5,inches');
   });
 });

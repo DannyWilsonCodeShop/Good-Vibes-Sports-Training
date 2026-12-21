@@ -1,16 +1,14 @@
 /**
- * Air Alert III, from videos/Docs/airalert3_uppd_by_r3w1ndz (2).pdf.
+ * Plyometric Training: a 15-week jump program with six exercises.
  * - Odd weeks: Mon-Wed-Fri. Even weeks: Tue-Wed-Thu. Week 13: full rest. Week 15: Mon-Tue-Thu-Fri.
  * - Burnouts and Squat Hops are Wednesday only. Week 15 has no Wednesday, so they go on its
- *   second day (Tuesday). This is an assumption; the PDF does not say.
- * - Rest at most 2 minutes between sets, massaging the muscle worked. No rest between exercises.
+ *   second day (Tuesday).
+ * - Program timing: up to 2 minutes between sets, none between exercises.
  */
 
 export interface JumpExercise {
   key: string;
   name: string;
-  /** Muscle to massage while resting. */
-  massage: string;
   how: string;
   eachLeg?: boolean;
   wednesdayOnly?: boolean;
@@ -20,40 +18,34 @@ export const JUMP_EXERCISES: JumpExercise[] = [
   {
     key: 'leap-ups',
     name: 'Leap Ups',
-    massage: 'thighs',
     how: 'Feet shoulder width apart, jump up looking straight ahead. Come down about 1/4 of the way and jump right back up.',
   },
   {
     key: 'calf-raises',
     name: 'Calf Raises',
-    massage: 'calves',
     eachLeg: true,
     how: 'Heels off a step. Go all the way up and come slowly down. One leg, then the other.',
   },
   {
     key: 'step-ups',
     name: 'Step Ups',
-    massage: 'thighs',
     eachLeg: true,
     how: 'One leg on a sturdy bench, push off with it and switch legs in the air. Do the reps on each leg.',
   },
   {
     key: 'thrust-ups',
     name: 'Thrust Ups',
-    massage: 'calves',
     how: 'Feet shoulder width, knees locked. Jump using only your calves, bending only at the ankles. Go right back up.',
   },
   {
     key: 'burnouts',
     name: 'Burnouts',
-    massage: 'calves',
     wednesdayOnly: true,
     how: 'Same stance as thrust ups, up as high as you can on your toes. Stay on your toes the whole time and jump.',
   },
   {
     key: 'squat-hops',
     name: 'Squat Hops',
-    massage: 'thighs',
     wednesdayOnly: true,
     how: 'Hold a ball at your chest, thighs parallel, on the balls of your feet. Hop 3-5 inches. Blast off as high as you can on the last rep.',
   },

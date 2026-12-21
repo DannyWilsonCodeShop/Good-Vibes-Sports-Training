@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { REST_WEEK, TOTAL_WEEKS, weekDays } from '../data/airAlert';
+import { REST_WEEK, TOTAL_WEEKS, weekDays } from '../data/plyometrics';
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { LineChart, Sparkline, WeekBars } from '../components/Charts';
 import { durationPoints, exerciseEntries, exerciseSummaries, heightPoints, sessionsOf, sprintPoints } from '../engine/progress';
@@ -191,7 +191,7 @@ export function ProgressTab({
         {(
           [
             ['strength', 'Strength'],
-            ['jump', 'Jump'],
+            ['jump', 'Plyometrics'],
             ['hoops', 'Basketball'],
           ] as const
         ).map(([id, label]) => (
@@ -273,7 +273,7 @@ function JumpProgress({ data, onSession }: { data: AppData; onSession: (s: Sessi
         </button>
       )}
 
-      <div className="caps section-title">Air Alert III</div>
+      <div className="caps section-title">15-week program</div>
       <WeekStrip done={jumpProgress(sessions, run)} />
       {weeks.map((w) => {
         const ss = jumpSessions.filter((s) => s.week === w);

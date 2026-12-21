@@ -17,7 +17,7 @@ export interface Settings {
   goal: GoalId;
   /** Empty barbell weight, for the per-side display. */
   barWeight: number;
-  /** Air Alert III run number; restarting the program starts a new run. */
+  /** Plyometric program run number; restarting the program starts a new run. */
   jumpRun: number;
   /** Workouts per week to aim for (any type). */
   weeklyGoal: number;

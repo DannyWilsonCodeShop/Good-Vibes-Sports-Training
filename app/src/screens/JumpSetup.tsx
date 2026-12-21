@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { REST_WEEK, TOTAL_WEEKS, nextSlot, prescription, weekDays } from '../data/airAlert';
+import { REST_WEEK, TOTAL_WEEKS, nextSlot, prescription, weekDays } from '../data/plyometrics';
 import { buildJump, jumpDayLabel, jumpProgress } from '../engine/session';
 import { begin } from '../engine/wizard';
 import { fmtDate, todayLocal } from '../format';
@@ -85,21 +85,20 @@ export function JumpSetup({ data, onBack }: { data: AppData; onBack: () => void 
       <button className="link back" onClick={onBack}>
         ‹ Back
       </button>
-      <h1>Jump</h1>
+      <h1>Plyometrics</h1>
       <p className="muted" style={{ marginTop: 0 }}>
-        Air Alert III{slot ? ` · Week ${slot.week} · ${jumpDayLabel(slot.week, slot.dayIndex)}` : ' · complete'}
+        15-week program{slot ? ` · Week ${slot.week} · ${jumpDayLabel(slot.week, slot.dayIndex)}` : ' · complete'}
       </p>
       <WeekStrip done={done} current={slot?.week} />
 
       {!slot && (
         <div className="card accent small">
-          <strong>You finished all 15 weeks.</strong> Keep your vertical by playing a jumping sport 2-3 times a week. To run it again, wait a
-          month, then restart it in Settings.
+          <strong>You finished all 15 weeks.</strong> Restart the program in Settings whenever you like.
         </div>
       )}
       {inRestWeek && (
         <div className="card accent small">
-          <strong>Week 13 is rest.</strong> Rest your legs until {fmtDate(restUntil!.toISOString())}.
+          <strong>Week 13 is an off week in this program.</strong> Week 14 starts after {fmtDate(restUntil!.toISOString())}.
         </div>
       )}
 
@@ -115,7 +114,7 @@ export function JumpSetup({ data, onBack }: { data: AppData; onBack: () => void 
             </div>
           ))}
           <p className="muted small" style={{ marginBottom: 0 }}>
-            Rest up to 2:00 between sets. No rest between exercises.
+            Program timing: up to 2:00 between sets, none between exercises.
           </p>
         </div>
       )}

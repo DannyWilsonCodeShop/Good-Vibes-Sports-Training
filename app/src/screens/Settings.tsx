@@ -3,6 +3,7 @@ import { recordsCsv, saveFile } from '../engine/export';
 import { STEP, type Unit } from '../engine/weightEngine';
 import { todayLocal } from '../format';
 import type { AppData } from '../store';
+import { TRACKING_NOTICE } from '../legal';
 import { GoalPicker } from './WeeklyGoal';
 
 export function SettingsScreen({ data, onSignOut }: { data: AppData; onSignOut: () => void }) {
@@ -71,13 +72,13 @@ export function SettingsScreen({ data, onSignOut }: { data: AppData; onSignOut: 
         <input type="number" inputMode="decimal" value={settings.barWeight} onChange={(e) => setSettings({ ...settings, barWeight: Number(e.target.value) || 0 })} />
       </label>
 
-      <div className="caps section-title">Air Alert III</div>
+      <div className="caps section-title">Plyometric program</div>
       <div className="row">
         <span className="muted small">Run {settings.jumpRun}. Restart begins again at week 1.</span>
         <button
           className="link"
           disabled={active?.type === 'jump'}
-          onClick={() => confirm('Restart Air Alert III at week 1?') && setSettings({ ...settings, jumpRun: settings.jumpRun + 1 })}
+          onClick={() => confirm('Restart the plyometric program at week 1?') && setSettings({ ...settings, jumpRun: settings.jumpRun + 1 })}
         >
           Restart
         </button>
@@ -99,6 +100,9 @@ export function SettingsScreen({ data, onSignOut }: { data: AppData; onSignOut: 
           </button>
         </div>
       </div>
+
+      <div className="caps section-title">About</div>
+      <p className="muted small">{TRACKING_NOTICE}</p>
     </>
   );
 }

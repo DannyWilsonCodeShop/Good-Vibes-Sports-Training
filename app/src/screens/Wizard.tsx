@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { JUMP_EXERCISES, JUMP_REST_LIMIT_SEC } from '../data/airAlert';
+import { JUMP_EXERCISES, JUMP_REST_LIMIT_SEC } from '../data/plyometrics';
 import { COACHING_KEYS, HOOPS_SECTIONS } from '../data/basketball';
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { recommendAfter, startFor } from '../engine/session';
@@ -236,7 +236,7 @@ function Step({ data, session, idx, item, now, update }: StepProps) {
         </div>
       )}
       {item.detail && <p className="note">{item.detail}</p>}
-      {session.type === 'jump' && <JumpRest session={session} idx={idx} now={now} massage={jumpInfo?.massage ?? 'legs'} />}
+      {session.type === 'jump' && <JumpRest session={session} idx={idx} now={now} />}
       {session.type === 'hoops' && firstInSection && section?.details && <p className="note accent-text">{section.details.join(' ')}</p>}
       {session.type === 'hoops' && firstInSection && <p className="note">{COACHING_KEYS[sectionIdx % COACHING_KEYS.length]}</p>}
 
@@ -301,7 +301,7 @@ function Step({ data, session, idx, item, now, update }: StepProps) {
           </div>
           {isStrength && item.tracking === 'bodyweight' && last && (
             <div className="tip done-text">
-              {last.reps >= range.max ? 'Top of the range: add weight next time' : last.reps < range.min ? 'Under the range: rest a bit longer' : 'In range: keep it up'}
+              {last.reps >= range.max ? 'Top of your range' : last.reps < range.min ? 'Under your range' : 'In your range'}
             </div>
           )}
         </div>
@@ -319,7 +319,7 @@ function Step({ data, session, idx, item, now, update }: StepProps) {
   );
 }
 
-function JumpRest({ session, idx, now, massage }: { session: Session; idx: number; now: number; massage: string }) {
+function JumpRest({ session, idx, now }: { session: Session; idx: number; now: number }) {
   const ll = lastLogged(session);
   if (!ll) return null;
   const sec = (now - Date.parse(ll.set.at)) / 1000;
@@ -327,11 +327,11 @@ function JumpRest({ session, idx, now, massage }: { session: Session; idx: numbe
     const over = sec > JUMP_REST_LIMIT_SEC;
     return (
       <div className={`rest-line ${over ? 'over' : ''}`}>
-        {over ? `Rest ${fmtClock(sec)}: over 2:00, go now` : `Rest ${fmtClock(sec)} · massage your ${massage} · go before 2:00`}
+        {over ? `Rest ${fmtClock(sec)} · past the program's 2:00` : `Rest ${fmtClock(sec)} · program allows up to 2:00`}
       </div>
     );
   }
-  if (sec < 180 && session.items[idx].sets.length === 0) return <div className="rest-line">No rest between exercises. Go now.</div>;
+  if (sec < 180 && session.items[idx].sets.length === 0) return <div className="rest-line">This program goes straight into the next exercise.</div>;
   return null;
 }
 

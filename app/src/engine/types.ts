@@ -51,7 +51,7 @@ export interface Session {
   dayId?: DayId;
   goal?: GoalId;
   unit?: Unit;
-  /** Jump: Air Alert III run, week and day index. */
+  /** Plyometrics: program run, week and day index. */
   run?: number;
   week?: number;
   dayIndex?: number;
