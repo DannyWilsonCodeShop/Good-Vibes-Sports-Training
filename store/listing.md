@@ -69,7 +69,7 @@ The app only uses standard HTTPS. `ITSAppUsesNonExemptEncryption = NO` is set in
 - **Sign-in required:** yes. Create a demo account in the app yourself (any email you can read, confirm the code), log one or two workouts so screens have data, and enter that email + password here.
 - **Notes for the reviewer:**
   > VYBE Sports is a workout logging and progress tracking app. Sign in with the demo account above. Tap Strength → Start to walk through a workout set by set. Progress shows dated graphs; Settings has export and Delete account. The app gives no health advice. Native features: haptics on each logged set, the screen stays awake during workouts, and a local notification when the plyometric between-set window ends.
-- Contact: your name, phone and email.
+- Contact: your name, phone, and info@atlantacreativeexchange.com
 
 ## Screenshots
 iPhone 6.9" (1320 × 2868), generated into `store/screenshots/`. Upload 4-6 in this order: Home, Wizard (strength), Exercise progress graph, Weekly goal / Progress, Plyometrics, Basketball.
