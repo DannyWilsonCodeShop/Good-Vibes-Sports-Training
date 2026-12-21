@@ -26,21 +26,47 @@ def poly(pts, color, w):
     return f'<polyline points="{d}" fill="none" stroke="{color}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>'
 
 
+SHIRT = "#7d27bd"     # purple top (near side)
+SHIRT_FAR = "#4c1a75"
+SHORTS = "#334155"
+SHORTS_FAR = "#273449"
+SKIN = "#e2e8f0"      # simple light limbs, no faces
+SKIN_FAR = "#94a3b8"
+SHOE = "#eb8121"      # orange shoes
+
+
+def _toe(p, foot, knee):
+    """Shoe direction: given toe, or forward from the shin."""
+    if "toe" in p and foot is p["foot"]:
+        return p["toe"]
+    return (foot[0] + 14, foot[1] + 1) if knee[1] < foot[1] else (foot[0] + 4, foot[1] + 12)
+
+
+def _limb(a, b, c, color, w1, w2):
+    return line(a, b, color, w1) + line(b, c, color, w2)
+
+
 def figure(p):
-    """p: dict of joints. Optional far limbs: f_elbow, f_hand, f_knee, f_foot (default = near)."""
+    """Flat, faceless athlete from joints. Far limbs (f_*) are drawn darker, behind the body."""
     out = []
-    g = lambda k, d=None: p.get(k, p.get(d) if d else None)
-    # far side first (behind)
-    out.append(poly([p["shoulder"], g("f_elbow", "elbow"), g("f_hand", "hand")], FAR, 9))
-    out.append(poly([p["hip"], g("f_knee", "knee"), g("f_foot", "foot")], FAR, 11))
-    # torso + head
-    out.append(line(p["neck"], p["hip"], BODY, 16))
-    out.append(f'<circle cx="{p["head"][0]:.1f}" cy="{p["head"][1]:.1f}" r="11" fill="{BODY}"/>')
-    # near leg, arm
-    out.append(poly([p["hip"], p["knee"], p["foot"]], BODY, 11))
-    if "toe" in p:
-        out.append(line(p["foot"], p["toe"], BODY, 8))
-    out.append(poly([p["shoulder"], p["elbow"], p["hand"]], BODY, 9))
+    g = lambda k, d: p.get(k, p[d])
+    fk, ff = g("f_knee", "knee"), g("f_foot", "foot")
+    fe, fh = g("f_elbow", "elbow"), g("f_hand", "hand")
+    # far leg + arm
+    out.append(line(p["hip"], fk, SHORTS_FAR, 17) + line(fk, ff, SKIN_FAR, 12))
+    out.append(line(ff, _toe(p, ff, fk), SHOE, 10))
+    out.append(line(p["shoulder"], fe, SHIRT_FAR, 12) + line(fe, fh, SKIN_FAR, 9))
+    out.append(f'<circle cx="{fh[0]:.1f}" cy="{fh[1]:.1f}" r="5" fill="{SKIN_FAR}"/>')
+    # torso (shirt) + hips (shorts) + head
+    out.append(line(p["neck"], p["hip"], SHIRT, 26))
+    mid = (p["hip"][0] * 0.75 + p["neck"][0] * 0.25, p["hip"][1] * 0.75 + p["neck"][1] * 0.25)
+    out.append(line(mid, p["hip"], SHORTS, 26))
+    out.append(f'<circle cx="{p["head"][0]:.1f}" cy="{p["head"][1]:.1f}" r="12.5" fill="{SKIN}"/>')
+    # near leg + arm
+    out.append(line(p["hip"], p["knee"], SHORTS, 18) + line(p["knee"], p["foot"], SKIN, 13))
+    out.append(line(p["foot"], _toe(p, p["foot"], p["knee"]), SHOE, 11))
+    out.append(line(p["shoulder"], p["elbow"], SHIRT, 13) + line(p["elbow"], p["hand"], SKIN, 10))
+    out.append(f'<circle cx="{p["hand"][0]:.1f}" cy="{p["hand"][1]:.1f}" r="5.5" fill="{SKIN}"/>')
     return "".join(out)
 
 
@@ -112,12 +138,78 @@ EX["leap-ups"] = {
 }
 
 
+# DB Curls: standing, elbows pinned, curl the dumbbell up.
+_stand = dict(head=(100, 30), neck=(100, 44), shoulder=(100, 50), hip=(100, 104),
+              knee=(102, 142), foot=(100, 180), toe=(116, 181))
+EX["db-curls"] = {
+    "name": "DB Curls",
+    "gear": lambda pose: "",
+    "start": {**_stand, "elbow": (102, 88), "hand": (105, 124)},
+    "end": {**_stand, "elbow": (102, 88), "hand": (122, 62)},
+    "bar": "dumbbells",
+}
+
+
+def cable_tower(pose):
+    """Pulldown station: upright, top pulley, cable to the bar, seat and knee pad."""
+    bx, by = pose["_bar"]
+    return (line((150, -14), (150, GROUND), GEAR, 7)
+            + line((150, -14), (bx, -14), GEAR, 6)
+            + f'<circle cx="{bx}" cy="-14" r="6" fill="{GEAR}"/>'
+            + line((bx, -14), (bx, by), METAL, 2.5)
+            + bench(60, 118, 128)
+            + f'<rect x="112" y="106" width="22" height="9" rx="4" fill="{GEAR}"/>')
+
+
+_seated = dict(head=(94, 56), neck=(92, 70), shoulder=(93, 76), hip=(90, 122),
+               knee=(130, 118), foot=(132, 180), toe=(146, 181))
+EX["lat-pulldown"] = {
+    "name": "Lat Pulldown",
+    "gear": cable_tower,
+    "start": {**_seated, "elbow": (102, 40), "hand": (104, 6), "_bar": (104, 6)},
+    "end": {**_seated, "elbow": (80, 104), "hand": (102, 72), "_bar": (102, 72)},
+    "bar": "end-on-small",
+}
+
+# Push Ups: plank with straight arms, lower until the chest is near the floor.
+EX["push-ups"] = {
+    "name": "Push Ups",
+    "gear": lambda pose: "",
+    "start": dict(head=(46, 120), neck=(56, 126), shoulder=(60, 130), hip=(116, 152),
+                  knee=(144, 164), foot=(172, 178), elbow=(60, 154), hand=(60, 178)),
+    "end": dict(head=(44, 152), neck=(54, 156), shoulder=(60, 160), hip=(116, 166),
+                knee=(144, 172), foot=(172, 178), elbow=(80, 150), hand=(60, 178)),
+    "bar": None,
+}
+
+
+def step_block(pose):
+    return f'<rect x="108" y="160" width="62" height="22" rx="3" fill="{GEAR}"/>'
+
+
+# Calf Raises (plyometrics): one leg on a step, heel below the edge, rise up on the toes.
+_calf = dict(neck=(100, 34), shoulder=(100, 40), elbow=(96, 72), hand=(94, 100),
+             f_knee=(104, 130), f_foot=(86, 142))
+EX["calf-raises"] = {
+    "name": "Calf Raises",
+    "gear": step_block,
+    "start": {**_calf, "head": (100, 20), "hip": (100, 94), "knee": (100, 132), "foot": (98, 168), "toe": (114, 160)},
+    "end": {**{k: (x, y - 12) for k, (x, y) in _calf.items()}, "head": (100, 8), "hip": (100, 82),
+            "knee": (102, 120), "foot": (106, 148), "toe": (116, 160)},
+    "bar": None,
+}
+
+
 def panel(ex, which, ox):
     pose = ex[which]
     parts = [f'<g transform="translate({ox},0)">', floor(), ex["gear"](pose)]
     if ex.get("bar") == "end-on":
         parts.append(figure(pose))
         parts.append(bar_end(pose["_bar"]))
+    elif ex.get("bar") == "end-on-small":
+        parts.append(figure(pose))
+        x, y = pose["_bar"]
+        parts.append(line((x - 9, y), (x + 9, y), METAL, 6))
     elif ex.get("bar") == "dumbbells":
         parts.append(figure(pose))
         parts.append(dumbbell(pose["hand"]))
@@ -142,7 +234,41 @@ def render(key):
     return OUT / f"{key}.svg"
 
 
+SKETCH_OUT = Path(__file__).resolve().parents[2] / ".agents" / "art" / "sketch"
+
+
+def render_sketch(key, which):
+    """One pose as a black line drawing on white, square, for Bedrock's sketch-to-image model."""
+    global BODY, FAR, GEAR, METAL
+    saved = (BODY, FAR, GEAR, METAL)
+    BODY, FAR, GEAR, METAL = "#111111", "#555555", "#777777", "#333333"
+    try:
+        ex = EX[key]
+        pose = ex[which]
+        parts = [line((12, GROUND + 6), (188, GROUND + 6), "#999999", 3), ex["gear"](pose), figure(pose)]
+        if ex.get("bar") == "end-on":
+            parts.append(bar_end(pose["_bar"]))
+        elif ex.get("bar") == "end-on-small":
+            x, y = pose["_bar"]
+            parts.append(line((x - 9, y), (x + 9, y), METAL, 6))
+        elif ex.get("bar") == "dumbbells":
+            parts.append(dumbbell(pose["hand"]))
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 -24 200 224">'
+               f'<rect x="0" y="-24" width="200" height="224" fill="#ffffff"/>' + "".join(parts) + "</svg>")
+        SKETCH_OUT.mkdir(parents=True, exist_ok=True)
+        path = SKETCH_OUT / f"{key}-{which}.svg"
+        path.write_text(svg)
+        return path
+    finally:
+        BODY, FAR, GEAR, METAL = saved
+
+
 if __name__ == "__main__":
-    keys = sys.argv[1:] or list(EX)
-    for k in keys:
-        print("wrote", render(k))
+    args = sys.argv[1:]
+    if args and args[0] == "--sketch":
+        for k in args[1:] or list(EX):
+            for w in ("start", "end"):
+                print("sketch", render_sketch(k, w))
+    else:
+        for k in args or list(EX):
+            print("wrote", render(k))
