@@ -46,7 +46,70 @@ def _limb(a, b, c, color, w1, w2):
     return line(a, b, color, w1) + line(b, c, color, w2)
 
 
+HAIR = "#1e1b2e"
+import math
+
+
+def seg(a, b, ra, rb, color):
+    """Tapered capsule from a (radius ra) to b (radius rb): a limb with real shape."""
+    ax, ay = a
+    bx, by = b
+    dx, dy = bx - ax, by - ay
+    d = math.hypot(dx, dy) or 1
+    nx, ny = -dy / d, dx / d
+    pts = [(ax + nx * ra, ay + ny * ra), (bx + nx * rb, by + ny * rb), (bx - nx * rb, by - ny * rb), (ax - nx * ra, ay - ny * ra)]
+    poly_pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+    return (f'<polygon points="{poly_pts}" fill="{color}"/>'
+            f'<circle cx="{ax:.1f}" cy="{ay:.1f}" r="{ra:.1f}" fill="{color}"/>'
+            f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{rb:.1f}" fill="{color}"/>')
+
+
+def lerp(a, b, t):
+    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+
+
+def leg(hip, knee, foot, toe, short, skin, shoe):
+    calf = lerp(knee, foot, 0.3)
+    return (seg(hip, knee, 10.5, 8, short)                    # thigh in shorts
+            + seg(lerp(hip, knee, 0.82), calf, 7, 6.5, skin)    # knee to calf
+            + seg(calf, foot, 6.5, 4.2, skin)                   # calf tapering to ankle
+            + seg(foot, toe, 5.2, 4.6, shoe))                   # shoe
+
+
+def arm(shoulder, elbow, hand, sleeve, skin):
+    return (seg(shoulder, lerp(shoulder, elbow, 0.55), 7.5, 6.5, sleeve)
+            + seg(lerp(shoulder, elbow, 0.5), elbow, 6, 5, skin)
+            + seg(elbow, hand, 5, 3.8, skin)
+            + f'<ellipse cx="{hand[0]:.1f}" cy="{hand[1]:.1f}" rx="5.2" ry="4.4" fill="{skin}"/>')
+
+
 def figure(p):
+    """Flat, faceless athlete from joints, with tapered limbs, a shaped torso and hair."""
+    out = []
+    g = lambda k, d: p.get(k, p[d])
+    fk, ff = g("f_knee", "knee"), g("f_foot", "foot")
+    fe, fh = g("f_elbow", "elbow"), g("f_hand", "hand")
+    out.append(leg(p["hip"], fk, ff, _toe(p, ff, fk), SHORTS_FAR, SKIN_FAR, SHOE))
+    out.append(arm(p["shoulder"], fe, fh, SHIRT_FAR, SKIN_FAR))
+    # torso: broad chest tapering to the waist, then hips in shorts
+    neck, hip = p["neck"], p["hip"]
+    chest = lerp(neck, hip, 0.22)
+    waist = lerp(neck, hip, 0.72)
+    out.append(seg(p["head"], neck, 4.5, 5.5, SKIN))          # neck
+    out.append(seg(chest, waist, 13.5, 10.5, SHIRT))
+    out.append(seg(lerp(neck, hip, 0.08), chest, 10, 13.5, SHIRT))  # shoulders round into chest
+    out.append(seg(waist, hip, 11, 11.5, SHORTS))
+    # head: hair at the back and top, faceless
+    hx, hy = p["head"]
+    face = p.get("face", 1)  # 1 = facing right, -1 = left
+    out.append(f'<circle cx="{hx:.1f}" cy="{hy:.1f}" r="11.5" fill="{SKIN}"/>')
+    out.append(f'<path d="M{hx - 11.5:.1f} {hy + 1:.1f} a11.5 11.5 0 0 1 {23 if face > 0 else 23} 0 q-6 -3 -12 -2 q-6 1 -11 2 z" fill="{HAIR}" transform="rotate({-25 * face:.0f} {hx:.1f} {hy:.1f})"/>')
+    out.append(leg(hip, p["knee"], p["foot"], _toe(p, p["foot"], p["knee"]), SHORTS, SKIN, SHOE))
+    out.append(arm(p["shoulder"], p["elbow"], p["hand"], SHIRT, SKIN))
+    return "".join(out)
+
+
+def figure_old(p):
     """Flat, faceless athlete from joints. Far limbs (f_*) are drawn darker, behind the body."""
     out = []
     g = lambda k, d: p.get(k, p[d])
