@@ -6,6 +6,9 @@ Run: python3 app/scripts/exercise_art.py [key ...]
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import silhouette as sil  # noqa: E402
+
 OUT = Path(__file__).resolve().parents[1] / "public" / "exercises"
 
 BODY = "#e2e8f0"      # near limbs
@@ -338,21 +341,61 @@ EX["layup"] = {
 }
 
 
+# Crossover, front view: wide low stance, ball crosses from the right hand to the left hand.
+_cross = dict(head=(100, 40), neck=(100, 54), ls=(84, 62), rs=(116, 62), lh=(88, 108), rh=(112, 108),
+              lk=(72, 140), rk=(128, 140), lf=(70, 178), rf=(130, 178))
+EX["crossover"] = {
+    "name": "Crossover",
+    "gear": lambda pose: "",
+    "start": {**_cross, "le": (74, 90), "lw": (72, 112), "re": (128, 92), "rw": (140, 122), "_ball": (146, 160)},
+    "end": {**_cross, "le": (72, 92), "lw": (60, 122), "re": (126, 90), "rw": (128, 112), "_ball": (54, 160)},
+    "front": True,
+}
+
+
+def hoop_back(pose):
+    """Hoop seen from behind the shooter: backboard square, rim, net."""
+    return (f'<rect x="62" y="-16" width="76" height="46" rx="3" fill="none" stroke="#cbd5e1" stroke-width="3"/>'
+            f'<rect x="88" y="4" width="24" height="18" fill="none" stroke="#cbd5e1" stroke-width="2"/>'
+            f'<ellipse cx="100" cy="30" rx="14" ry="3.5" fill="none" stroke="{BALL}" stroke-width="3"/>'
+            f'<path d="M87 31 l4 14 h18 l4 -14" fill="none" stroke="#cbd5e1" stroke-width="1.4"/>')
+
+
+# Right-hand layup, goal facing (we see the player's back): gather, then jump off the left foot,
+# right knee up, right hand lays the ball up at the rim.
+EX["layup"] = {
+    "name": "Right-Hand Layup",
+    "gear": hoop_back,
+    "start": dict(head=(100, 74), neck=(100, 86), ls=(86, 92), rs=(114, 92), lh=(90, 132), rh=(110, 132),
+                  le=(80, 114), lw=(98, 110), re=(122, 112), rw=(108, 108),
+                  lk=(86, 154), rk=(118, 150), lf=(84, 178), rf=(122, 172), _ball=(104, 104)),
+    "end": dict(head=(104, 64), neck=(104, 76), ls=(90, 82), rs=(118, 80), lh=(94, 120), rh=(114, 120),
+                le=(80, 100), lw=(76, 118), re=(118, 56), rw=(108, 40), lk=(90, 150), rk=(122, 140),
+                lf=(88, 178), rf=(118, 164), _ball=(104, 30)),
+    "front": True,
+    "air": True,
+}
+
+
+def figure_any(pose):
+    return sil.front(pose) if "ls" in pose else sil.side(pose)
+
+
 def panel(ex, which, ox):
     pose = ex[which]
     parts = [f'<g transform="translate({ox},0)">', floor(), ex["gear"](pose)]
     if ex.get("bar") == "end-on":
-        parts.append(figure(pose))
+        parts.append(figure_any(pose))
         parts.append(bar_end(pose["_bar"]))
     elif ex.get("bar") == "end-on-small":
-        parts.append(figure(pose))
+        parts.append(figure_any(pose))
         x, y = pose["_bar"]
         parts.append(line((x - 9, y), (x + 9, y), METAL, 6))
     elif ex.get("bar") == "dumbbells":
-        parts.append(figure(pose))
+        parts.append(figure_any(pose))
         parts.append(dumbbell(pose["hand"]))
     else:
-        parts.append(figure(pose))
+        parts.append(figure_any(pose))
     if ex.get("front") and "_ball" in pose:
         parts.append(ball(pose["_ball"]))  # ball in front of the hands
     if ex.get("air") and which == "end":
