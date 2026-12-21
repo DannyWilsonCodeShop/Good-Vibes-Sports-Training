@@ -1,0 +1,112 @@
+import { useState } from 'react';
+import { type DayId, type DayPlan } from '../data/exercises';
+import { buildStrength } from '../engine/session';
+import type { Session } from '../engine/types';
+import { begin } from '../engine/wizard';
+import { GOALS, type GoalId } from '../engine/weightEngine';
+import { fmtDayShort } from '../format';
+import { newId, type AppData } from '../store';
+import { PlanEditor } from './PlanEditor';
+
+/** The day after the last strength day trained, in plan order. */
+export function nextDay(plans: DayPlan[], sessions: Session[]): DayPlan {
+  const last = sessions
+    .filter((s) => s.type === 'strength' && s.finishedAt)
+    .sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0];
+  const i = last ? plans.findIndex((p) => p.id === last.dayId) : -1;
+  return plans[(i + 1) % plans.length];
+}
+
+export function StrengthSetup({ data, onBack }: { data: AppData; onBack: () => void }) {
+  const { settings, setSettings, plans, sessions, setActive } = data;
+  const suggested = nextDay(plans, sessions);
+  const [dayId, setDayId] = useState<DayId>(suggested.id);
+  const [picking, setPicking] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const plan = plans.find((p) => p.id === dayId) ?? suggested;
+  const count = plan.groups.reduce((n, g) => n + g.exerciseIds.length, 0);
+
+  const lastFor = (id: DayId) =>
+    sessions.filter((s) => s.type === 'strength' && s.finishedAt && s.dayId === id).sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0];
+
+  function start() {
+    const now = new Date();
+    const s = buildStrength({ id: newId(), plan, goal: settings.goal, unit: settings.unit, history: sessions, now });
+    setActive(begin(s, now.getTime()));
+  }
+
+  if (editing) return <PlanEditor data={data} dayId={dayId} onClose={() => setEditing(false)} />;
+
+  return (
+    <>
+      <button className="link back" onClick={onBack}>
+        ‹ Back
+      </button>
+      <h1>Strength</h1>
+
+      <div className="caps section-title">Goal</div>
+      <div className="segmented">
+        {(Object.keys(GOALS) as GoalId[]).map((id) => (
+          <button key={id} className={settings.goal === id ? 'active' : ''} onClick={() => setSettings({ ...settings, goal: id })}>
+            <strong>{id === 'strengthEndurance' ? 'Str. & End.' : GOALS[id].label}</strong>
+            <span>
+              {GOALS[id].range.min}-{GOALS[id].range.max} reps
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <div className="caps section-title">Today</div>
+      <div className="card">
+        <div className="row">
+          <strong style={{ fontSize: '1.4rem' }}>{plan.name}</strong>
+          <button className="link" onClick={() => setPicking(true)}>
+            Change
+          </button>
+        </div>
+        <div className="muted small">{plan.groups.map((g) => g.name).join(' · ')}</div>
+        <div className="muted small">
+          {count} exercises · about {Math.round((count * 3 * 1.6) / 5) * 5 + 15} min ·{' '}
+          <button className="link small" style={{ padding: 0 }} onClick={() => setEditing(true)}>
+            Edit
+          </button>
+        </div>
+      </div>
+
+      <div style={{ height: 40 }} />
+      <button className="primary big" onClick={start}>
+        Start
+      </button>
+
+      {picking && (
+        <div className="overlay" onClick={() => setPicking(false)}>
+          <div className="sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="grabber" />
+            <h2 style={{ fontSize: '1.3rem' }}>Pick a day</h2>
+            {plans.map((p) => {
+              const l = lastFor(p.id);
+              return (
+                <button
+                  key={p.id}
+                  className={`card ${p.id === dayId ? 'selected' : ''}`}
+                  onClick={() => {
+                    setDayId(p.id);
+                    setPicking(false);
+                  }}
+                >
+                  <div className="row">
+                    <strong>{p.name}</strong>
+                    <span className={`small ${p.id === suggested.id ? 'accent-text' : 'muted'}`}>
+                      {p.id === suggested.id ? 'Next up' : l ? `Last: ${fmtDayShort(l.startedAt)}` : 'New'}
+                    </span>
+                  </div>
+                  <div className="muted small">{p.groups.map((g) => g.name).join(' · ')}</div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

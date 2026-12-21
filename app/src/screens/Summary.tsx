@@ -1,0 +1,62 @@
+import { EXERCISE_BY_ID } from '../data/exercises';
+import { bestSet, startFor } from '../engine/session';
+import type { Session, SessionItem } from '../engine/types';
+import { weeklyStats } from '../engine/weekly';
+import { isPersonalRecord } from '../engine/weightEngine';
+import { fmtClock, fmtDate, fmtMinutes } from '../format';
+
+export function setText(s: Session, it: SessionItem): string {
+  if (it.tracking === 'check') return it.sets.length ? 'Done' : '';
+  const timed = it.tracking === 'timed' || it.tracking === 'seconds';
+  const list = it.sets.map((x) => (it.tracking === 'weighted' ? `${x.weight}×${x.reps}` : timed ? fmtClock(x.reps) : `${x.reps}`)).join(', ');
+  if (it.tracking === 'weighted') return `${list} ${s.unit ?? ''}`.trim();
+  if (it.tracking === 'count') return `${list} makes`;
+  return timed ? list : `${list} reps`;
+}
+
+export function Summary({ session, before, weeklyGoal, onDone }: { session: Session; before: Session[]; weeklyGoal: number; onDone: () => void }) {
+  const after = [...before, session];
+  const logged = session.items.filter((i) => i.sets.length > 0 && i.tracking !== 'check');
+  const week = weeklyStats(after, weeklyGoal, new Date(), 1)[0];
+  return (
+    <>
+      <div className="center" style={{ paddingTop: 10 }}>
+        <div style={{ fontSize: '2.6rem' }}>💪</div>
+        <h1>Workout saved</h1>
+        <p className="muted" style={{ marginTop: 0 }}>
+          {session.title} · {fmtDate(session.startedAt)} · {fmtMinutes(session.durationSec ?? 0)}
+        </p>
+        <p className="done-text" style={{ fontWeight: 800 }}>
+          {week.count} of {week.goal} workouts this week{week.met ? ' · goal met!' : ''}
+        </p>
+      </div>
+      {logged.map((it) => {
+        const weighted = session.type === 'strength' && it.tracking === 'weighted';
+        const prev = weighted ? bestSet(before, it.key, session.unit ?? 'lb') : null;
+        const pr = weighted && prev && it.sets.some((s) => isPersonalRecord(prev, s));
+        const next = weighted && EXERCISE_BY_ID[it.key] ? startFor(after, it.key, session.goal ?? 'strength', session.unit ?? 'lb') : null;
+        return (
+          <div key={it.key} className="entry">
+            <div className="row">
+              <strong>
+                {it.name}
+                {pr && <span className="badge done">PR</span>}
+              </strong>
+              <span className="muted tiny">⏱ {fmtClock(it.activeSec)}</span>
+            </div>
+            <div className="muted small">{setText(session, it)}</div>
+            {next?.weight && (
+              <div className="small">
+                Next time: <strong className="accent-text">{next.weight} {session.unit}</strong>
+                {next.baseline && <span className="muted"> (still finding your baseline)</span>}
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <button className="primary big" style={{ marginTop: 20 }} onClick={onDone}>
+        Done
+      </button>
+    </>
+  );
+}

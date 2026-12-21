@@ -1,0 +1,320 @@
+import { useState } from 'react';
+import { REST_WEEK, TOTAL_WEEKS, weekDays } from '../data/airAlert';
+import { EXERCISE_BY_ID } from '../data/exercises';
+import { LineChart, Sparkline, WeekBars } from '../components/Charts';
+import { durationPoints, exerciseEntries, exerciseSummaries, heightPoints, sessionsOf, sprintPoints } from '../engine/progress';
+import { jumpProgress } from '../engine/session';
+import type { Session } from '../engine/types';
+import { streak, weeklyStats } from '../engine/weekly';
+import { GOALS } from '../engine/weightEngine';
+import { fmtClock, fmtDate, fmtDayShort, fmtMinutes } from '../format';
+import type { AppData } from '../store';
+import { HeightForm, WeekStrip } from './JumpSetup';
+import { setText } from './Summary';
+
+// ---------------------------------------------------------------- one exercise
+
+export function ExerciseProgress({ data, exKey, onBack, backLabel }: { data: AppData; exKey: string; onBack: () => void; backLabel: string }) {
+  const unit = data.settings.unit;
+  const ex = EXERCISE_BY_ID[exKey];
+  const weighted = ex?.tracking === 'weighted';
+  const entries = exerciseEntries(data.sessions, exKey, unit);
+  const first = entries[0];
+  const latest = entries[entries.length - 1];
+  const pick = (e: (typeof entries)[number]) => (weighted ? e.workingWeight : e.bestReps);
+  const gain = latest ? pick(latest) - pick(first) : 0;
+  const weeks = latest ? Math.max(1, Math.round((Date.parse(latest.date) - Date.parse(first.date)) / (7 * 86400_000))) : 0;
+  const avgTime = entries.length ? entries.reduce((n, e) => n + e.activeSec, 0) / entries.length : 0;
+
+  // A workout is a PR when one of its sets beats the best set from earlier workouts.
+  let best: { weight: number; reps: number } | null = null;
+  const prDates = new Set<string>();
+  for (const e of entries) {
+    const top = e.sets.reduce((a, s) => (s.weight > a.weight || (s.weight === a.weight && s.reps > a.reps) ? s : a), e.sets[0]);
+    if (best && (top.weight > best.weight || (top.weight === best.weight && top.reps > best.reps))) prDates.add(e.date);
+    if (!best || top.weight > best.weight || (top.weight === best.weight && top.reps > best.reps)) best = top;
+  }
+
+  return (
+    <>
+      <button className="link back" onClick={onBack}>
+        ‹ {backLabel}
+      </button>
+      <h1>{ex?.name ?? exKey}</h1>
+      <p className="muted small" style={{ marginTop: 0 }}>
+        {weighted ? 'Working weight' : 'Best reps'}
+        {first ? ` · since ${fmtDate(first.date)}` : ''}
+      </p>
+      <LineChart points={entries.map((e) => ({ date: e.date, value: pick(e) }))} unit={weighted ? ` ${unit}` : ''} />
+      {latest && (
+        <div className="gain">
+          <strong>
+            {gain >= 0 ? '+' : ''}
+            {gain}
+            {weighted ? ` ${unit}` : ' reps'}
+          </strong>
+          <span className="muted small">
+            in {weeks} week{weeks === 1 ? '' : 's'} · avg {fmtClock(avgTime)} per workout
+          </span>
+        </div>
+      )}
+      {entries.length === 0 && <p className="muted small">No workouts with this exercise yet.</p>}
+      {[...entries].reverse().map((e) => (
+        <div key={e.date} className="entry">
+          <div className="row">
+            <strong>{fmtDate(e.date)}</strong>
+            {prDates.has(e.date) && <span className="badge done">PR</span>}
+          </div>
+          <div className="muted small">
+            {e.sets.map((s) => (weighted ? `${s.weight}×${s.reps}` : `${s.reps}`)).join(', ')}
+            {weighted ? '' : ' reps'} · ⏱ {fmtClock(e.activeSec)}
+            {e.goal ? ` · ${GOALS[e.goal].label}` : ''}
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- one workout
+
+export function SessionDetail({ data, session, onBack }: { data: AppData; session: Session; onBack: () => void }) {
+  return (
+    <>
+      <button className="link back" onClick={onBack}>
+        ‹ Progress
+      </button>
+      <h1>{session.title}</h1>
+      <p className="muted" style={{ marginTop: 0 }}>
+        {fmtDate(session.startedAt)} · {new Date(session.startedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })} ·{' '}
+        {fmtMinutes(session.durationSec ?? 0)}
+      </p>
+      {session.items
+        .filter((it) => it.sets.length > 0 || it.activeSec > 0)
+        .map((it, i) => (
+          <div key={i} className="entry">
+            <div className="row">
+              <strong>{it.name}</strong>
+              <span className="muted tiny">⏱ {fmtClock(it.activeSec)}</span>
+            </div>
+            <div className="muted small">
+              {it.group} · {it.sets.length ? setText(session, it) : 'Skipped'}
+            </div>
+          </div>
+        ))}
+      <button
+        className="text-btn danger"
+        style={{ marginTop: 20 }}
+        onClick={() => {
+          if (confirm(`Delete ${session.title} on ${fmtDate(session.startedAt)}?`)) {
+            data.deleteSession(session);
+            onBack();
+          }
+        }}
+      >
+        Delete this workout
+      </button>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- tab
+
+function WorkoutLog({ sessions, onOpen }: { sessions: Session[]; onOpen: (s: Session) => void }) {
+  const [all, setAll] = useState(false);
+  const sorted = sessions.filter((s) => s.finishedAt).sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+  const shown = all ? sorted : sorted.slice(0, 6);
+  return (
+    <>
+      <div className="caps section-title">Workouts</div>
+      {sorted.length === 0 && <p className="muted small">No workouts yet.</p>}
+      {shown.map((s) => (
+        <button key={s.id} className="ex-row" style={{ gridTemplateColumns: '1fr auto 12px' }} onClick={() => onOpen(s)}>
+          <span>
+            <strong>{fmtDate(s.startedAt)}</strong>
+            <div className="muted small">
+              {s.title}
+              {s.goal ? ` · ${GOALS[s.goal].label}` : ''}
+            </div>
+          </span>
+          <span className="muted small">{fmtMinutes(s.durationSec ?? 0)}</span>
+          <span className="muted">›</span>
+        </button>
+      ))}
+      {sorted.length > 6 && (
+        <p className="center">
+          <button className="link" onClick={() => setAll(!all)}>
+            {all ? 'Show fewer' : `See all ${sorted.length}`}
+          </button>
+        </p>
+      )}
+    </>
+  );
+}
+
+export function ProgressTab({
+  data,
+  initial,
+  onExercise,
+  onSession,
+}: {
+  data: AppData;
+  initial?: 'strength' | 'jump' | 'hoops';
+  onExercise: (key: string) => void;
+  onSession: (s: Session) => void;
+}) {
+  const [seg, setSeg] = useState<'strength' | 'jump' | 'hoops'>(initial ?? 'strength');
+  const { sessions, settings } = data;
+  const stats = weeklyStats(sessions, settings.weeklyGoal, new Date(), 12);
+  const met = stats.filter((s) => s.met).length;
+  const s = streak(stats);
+  const summaries = exerciseSummaries(sessions, settings.unit);
+
+  return (
+    <>
+      <h1>Progress</h1>
+
+      {!initial && (
+        <>
+          <div className="row" style={{ marginTop: 14 }}>
+            <div className="caps">Workouts per week · goal {settings.weeklyGoal}</div>
+            <div className="small done-text" style={{ fontWeight: 700 }}>
+              {s > 0 ? `${s}-week streak` : `${met} of 12 met`}
+            </div>
+          </div>
+          <div style={{ height: 8 }} />
+          <WeekBars stats={stats} />
+        </>
+      )}
+
+      <div className="segmented" style={{ margin: '8px 0 6px' }}>
+        {(
+          [
+            ['strength', 'Strength'],
+            ['jump', 'Jump'],
+            ['hoops', 'Basketball'],
+          ] as const
+        ).map(([id, label]) => (
+          <button key={id} className={seg === id ? 'active' : ''} onClick={() => setSeg(id)}>
+            <strong>{label}</strong>
+          </button>
+        ))}
+      </div>
+
+      {seg === 'strength' && (
+        <>
+          <div className="caps section-title">Exercises</div>
+          {summaries.length === 0 && <p className="muted small">Finish a strength workout to see your exercises here.</p>}
+          {summaries.map((e) => (
+            <button key={e.key} className="ex-row" onClick={() => onExercise(e.key)}>
+              <span>
+                <strong>{e.name}</strong>
+                <div className="muted tiny">Last: {fmtDate(e.lastDate)}</div>
+              </span>
+              <Sparkline values={e.series} />
+              <span style={{ textAlign: 'right' }}>
+                <strong>{e.weighted ? `${e.latest} ${settings.unit}` : `${e.latest} reps`}</strong>
+                <div className="tiny done-text">
+                  {e.change >= 0 ? '+' : ''}
+                  {e.change}
+                </div>
+              </span>
+              <span className="muted">›</span>
+            </button>
+          ))}
+          <WorkoutLog sessions={sessionsOf(sessions, 'strength')} onOpen={onSession} />
+        </>
+      )}
+
+      {seg === 'jump' && <JumpProgress data={data} onSession={onSession} />}
+
+      {seg === 'hoops' && (
+        <>
+          <div className="caps section-title">Sprints · average 17s time (seconds)</div>
+          <LineChart points={sprintPoints(sessions)} unit="s" />
+          <div className="caps section-title">Session length (minutes)</div>
+          <LineChart points={durationPoints(sessionsOf(sessions, 'hoops'))} unit="m" />
+          <WorkoutLog sessions={sessionsOf(sessions, 'hoops')} onOpen={onSession} />
+        </>
+      )}
+    </>
+  );
+}
+
+function JumpProgress({ data, onSession }: { data: AppData; onSession: (s: Session) => void }) {
+  const { sessions, heights, settings } = data;
+  const [logging, setLogging] = useState(false);
+  const pts = heightPoints(heights);
+  const run = settings.jumpRun;
+  const jumpSessions = sessionsOf(sessions, 'jump').filter((s) => (s.run ?? 1) === run);
+  const weeks = Array.from({ length: TOTAL_WEEKS }, (_, i) => TOTAL_WEEKS - i).filter((w) => w !== REST_WEEK && jumpSessions.some((s) => s.week === w));
+  const gain = pts.length ? Math.round((pts[pts.length - 1].value - pts[0].value) * 10) / 10 : 0;
+
+  return (
+    <>
+      <div className="caps section-title">Vertical jump (inches)</div>
+      <LineChart points={pts} unit={'"'} />
+      {pts.length > 0 && (
+        <div className="gain">
+          <strong>
+            {gain >= 0 ? '+' : ''}
+            {gain}"
+          </strong>
+          <span className="muted small">
+            since {fmtDate(pts[0].date)} · now {pts[pts.length - 1].value}"
+          </span>
+        </div>
+      )}
+      {logging ? (
+        <HeightForm data={data} onDone={() => setLogging(false)} />
+      ) : (
+        <button className="secondary" onClick={() => setLogging(true)}>
+          Log vertical jump
+        </button>
+      )}
+
+      <div className="caps section-title">Air Alert III</div>
+      <WeekStrip done={jumpProgress(sessions, run)} />
+      {weeks.map((w) => {
+        const ss = jumpSessions.filter((s) => s.week === w);
+        const total = weekDays(w).length;
+        return (
+          <div key={w} className="entry">
+            <div className="row">
+              <strong>Week {w}</strong>
+              <span className={`small ${ss.length < total ? 'accent-text' : 'done-text'}`}>
+                {ss.length} of {total} days
+              </span>
+            </div>
+            <div className="small">
+              {ss.map((s, i) => (
+                <button key={s.id} className="link small" style={{ padding: 0 }} onClick={() => onSession(s)}>
+                  {fmtDayShort(s.startedAt)}
+                  {i < ss.length - 1 ? ', ' : ''}
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+      {heights.length > 0 && (
+        <>
+          <div className="caps section-title">Height log</div>
+          {[...heights]
+            .sort((a, b) => b.date.localeCompare(a.date))
+            .map((h) => (
+              <div key={h.id} className="plan-row">
+                <span>{fmtDate(h.date)}</span>
+                <span>
+                  <strong>{h.inches}"</strong>{' '}
+                  <button className="link danger small" onClick={() => confirm(`Delete ${h.inches}" on ${fmtDate(h.date)}?`) && data.deleteHeight(h)}>
+                    ✕
+                  </button>
+                </span>
+              </div>
+            ))}
+        </>
+      )}
+    </>
+  );
+}

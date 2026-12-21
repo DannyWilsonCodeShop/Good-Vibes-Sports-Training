@@ -1,0 +1,80 @@
+import type { DayId } from '../data/exercises';
+import type { GoalId, Unit } from './weightEngine';
+
+export type TrainingType = 'strength' | 'jump' | 'hoops';
+
+/** How an item is entered in the wizard. */
+export type Tracking = 'weighted' | 'bodyweight' | 'timed' | 'reps' | 'check' | 'seconds' | 'count';
+
+export interface LoggedSet {
+  /** Weight in the session unit; 0 when not weighted. */
+  weight: number;
+  /** Reps, seconds or count, depending on tracking. 1 for check items. */
+  reps: number;
+  /** When the set was logged (ISO). */
+  at: string;
+}
+
+/** One exercise (strength / jump) or drill (basketball) inside a workout. */
+export interface SessionItem {
+  key: string;
+  name: string;
+  /** Muscle group, or basketball section name. */
+  group: string;
+  tracking: Tracking;
+  targetSets: number;
+  /** Prescribed reps per set (jump program). */
+  targetReps?: number;
+  detail?: string;
+  baseline?: boolean;
+  sets: LoggedSet[];
+  /** Skipped for now: moved to the end of the queue. */
+  skipped?: boolean;
+  /** Skipped again at the end: not done this workout. */
+  dropped?: boolean;
+  /** First time it came up, and when its last set was logged. */
+  startedAt?: string;
+  endedAt?: string;
+  /** Seconds spent with this item on screen. */
+  activeSec: number;
+}
+
+export interface Session {
+  id: string;
+  type: TrainingType;
+  title: string;
+  startedAt: string;
+  finishedAt?: string;
+  durationSec?: number;
+  items: SessionItem[];
+  /** Strength */
+  dayId?: DayId;
+  goal?: GoalId;
+  unit?: Unit;
+  /** Jump: Air Alert III run, week and day index. */
+  run?: number;
+  week?: number;
+  dayIndex?: number;
+  dayName?: string;
+  /** Wizard state: which item is on screen and since when (epoch ms). Cleared at finish. */
+  timer?: { idx: number; since: number };
+  /** Item the user chose with "Do now". */
+  focus?: number;
+  /** Weekly workout goal in effect when this workout was finished. */
+  weeklyGoal?: number;
+}
+
+export interface JumpHeight {
+  id: string;
+  /** YYYY-MM-DD */
+  date: string;
+  inches: number;
+}
+
+export function sessionSk(s: Pick<Session, 'startedAt' | 'id'>): string {
+  return `SESSION#${s.startedAt}#${s.id}`;
+}
+
+export function heightSk(h: Pick<JumpHeight, 'date' | 'id'>): string {
+  return `JUMPHT#${h.date}#${h.id}`;
+}

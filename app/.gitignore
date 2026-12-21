@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# Written from the CDK stack outputs for local dev; the deployed site gets its own copy.
+public/config.json

@@ -1,0 +1,145 @@
+import { useCallback, useEffect, useState } from 'react';
+import { currentUser, signOut, type User } from './aws/auth';
+import { loadConfig } from './aws/config';
+import type { Session, TrainingType } from './engine/types';
+import { finish } from './engine/wizard';
+import { AuthScreen } from './screens/AuthScreen';
+import { HoopsSetup } from './screens/HoopsSetup';
+import { JumpSetup } from './screens/JumpSetup';
+import { ExerciseProgress, ProgressTab, SessionDetail } from './screens/Progress';
+import { SettingsScreen } from './screens/Settings';
+import { StrengthSetup } from './screens/StrengthSetup';
+import { Summary } from './screens/Summary';
+import { TrainHome } from './screens/TrainHome';
+import { Wizard } from './screens/Wizard';
+import { useAppData } from './store';
+
+type Tab = 'train' | 'progress' | 'settings';
+
+export default function App() {
+  const [ready, setReady] = useState<'loading' | 'ok' | string>('loading');
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    loadConfig()
+      .then(() => {
+        setUser(currentUser());
+        setReady('ok');
+      })
+      .catch((e: Error) => setReady(e.message));
+  }, []);
+
+  if (ready === 'loading') return null;
+  if (ready !== 'ok')
+    return (
+      <main>
+        <h1>Setup needed</h1>
+        <p className="error">{ready}</p>
+      </main>
+    );
+  if (!user) return <AuthScreen onSignedIn={setUser} />;
+  return <SignedIn key={user.sub} user={user} onSignedOut={() => setUser(null)} />;
+}
+
+function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }) {
+  const expired = useCallback(() => {
+    signOut().finally(onSignedOut);
+  }, [onSignedOut]);
+  const data = useAppData(user, expired);
+  const [tab, setTab] = useState<Tab>('train');
+  const [setup, setSetup] = useState<TrainingType | null>(null);
+  const [hidden, setHidden] = useState(false);
+  const [summary, setSummary] = useState<{ session: Session; before: Session[] } | null>(null);
+  const [exKey, setExKey] = useState<string | null>(null);
+  const [jumpProgressOpen, setJumpProgressOpen] = useState(false);
+  const [openSession, setOpenSession] = useState<Session | null>(null);
+
+  useEffect(() => {
+    // Braces matter: newer browsers return a Promise from scrollTo, which React rejects as a cleanup.
+    window.scrollTo(0, 0);
+  }, [tab, setup, summary, exKey, openSession, hidden, data.active?.id]);
+
+  function finishActive() {
+    if (!data.active) return;
+    const done: Session = { ...finish(data.active, Date.now()), weeklyGoal: data.settings.weeklyGoal };
+    setSummary({ session: done, before: data.sessions });
+    data.saveSession(done);
+    data.setActive(null);
+    setSetup(null);
+    setHidden(false);
+  }
+
+  let screen;
+  let wizard = false;
+  if (exKey) {
+    screen = <ExerciseProgress data={data} exKey={exKey} onBack={() => setExKey(null)} backLabel={data.active && tab === 'train' && !hidden ? 'Back to workout' : 'Progress'} />;
+  } else if (jumpProgressOpen) {
+    screen = (
+      <>
+        <button className="link back" onClick={() => setJumpProgressOpen(false)}>
+          ‹ Back to workout
+        </button>
+        <ProgressTab data={data} initial="jump" onExercise={setExKey} onSession={setOpenSession} />
+      </>
+    );
+  } else if (openSession) {
+    screen = <SessionDetail data={data} session={openSession} onBack={() => setOpenSession(null)} />;
+  } else if (tab === 'train') {
+    if (summary) screen = <Summary {...summary} weeklyGoal={data.settings.weeklyGoal} onDone={() => setSummary(null)} />;
+    else if (data.active && !hidden) {
+      wizard = true;
+      screen = (
+        <Wizard
+          data={data}
+          session={data.active}
+          onFinish={finishActive}
+          onDiscard={() => {
+            data.setActive(null);
+            setSetup(null);
+          }}
+          onHide={() => setHidden(true)}
+          onProgress={(key) => (key === 'jump' ? setJumpProgressOpen(true) : setExKey(key))}
+        />
+      );
+    } else if (setup === 'strength' && !data.active) screen = <StrengthSetup data={data} onBack={() => setSetup(null)} />;
+    else if (setup === 'jump' && !data.active) screen = <JumpSetup data={data} onBack={() => setSetup(null)} />;
+    else if (setup === 'hoops' && !data.active) screen = <HoopsSetup data={data} onBack={() => setSetup(null)} />;
+    else screen = <TrainHome data={data} onSetup={setSetup} onResume={() => setHidden(false)} />;
+  } else if (tab === 'progress') {
+    screen = <ProgressTab data={data} onExercise={setExKey} onSession={setOpenSession} />;
+  } else {
+    screen = <SettingsScreen data={data} onSignOut={() => signOut().finally(onSignedOut)} />;
+  }
+
+  return (
+    <>
+      <main className={wizard ? 'wizard-main' : ''}>{screen}</main>
+      {!wizard && !exKey && !jumpProgressOpen && (
+        <nav className="tabbar">
+          {(
+            [
+              ['train', '🏃', 'Train'],
+              ['progress', '📈', 'Progress'],
+              ['settings', '⚙️', 'Settings'],
+            ] as const
+          ).map(([id, icon, label]) => (
+            <button
+              key={id}
+              className={tab === id ? 'active' : ''}
+              onClick={() => {
+                setTab(id);
+                setOpenSession(null);
+                if (id === 'train') setSetup(null);
+              }}
+            >
+              <span className="tab-icon">{icon}</span>
+              <span>{label}</span>
+              {id === 'train' && data.active && (tab !== 'train' || hidden) && <span className="tab-dot" />}
+              {id === 'settings' && data.sync.state === 'error' && <span className="tab-dot" style={{ background: 'var(--danger)' }} />}
+            </button>
+          ))}
+        </nav>
+      )}
+    </>
+  );
+}

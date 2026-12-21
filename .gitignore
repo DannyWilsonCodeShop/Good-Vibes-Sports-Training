@@ -1,0 +1,6 @@
+.venv/
+node_modules/
+.DS_Store
+.agents/
+# Source videos are large (about 90 MB); their transcripts live in transcripts/.
+videos/*.mov
