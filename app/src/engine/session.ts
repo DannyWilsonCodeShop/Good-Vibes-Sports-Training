@@ -115,10 +115,11 @@ export function suggestedWeight(history: Session[], session: Session, idx: numbe
 
 // ---------------------------------------------------------------- builders
 
-const check = (key: string, name: string, group: string): SessionItem => ({
+const check = (key: string, name: string, group: string, detail?: string): SessionItem => ({
   key,
   name,
   group,
+  detail,
   tracking: 'check',
   targetSets: 1,
   sets: [],
@@ -135,7 +136,7 @@ export function buildStrength(opts: {
 }): Session {
   const { plan, goal, unit, history } = opts;
   const items: SessionItem[] = [
-    ...WARMUP.map((w, i) => check(`warmup-${i}`, w, 'Warm up')),
+    ...WARMUP.map((w, i) => check(w.art ?? `warmup-${i}`, w.name, 'Warm up', w.detail)),
     ...plan.groups.flatMap((g) =>
       g.exerciseIds.flatMap((key): SessionItem[] => {
         const ex = EXERCISE_BY_ID[key];
@@ -155,7 +156,7 @@ export function buildStrength(opts: {
         ];
       }),
     ),
-    ...COOLDOWN.map((c, i) => check(`cooldown-${i}`, c, 'Cool down')),
+    ...COOLDOWN.map((c, i) => check(c.art ?? `cooldown-${i}`, c.name, 'Cool down', c.detail)),
   ];
   return {
     id: opts.id,

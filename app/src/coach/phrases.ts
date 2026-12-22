@@ -35,7 +35,7 @@ export function introPhrase(session: Session, idx: number, weight: number | null
     return `${head}${it.name}.`;
   }
 
-  if (it.tracking === 'check') return `${it.name}.`;
+  if (it.tracking === 'check') return it.detail ? `${it.name}. ${it.detail}.` : `${it.name}.`;
 
   if (session.type === 'jump') {
     const each = JUMP_EXERCISES.find((j) => j.key === it.key)?.eachLeg ? ' each leg' : '';

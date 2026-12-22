@@ -479,7 +479,7 @@ function Step({ data, session, idx, item, now, coach, onLog, onSkip }: StepProps
         </div>
       )}
 
-      {item.tracking === 'check' && session.type === 'hoops' && <div className="big-clock">{fmtClock(liveActiveSec(session, idx, now))}</div>}
+      {item.tracking === 'check' && <div className="big-clock huge">{fmtClock(liveActiveSec(session, idx, now))}</div>}
 
       {timedEntry && (
         <div className="center" style={{ marginTop: 18 }}>

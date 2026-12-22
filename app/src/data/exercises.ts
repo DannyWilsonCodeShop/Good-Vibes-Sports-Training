@@ -155,8 +155,14 @@ export const DEFAULT_PLANS: DayPlan[] = [
 export const DEFAULT_SETS = 3;
 
 /** Daily warm-up and cool-down from the PT program. */
-export const WARMUP = [
-  'Run 1 mile if you run it under 7:00, otherwise 2 miles',
-  'Full body stretch',
+export interface ChecklistStep {
+  /** Picture key in public/exercises/ (<art>-start.png / -end.png), when one exists. */
+  art?: string;
+  name: string;
+  detail?: string;
+}
+export const WARMUP: ChecklistStep[] = [
+  { art: 'warmup-run', name: 'Warm up run', detail: 'Run 1 mile if you run it under 7:00, otherwise 2 miles' },
+  { name: 'Full body stretch' },
 ];
-export const COOLDOWN = ['Full body stretch'];
+export const COOLDOWN: ChecklistStep[] = [{ name: 'Full body stretch' }];

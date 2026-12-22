@@ -6,7 +6,8 @@ import type { Session, SessionItem } from '../engine/types';
  * Returns null where no matching picture exists.
  */
 export function artKey(session: Session, item: SessionItem): string | null {
-  if (item.tracking === 'check' && session.type !== 'hoops') return null; // warm-up / cool-down checklist
+  // Warm-up / cool-down steps have a picture only when given an art key (e.g. warmup-run).
+  if (item.tracking === 'check' && session.type !== 'hoops') return /^(warmup|cooldown)-\d+$/.test(item.key) ? null : item.key;
   // The calf-raises pair shows the machine version; the plyometric one is done on a step.
   if (session.type === 'jump' && item.key === 'calf-raises') return null;
   return item.key.includes('/') ? item.key.split('/').pop()! : item.key;
