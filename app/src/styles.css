@@ -199,3 +199,42 @@ button.text-btn { width: 100%; background: none; border: 0; color: var(--muted);
 .music-sub { font-size: 0.75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .music button { background: none; border: 0; font-size: 1.15rem; padding: 6px; color: var(--text); }
 .music .music-play { width: 42px; height: 42px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 1rem; }
+
+/* ---------- one-screen workout (no scrolling) ---------- */
+body.no-scroll { overflow: hidden; position: fixed; inset: 0; }
+main.wizard-main { padding-top: calc(env(safe-area-inset-top) + 8px); padding-bottom: calc(env(safe-area-inset-bottom) + 8px); height: 100dvh; overflow: hidden; }
+.wizard { display: flex; flex-direction: column; height: 100%; }
+.wizard .wiz-top { margin-bottom: 6px; }
+.wizard .progress { margin-bottom: clamp(8px, 1.6vh, 18px); flex: none; }
+.wiz-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.wiz-body .wiz-name { font-size: clamp(1.5rem, 3.6vh, 2.1rem); margin: 2px 0 4px; }
+.wiz-body .note { margin: 4px 6px 0; font-size: clamp(0.78rem, 1.7vh, 0.875rem); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wiz-body .art { flex: 1 1 0; min-height: 64px; max-height: 210px; margin: clamp(6px, 1.2vh, 14px) 0 2px; padding: 6px 6px 2px; }
+.wiz-body .art figure { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+.wiz-body .art img { flex: 1 1 0; min-height: 0; height: auto; width: 100%; max-width: none; aspect-ratio: auto; }
+.wiz-body .dial { margin: clamp(4px, 1.2vh, 16px) 0 0; }
+.wiz-body .dial-row { grid-template-columns: 50px 1fr 50px; }
+.wiz-body .dial-row button { width: 50px; height: 50px; font-size: 1.5rem; }
+.wiz-body .dial input { font-size: clamp(2.3rem, 6.4vh, 3.8rem); }
+.wiz-body .hint, .wiz-body .tip { margin-top: 2px; font-size: clamp(0.75rem, 1.6vh, 0.9rem); }
+.wiz-body .big-clock { margin: auto 0; }
+.wiz-body .big-clock.huge { font-size: clamp(3.2rem, 11vh, 5.6rem); margin: auto 0; }
+.wiz-body .wiz-actions { margin-top: auto; padding-top: clamp(6px, 1.4vh, 16px); }
+.wiz-body button.primary.big { padding: clamp(12px, 2vh, 20px); }
+.wiz-secondary { display: grid; grid-template-columns: 1fr 1fr; }
+.wiz-secondary .text-btn { padding: clamp(8px, 1.4vh, 14px); }
+.wiz-secondary .text-btn:disabled { opacity: 0.35; }
+.wizard .next { flex: none; margin-top: 4px; padding-top: 8px; }
+.wizard .music { flex: none; margin-top: 6px; padding: 6px 8px; }
+.wizard .rest-panel { flex: none; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; margin: 0 0 6px; padding: 10px 12px; }
+.rest-left .rest-clock { font-size: clamp(2rem, 5vh, 2.8rem); margin: 0; }
+.rest-btns { display: grid; grid-template-columns: auto auto; gap: 8px; }
+.rest-btns button { width: auto; padding: 10px 14px; font-size: 0.95rem; }
+.wizard .rest-bar { grid-column: 1 / -1; margin: 2px 0 0; }
+@media (max-height: 700px) {
+  .wizard .music-sub, .wizard .next .muted { display: none; }
+  .wiz-body .caps.center { display: none; }
+}
+
+.section-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; padding: 12px 14px; }
+.section-cell { font-size: 0.85rem; padding: 5px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

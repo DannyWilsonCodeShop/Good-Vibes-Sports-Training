@@ -63,6 +63,16 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
   const coach = useCoach(data);
   const [sheet, setSheet] = useState<'list' | 'exit' | null>(null);
   const update = (s: Session) => data.setActive(s);
+  // Back: undo the last tap (log, skip, do now). Kept in memory for this workout screen.
+  const history = useRef<Session[]>([]);
+  const commit = (next: Session) => {
+    history.current = [...history.current.slice(-30), session];
+    update(next);
+  };
+  useEffect(() => {
+    document.body.classList.add('no-scroll');
+    return () => document.body.classList.remove('no-scroll');
+  }, []);
   const idx = currentIndex(session);
   const item = idx === -1 ? null : session.items[idx];
   const total = totalSets(session);
@@ -161,7 +171,7 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
       if (ni === -1) announce(next);
       else coach.say(session.type === 'jump' && ni !== idx ? noRestPhrase(intro(next, ni)) : intro(next, ni));
     }
-    update(next);
+    commit(next);
   }
 
   function onSkip() {
@@ -170,7 +180,17 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
     const next: Session = { ...skip(session, Date.now()), rest: undefined };
     if (currentIndex(next) === -1) announce(next);
     else coach.say(skipPhrase(intro(next)));
+    commit(next);
+  }
+
+  const canBack = history.current.length > 0 || !!lastLogged(session);
+  function onBack() {
+    unlockAudio();
+    cancelRestReminder();
+    const prev = history.current.pop();
+    const next = prev ? { ...prev, rest: undefined } : { ...undoLastSet(session, Date.now()), rest: undefined };
     update(next);
+    coach.say(`Back. ${intro(next)}`);
   }
 
   function endRest(extraSec?: number) {
@@ -198,7 +218,7 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
   }
 
   return (
-    <>
+    <div className="wizard">
       <div className="wiz-top">
         <div className="row" style={{ justifyContent: 'flex-start', gap: 6 }}>
           <button className="icon-btn" aria-label="Close" onClick={() => setSheet('exit')}>
@@ -219,28 +239,39 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
 
       {rest && item && (
         <div className="rest-panel">
-          <div className="caps accent-text">{rest.program ? 'Rest · program allows up to 2:00' : 'Rest'}</div>
-          <div className={`rest-clock ${remaining <= 3 ? 'soon' : ''}`}>{fmtClock(remaining)}</div>
-          <div className="rest-bar">
-            <div style={{ width: `${(remaining / rest.total) * 100}%` }} />
+          <div className="rest-left">
+            <div className="caps accent-text">{rest.program ? 'Rest · up to 2:00' : 'Rest'}</div>
+            <div className={`rest-clock ${remaining <= 3 ? 'soon' : ''}`}>{fmtClock(remaining)}</div>
           </div>
-          <div className="muted small">
-            Next: {item.name}
-            {item.targetSets > 1 ? ` · set ${item.sets.length + 1} of ${item.targetSets}` : ''}
-          </div>
-          <div className="row" style={{ marginTop: 12 }}>
-            <button className="secondary" style={{ padding: 12 }} onClick={() => endRest(30)}>
+          <div className="rest-btns">
+            <button className="secondary" onClick={() => endRest(30)}>
               +30 s
             </button>
-            <button className="primary" style={{ padding: 12 }} onClick={() => endRest()}>
+            <button className="primary" onClick={() => endRest()}>
               Skip rest
             </button>
+          </div>
+          <div className="rest-bar">
+            <div style={{ width: `${(remaining / rest.total) * 100}%` }} />
           </div>
         </div>
       )}
 
       {item ? (
-        <Step key={`${idx}-${item.sets.length}`} data={data} session={session} idx={idx} item={item} now={now} coach={coach} onLog={onLog} onSkip={onSkip} />
+        <Step
+          key={`${idx}-${item.sets.length}`}
+          data={data}
+          session={session}
+          idx={idx}
+          item={item}
+          now={now}
+          coach={coach}
+          resting={!!rest}
+          canBack={canBack}
+          onBack={onBack}
+          onLog={onLog}
+          onSkip={onSkip}
+        />
       ) : (
         <AllDone session={session} update={update} onFinish={onFinish} />
       )}
@@ -271,7 +302,7 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
           onDoNow={(i) => {
             const next = { ...doNow(session, i, Date.now()), rest: undefined };
             cancelRestReminder();
-            update(next);
+            commit(next);
             announce(next);
             setSheet(null);
           }}
@@ -309,7 +340,7 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }
 
@@ -349,11 +380,14 @@ interface StepProps {
   item: SessionItem;
   now: number;
   coach: Coach;
+  resting: boolean;
+  canBack: boolean;
+  onBack: () => void;
   onLog: (set: Omit<LoggedSet, 'at'>) => void;
   onSkip: () => void;
 }
 
-function Step({ data, session, idx, item, now, coach, onLog, onSkip }: StepProps) {
+function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, onLog, onSkip }: StepProps) {
   const unit = session.unit ?? data.settings.unit;
   const goal = session.goal ?? 'strength';
   const range = GOALS[goal].range;
@@ -427,7 +461,7 @@ function Step({ data, session, idx, item, now, coach, onLog, onSkip }: StepProps
   const showSets = item.tracking !== 'check' && item.targetSets > 1;
 
   return (
-    <>
+    <div className="wiz-body">
       <div className="caps center">{over}</div>
       <div className="wiz-name">{item.name}</div>
       {showSets && (
@@ -450,7 +484,7 @@ function Step({ data, session, idx, item, now, coach, onLog, onSkip }: StepProps
       )}
       {(() => {
         const k = artKey(session, item);
-        return k ? <ExerciseArt key={k} artKey={k} name={item.name} /> : null;
+        return k && !resting ? <ExerciseArt key={k} artKey={k} name={item.name} /> : null;
       })()}
       {item.detail && <p className="note">{item.detail}</p>}
       {session.type === 'hoops' && firstInSection && section?.details && <p className="note accent-text">{section.details.join(' ')}</p>}
@@ -535,11 +569,16 @@ function Step({ data, session, idx, item, now, coach, onLog, onSkip }: StepProps
         <button className="primary big" disabled={!canLog} onClick={log}>
           {item.tracking === 'check' ? (session.type === 'hoops' ? 'Done · next drill' : 'Done') : session.type === 'hoops' ? 'Log it' : 'Log set'}
         </button>
-        <button className="text-btn" onClick={onSkip}>
-          {item.skipped ? 'Skip it for today' : 'Skip for now'}
-        </button>
+        <div className="wiz-secondary">
+          <button className="text-btn" disabled={!canBack} onClick={onBack} aria-label="Back: undo the last tap">
+            ‹ Back
+          </button>
+          <button className="text-btn" onClick={onSkip}>
+            {item.skipped ? 'Skip it for today' : 'Skip for now'}
+          </button>
+        </div>
       </div>
-    </>
+    </div>
   );
 }
 

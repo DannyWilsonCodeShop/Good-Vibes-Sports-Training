@@ -19,13 +19,10 @@ export function HoopsSetup({ data, onBack }: { data: AppData; onBack: () => void
       <p className="muted" style={{ marginTop: 0 }}>
         Camp routine · {HOOPS_SECTIONS.length} sections
       </p>
-      <div className="card">
+      <div className="card section-grid">
         {HOOPS_SECTIONS.map((s, i) => (
-          <div key={s.key} className="plan-row">
-            <span>
-              {i + 1}. {s.name}
-            </span>
-            <span className="muted small">{s.drills.length}</span>
+          <div key={s.key} className="section-cell">
+            <span className="muted">{i + 1}</span> {s.name.replace(/ \((stand|wall|floor)\)/, '')}
           </div>
         ))}
       </div>
