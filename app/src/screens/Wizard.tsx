@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { beep, speak, stopSpeaking, unlockAudio, type BeepKind } from '../coach/audio';
 import { allDonePhrase, introPhrase, noRestPhrase, restPhrase, skipPhrase, startPhrase } from '../coach/phrases';
+import { ExerciseArt, artKey } from '../components/ExerciseArt';
 import { COACHING_KEYS, HOOPS_SECTIONS } from '../data/basketball';
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { JUMP_EXERCISES, JUMP_REST_LIMIT_SEC } from '../data/plyometrics';
@@ -427,6 +428,10 @@ function Step({ data, session, idx, item, now, coach, onLog, onSkip }: StepProps
           <span className="badge accent">Baseline: finding your weight</span>
         </div>
       )}
+      {(() => {
+        const k = artKey(session, item);
+        return k ? <ExerciseArt key={k} artKey={k} name={item.name} /> : null;
+      })()}
       {item.detail && <p className="note">{item.detail}</p>}
       {session.type === 'hoops' && firstInSection && section?.details && <p className="note accent-text">{section.details.join(' ')}</p>}
       {session.type === 'hoops' && firstInSection && <p className="note">{COACHING_KEYS[sectionIdx % COACHING_KEYS.length]}</p>}
