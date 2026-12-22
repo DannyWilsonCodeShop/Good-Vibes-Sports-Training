@@ -9,7 +9,7 @@ export function artKey(session: Session, item: SessionItem): string | null {
   // Warm-up / cool-down steps have a picture only when given an art key (e.g. warmup-run).
   if (item.tracking === 'check' && session.type !== 'hoops') return /^(warmup|cooldown)-\d+$/.test(item.key) ? null : item.key;
   // The calf-raises pair shows the machine version; the plyometric one is done on a step.
-  if (session.type === 'jump' && item.key === 'calf-raises') return null;
+  if (item.key.includes('~')) return item.key.split('~')[0]; // cool-down copies of warm-up stretches
   return item.key.includes('/') ? item.key.split('/').pop()! : item.key;
 }
 

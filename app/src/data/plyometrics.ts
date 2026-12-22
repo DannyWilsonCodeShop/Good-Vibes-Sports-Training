@@ -21,7 +21,7 @@ export const JUMP_EXERCISES: JumpExercise[] = [
     how: 'Feet shoulder width apart, jump up looking straight ahead. Come down about 1/4 of the way and jump right back up.',
   },
   {
-    key: 'calf-raises',
+    key: 'plyo-calf-raises',
     name: 'Calf Raises',
     eachLeg: true,
     how: 'Heels off a step. Go all the way up and come slowly down. One leg, then the other.',

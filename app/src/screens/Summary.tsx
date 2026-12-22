@@ -4,6 +4,7 @@ import type { Session, SessionItem } from '../engine/types';
 import { weeklyStats } from '../engine/weekly';
 import { isPersonalRecord } from '../engine/weightEngine';
 import { fmtClock, fmtDate, fmtMinutes } from '../format';
+import { RunSummary } from '../run/RunSummary';
 
 export function setText(s: Session, it: SessionItem): string {
   if (it.tracking === 'check') return it.sets.length ? 'Done' : '';
@@ -30,6 +31,7 @@ export function Summary({ session, before, weeklyGoal, onDone }: { session: Sess
           {week.count} of {week.goal} workouts this week{week.met ? ' · goal met!' : ''}
         </p>
       </div>
+      {session.type === 'run' && <RunSummary session={session} />}
       {logged.map((it) => {
         const weighted = session.type === 'strength' && it.tracking === 'weighted';
         const prev = weighted ? bestSet(before, it.key, session.unit ?? 'lb') : null;

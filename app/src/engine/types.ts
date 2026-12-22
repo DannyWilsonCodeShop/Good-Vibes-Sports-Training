@@ -1,7 +1,8 @@
 import type { DayId } from '../data/exercises';
+import type { RunData } from './run';
 import type { GoalId, Unit } from './weightEngine';
 
-export type TrainingType = 'strength' | 'jump' | 'hoops';
+export type TrainingType = 'strength' | 'jump' | 'hoops' | 'run';
 
 /** How an item is entered in the wizard. */
 export type Tracking = 'weighted' | 'bodyweight' | 'timed' | 'reps' | 'check' | 'seconds' | 'count';
@@ -62,6 +63,8 @@ export interface Session {
   focus?: number;
   /** Weekly workout goal in effect when this workout was finished. */
   weeklyGoal?: number;
+  /** GPS run: route, distance, splits and pauses. */
+  runData?: RunData;
   /** A running break between sets/exercises: ends at `until` (epoch ms). */
   rest?: { until: number; total: number; program?: boolean };
 }

@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { beep, speak, stopSpeaking, unlockAudio, type BeepKind } from '../coach/audio';
 import { allDonePhrase, introPhrase, noRestPhrase, restPhrase, skipPhrase, startPhrase } from '../coach/phrases';
 import { ExerciseArt, artKey } from '../components/ExerciseArt';
+import { SprintTimer } from './SprintTimer';
+import { StretchGuide } from './StretchGuide';
+import { STRETCH_BY_KEY } from '../data/exercises';
 import { COACHING_KEYS, HOOPS_SECTIONS } from '../data/basketball';
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { JUMP_EXERCISES, JUMP_REST_LIMIT_SEC } from '../data/plyometrics';
@@ -407,6 +410,8 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
 
   // Timed holds and sprints: Start -> 3, 2, 1 beeps -> "Go" -> stopwatch.
   const timedEntry = item.tracking === 'timed' || item.tracking === 'seconds';
+  const sprint = session.type === 'hoops' && item.tracking === 'seconds';
+  const stretch = STRETCH_BY_KEY[item.key.split('~')[0]];
   const [countdown, setCountdown] = useState<number | null>(null);
   const [goAt, setGoAt] = useState<number | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -484,11 +489,11 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
       )}
       {(() => {
         const k = artKey(session, item);
-        return k && !resting ? <ExerciseArt key={k} artKey={k} name={item.name} /> : null;
+        return k && !resting ? <ExerciseArt key={`art-${k}`} artKey={k} name={item.name} /> : null;
       })()}
       {item.detail && <p className="note">{item.detail}</p>}
-      {session.type === 'hoops' && firstInSection && section?.details && <p className="note accent-text">{section.details.join(' ')}</p>}
-      {session.type === 'hoops' && firstInSection && <p className="note">{COACHING_KEYS[sectionIdx % COACHING_KEYS.length]}</p>}
+      {session.type === 'hoops' && !sprint && firstInSection && section?.details && <p className="note accent-text">{section.details.join(' ')}</p>}
+      {session.type === 'hoops' && !sprint && firstInSection && <p className="note">{COACHING_KEYS[sectionIdx % COACHING_KEYS.length]}</p>}
 
       {/* ---------- entry ---------- */}
       {weighted && (
@@ -516,9 +521,12 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
         </div>
       )}
 
-      {item.tracking === 'check' && <div className="big-clock huge">{fmtClock(liveActiveSec(session, idx, now))}</div>}
+      {stretch && <StretchGuide key={`guide-${item.key}`} stretch={stretch} coach={coach} onDone={() => onLog({ weight: 0, reps: 1 })} />}
+      {item.tracking === 'check' && !stretch && <div className="big-clock huge">{fmtClock(liveActiveSec(session, idx, now))}</div>}
 
-      {timedEntry && (
+      {sprint && <SprintTimer item={item} coach={coach} onDone={(sec) => onLog({ weight: 0, reps: sec })} />}
+
+      {timedEntry && !sprint && (
         <div className="center" style={{ marginTop: 18 }}>
           {countdown !== null ? (
             <div className="big-clock" style={{ margin: 0 }}>
@@ -532,7 +540,7 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
         </div>
       )}
 
-      {item.tracking !== 'check' && (
+      {item.tracking !== 'check' && !sprint && (
         <div className="dial active">
           <span className="caps">{timedEntry ? 'Seconds' : item.tracking === 'count' ? 'Makes' : 'Reps'}</span>
           <div className="dial-row">
@@ -566,9 +574,11 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
       )}
 
       <div className="wiz-actions">
+        {!sprint && (
         <button className="primary big" disabled={!canLog} onClick={log}>
           {item.tracking === 'check' ? (session.type === 'hoops' ? 'Done · next drill' : 'Done') : session.type === 'hoops' ? 'Log it' : 'Log set'}
         </button>
+        )}
         <div className="wiz-secondary">
           <button className="text-btn" disabled={!canBack} onClick={onBack} aria-label="Back: undo the last tap">
             ‹ Back

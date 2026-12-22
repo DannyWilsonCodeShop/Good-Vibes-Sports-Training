@@ -11,6 +11,8 @@ import { fmtClock, fmtDate, fmtDayShort, fmtMinutes } from '../format';
 import type { AppData } from '../store';
 import { HeightForm, WeekStrip } from './JumpSetup';
 import { setText } from './Summary';
+import { RunSummary } from '../run/RunSummary';
+import { distanceIn, paceSec } from '../engine/run';
 
 // ---------------------------------------------------------------- one exercise
 
@@ -89,6 +91,7 @@ export function SessionDetail({ data, session, onBack }: { data: AppData; sessio
         {fmtDate(session.startedAt)} · {new Date(session.startedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })} ·{' '}
         {fmtMinutes(session.durationSec ?? 0)}
       </p>
+      {session.type === 'run' && <RunSummary session={session} />}
       {session.items
         .filter((it) => it.sets.length > 0 || it.activeSec > 0)
         .map((it, i) => (
@@ -159,11 +162,11 @@ export function ProgressTab({
   onSession,
 }: {
   data: AppData;
-  initial?: 'strength' | 'jump' | 'hoops';
+  initial?: 'strength' | 'jump' | 'hoops' | 'run';
   onExercise: (key: string) => void;
   onSession: (s: Session) => void;
 }) {
-  const [seg, setSeg] = useState<'strength' | 'jump' | 'hoops'>(initial ?? 'strength');
+  const [seg, setSeg] = useState<'strength' | 'jump' | 'hoops' | 'run'>(initial ?? 'strength');
   const { sessions, settings } = data;
   const stats = weeklyStats(sessions, settings.weeklyGoal, new Date(), 12);
   const met = stats.filter((s) => s.met).length;
@@ -191,8 +194,9 @@ export function ProgressTab({
         {(
           [
             ['strength', 'Strength'],
-            ['jump', 'Plyometrics'],
-            ['hoops', 'Basketball'],
+            ['jump', 'Plyo'],
+            ['hoops', 'Hoops'],
+            ['run', 'Run'],
           ] as const
         ).map(([id, label]) => (
           <button key={id} className={seg === id ? 'active' : ''} onClick={() => setSeg(id)}>
@@ -227,6 +231,20 @@ export function ProgressTab({
       )}
 
       {seg === 'jump' && <JumpProgress data={data} onSession={onSession} />}
+
+      {seg === 'run' && (
+        <>
+          <div className="caps section-title">Distance per run</div>
+          <LineChart points={sessionsOf(sessions, 'run').filter((s) => s.runData).map((s) => ({ date: s.startedAt, value: Math.round(distanceIn(s.runData!) * 100) / 100 }))} unit={` ${settings.runUnit ?? (settings.unit === 'kg' ? 'km' : 'mi')}`} />
+          <div className="caps section-title">Average pace (minutes per {settings.runUnit ?? (settings.unit === 'kg' ? 'km' : 'mi')})</div>
+          <LineChart
+            points={sessionsOf(sessions, 'run')
+              .filter((s) => s.runData && paceSec(s.runData.distanceM, s.durationSec ?? 0, s.runData.unit))
+              .map((s) => ({ date: s.startedAt, value: Math.round((paceSec(s.runData!.distanceM, s.durationSec ?? 0, s.runData!.unit)! / 60) * 100) / 100 }))}
+          />
+          <WorkoutLog sessions={sessionsOf(sessions, 'run')} onOpen={onSession} />
+        </>
+      )}
 
       {seg === 'hoops' && (
         <>

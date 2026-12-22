@@ -5,6 +5,9 @@ import { loadConfig } from './aws/config';
 import { handleSpotifyCallback } from './music/spotify';
 import type { Session, TrainingType } from './engine/types';
 import { finish } from './engine/wizard';
+import { elapsedSec, simplify } from './engine/run';
+import { RunScreen } from './run/RunScreen';
+import { RunSetup } from './run/RunSetup';
 import { AuthScreen } from './screens/AuthScreen';
 import { HoopsSetup } from './screens/HoopsSetup';
 import { JumpSetup } from './screens/JumpSetup';
@@ -83,7 +86,18 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
   function finishActive() {
     if (!data.active) return;
     cancelRestReminder();
-    const done: Session = { ...finish(data.active, Date.now()), weeklyGoal: data.settings.weeklyGoal, rest: undefined };
+    const t = Date.now();
+    const a = data.active;
+    const done: Session =
+      a.type === 'run' && a.runData
+        ? {
+            ...a,
+            finishedAt: new Date(t).toISOString(),
+            durationSec: Math.round(elapsedSec(a.runData, Date.parse(a.startedAt), t)),
+            runData: { ...a.runData, points: simplify(a.runData.points), last: undefined, pausedAt: undefined },
+            weeklyGoal: data.settings.weeklyGoal,
+          }
+        : { ...finish(a, t), weeklyGoal: data.settings.weeklyGoal, rest: undefined };
     const week = weeklyStats([...data.sessions, done], data.settings.weeklyGoal, new Date(), 1)[0];
     if (data.settings.beeps) beep('done');
     if (data.settings.voice) speak(finishPhrase(week.count, week.goal));
@@ -112,7 +126,10 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     screen = <SessionDetail data={data} session={openSession} onBack={() => setOpenSession(null)} />;
   } else if (tab === 'train') {
     if (summary) screen = <Summary {...summary} weeklyGoal={data.settings.weeklyGoal} onDone={() => setSummary(null)} />;
-    else if (data.active && !hidden) {
+    else if (data.active && !hidden && data.active.type === 'run') {
+      wizard = true;
+      screen = <RunScreen data={data} session={data.active} onFinish={finishActive} onDiscard={() => { cancelRestReminder(); data.setActive(null); setSetup(null); }} />;
+    } else if (data.active && !hidden) {
       wizard = true;
       screen = (
         <Wizard
@@ -131,6 +148,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     } else if (setup === 'strength' && !data.active) screen = <StrengthSetup data={data} onBack={() => setSetup(null)} />;
     else if (setup === 'jump' && !data.active) screen = <JumpSetup data={data} onBack={() => setSetup(null)} />;
     else if (setup === 'hoops' && !data.active) screen = <HoopsSetup data={data} onBack={() => setSetup(null)} />;
+    else if (setup === 'run' && !data.active) screen = <RunSetup data={data} onBack={() => setSetup(null)} />;
     else screen = <TrainHome data={data} onSetup={setSetup} onResume={() => setHidden(false)} />;
   } else if (tab === 'progress') {
     screen = <ProgressTab data={data} onExercise={setExKey} onSession={setOpenSession} />;

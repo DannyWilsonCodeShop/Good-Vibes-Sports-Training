@@ -72,7 +72,7 @@ Drop finished files in `app/public/exercises/` with these names and the app pick
 | key | exercise |
 |---|---|
 | leap-ups | Leap Ups |
-| calf-raises | Calf Raises |
+| plyo-calf-raises | Calf Raises |
 | step-ups | Step Ups |
 | thrust-ups | Thrust Ups |
 | burnouts | Burnouts |

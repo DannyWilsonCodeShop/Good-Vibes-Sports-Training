@@ -39,6 +39,10 @@ BASKETBALL
 • Camp routine checklist: warmup, ball handling, stretching, sprints, defense, passing, box outs, layups, shooting and games
 • Drill-by-drill timer so nothing gets skipped by accident
 
+RUN
+• GPS distance, pace and mile or kilometer splits, with your route
+• Keeps tracking with the phone locked
+
 TRACK EVERYTHING
 • Time spent on every exercise
 • Weekly workout goal: 3, 5, 7, 10 or your own number
@@ -61,6 +65,7 @@ Data collection: **Yes**. Tracking: **No** (no data used to track across other c
 | Contact Info → Email Address | Yes | Yes | No | App Functionality |
 | Contact Info → Name | Yes (optional) | Yes | No | App Functionality |
 | Health & Fitness → Fitness | Yes (workouts you enter) | Yes | No | App Functionality |
+| Location → Precise Location | Yes (only during runs the user starts; route saved with the run) | Yes | No | App Functionality |
 | Everything else | No | | | |
 
 ### HealthKit

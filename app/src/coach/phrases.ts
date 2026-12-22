@@ -35,7 +35,7 @@ export function introPhrase(session: Session, idx: number, weight: number | null
     return `${head}${it.name}.`;
   }
 
-  if (it.tracking === 'check') return it.detail ? `${it.name}. ${it.detail}.` : `${it.name}.`;
+  if (it.tracking === 'check') return it.detail ? `${it.name}. ${it.detail.replace(/\.$/, "")}.` : `${it.name}.`;
 
   if (session.type === 'jump') {
     const each = JUMP_EXERCISES.find((j) => j.key === it.key)?.eachLeg ? ' each leg' : '';
@@ -54,6 +54,7 @@ export function introPhrase(session: Session, idx: number, weight: number | null
 
 export function startPhrase(session: Session, resumed: boolean): string {
   if (resumed) return `Resuming ${session.title}.`;
+  if (session.type === 'run') return 'Run started.';
   const count = session.items.filter((i) => i.tracking !== 'check' || session.type === 'hoops').length;
   const what = session.type === 'hoops' ? 'drills' : 'exercises';
   return `Starting ${session.title}. ${count} ${what}.`;

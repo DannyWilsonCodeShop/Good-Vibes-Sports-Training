@@ -161,8 +161,26 @@ export interface ChecklistStep {
   name: string;
   detail?: string;
 }
+/**
+ * Guided full body stretch (the Recovery Drill, U.S. Army FM 7-22, chapter 8): five stretches, each held in
+ * two positions. Used for both the warm-up and the cool-down. Keys match the pictures in public/exercises/.
+ */
+export interface StretchStep extends ChecklistStep {
+  art: string;
+  positions: [string, string];
+}
+export const STRETCH_HOLD_SEC = 20;
+export const FULL_BODY_STRETCH: StretchStep[] = [
+  { art: 'overhead-arm-pull', name: 'Overhead Arm Pull', detail: 'Reach one arm overhead and pull it with the other hand. Then switch sides.', positions: ['Left side', 'Right side'] },
+  { art: 'rear-lunge', name: 'Rear Lunge', detail: 'Step one leg back into a lunge and hold. Then switch legs.', positions: ['Left leg back', 'Right leg back'] },
+  { art: 'extend-and-flex', name: 'Extend and Flex', detail: 'From the front leaning rest, lower the hips and look up. Then raise the hips and press the heels down.', positions: ['Extend', 'Flex'] },
+  { art: 'thigh-stretch', name: 'Thigh Stretch', detail: 'Seated, bring one heel back toward the hip and hold. Then switch legs.', positions: ['Left leg', 'Right leg'] },
+  { art: 'single-leg-over', name: 'Single-Leg Over', detail: 'Lying on your back, cross one leg over the other and hold. Then switch.', positions: ['Left leg over', 'Right leg over'] },
+];
+export const STRETCH_BY_KEY: Record<string, StretchStep> = Object.fromEntries(FULL_BODY_STRETCH.map((s) => [s.art, s]));
+
 export const WARMUP: ChecklistStep[] = [
   { art: 'warmup-run', name: 'Warm up run', detail: 'Run 1 mile if you run it under 7:00, otherwise 2 miles' },
-  { name: 'Full body stretch' },
+  ...FULL_BODY_STRETCH,
 ];
-export const COOLDOWN: ChecklistStep[] = [{ name: 'Full body stretch' }];
+export const COOLDOWN: ChecklistStep[] = FULL_BODY_STRETCH.map((s) => ({ ...s, art: `${s.art}~cool` }));

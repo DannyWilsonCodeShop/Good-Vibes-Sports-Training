@@ -79,9 +79,11 @@ describe('bestSet', () => {
 
 describe('builders', () => {
   const now = new Date('2027-01-20T10:00:00Z');
-  it('strength: warm-up, 12 exercises, cool-down', () => {
+  it('strength: warm-up run + guided stretch, 12 exercises, guided stretch cool-down', () => {
     const s = buildStrength({ id: 'x', plan: DEFAULT_PLANS[0], goal: 'strength', unit: 'lb', history: [], now });
-    expect(s.items[0].group).toBe('Warm up');
+    expect(s.items[0]).toMatchObject({ group: 'Warm up', key: 'warmup-run', name: 'Warm up run' });
+    expect(s.items.slice(1, 6).map((i) => i.key)).toEqual(['overhead-arm-pull', 'rear-lunge', 'extend-and-flex', 'thigh-stretch', 'single-leg-over']);
+    expect(s.items.slice(-5).map((i) => i.key)).toEqual(['overhead-arm-pull~cool', 'rear-lunge~cool', 'extend-and-flex~cool', 'thigh-stretch~cool', 'single-leg-over~cool']);
     expect(s.items[s.items.length - 1].group).toBe('Cool down');
     expect(s.items.filter((i) => i.tracking !== 'check')).toHaveLength(12);
     expect(s.items.find((i) => i.key === 'bench-press')?.baseline).toBe(true);
@@ -90,7 +92,7 @@ describe('builders', () => {
   it('jump: week 1 Monday has no Wednesday-only exercises', () => {
     const s = buildJump({ id: 'j', history: [], run: 1, now })!;
     expect(s).toMatchObject({ week: 1, dayIndex: 0, dayName: 'Mon' });
-    expect(s.items.map((i) => i.key)).toEqual(['leap-ups', 'calf-raises', 'step-ups', 'thrust-ups']);
+    expect(s.items.map((i) => i.key)).toEqual(['leap-ups', 'plyo-calf-raises', 'step-ups', 'thrust-ups']);
     expect(s.items[0]).toMatchObject({ targetSets: 2, targetReps: 20 });
   });
 

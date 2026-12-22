@@ -28,6 +28,8 @@ export interface Settings {
   restSec: number;
   /** Save finished workouts to Apple Health (iPhone app only). */
   appleHealth: boolean;
+  /** Run distance unit (default follows lb -> mi, kg -> km). */
+  runUnit?: 'mi' | 'km';
 }
 
 export const DEFAULT_SETTINGS: Settings = { unit: 'lb', goal: 'strength', barWeight: 45, jumpRun: 1, weeklyGoal: 5, voice: true, beeps: true, restSec: 90, appleHealth: false };

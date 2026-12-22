@@ -5,7 +5,7 @@
 import type { JumpHeight, Session } from './types';
 import { GOALS } from './weightEngine';
 
-const TYPE_LABEL = { strength: 'Strength', jump: 'Plyometrics', hoops: 'Basketball' } as const;
+const TYPE_LABEL = { strength: 'Strength', jump: 'Plyometrics', hoops: 'Basketball', run: 'Run' } as const;
 
 export const CSV_HEADER = [
   'date',
@@ -55,6 +55,17 @@ export function recordsCsv(sessions: Session[], heights: JumpHeight[]): string {
   const finished = sessions.filter((s) => s.finishedAt).sort((a, b) => a.startedAt.localeCompare(b.startedAt));
   for (const s of finished) {
     const minutes = s.durationSec ? Math.round(s.durationSec / 60) : '';
+    if (s.type === 'run' && s.runData) {
+      const { date, time } = local(s.startedAt);
+      const r = s.runData;
+      const unitM = r.unit === 'mi' ? 1609.344 : 1000;
+      const dist = Math.round((r.distanceM / unitM) * 100) / 100;
+      rows.push([date, time, 'Run', s.title, '', '', 'Run', '', '', r.unit, dist, r.unit, '', s.durationSec ?? '', s.startedAt, s.finishedAt ?? '', minutes, 'done'].map(cell));
+      r.splits.forEach((sec, i) =>
+        rows.push([date, time, 'Run', s.title, '', 'Splits', `${r.unit === 'mi' ? 'Mile' : 'Km'} ${i + 1}`, String(i + 1), '', '', sec, 'seconds', '', sec, '', '', minutes, 'split'].map(cell)),
+      );
+      continue;
+    }
     for (const it of s.items) {
       const base = (set: string, weight: unknown, value: unknown, at: string, status: string) => {
         const { date, time } = local(at);

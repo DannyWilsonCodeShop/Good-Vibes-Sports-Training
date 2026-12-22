@@ -18,6 +18,7 @@ export function TrainHome({ data, onSetup, onResume }: { data: AppData; onSetup:
     { type: 'strength', icon: '🏋️', name: 'Strength', sub: `${nextDay(plans, sessions).name} is next` },
     { type: 'jump', icon: '🚀', name: 'Plyometrics', sub: slot ? `Week ${slot.week}, Day ${slot.dayIndex + 1}` : '15-week program complete' },
     { type: 'hoops', icon: '🏀', name: 'Basketball', sub: 'Camp routine' },
+    { type: 'run', icon: '👟', name: 'Run', sub: 'GPS distance, pace and splits' },
   ];
 
   const cur = active ? currentIndex(active) : -1;
