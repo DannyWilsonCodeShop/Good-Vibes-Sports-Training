@@ -4,6 +4,7 @@ import { STEP, type Unit } from '../engine/weightEngine';
 import { todayLocal } from '../format';
 import type { AppData } from '../store';
 import { TRACKING_NOTICE } from '../legal';
+import { SpotifySetting } from '../music/SpotifySetting';
 import { AppleHealthSetting } from './AppleHealth';
 import { DeleteAccount } from './DeleteAccount';
 import { speak, unlockAudio } from '../coach/audio';
@@ -77,6 +78,7 @@ export function SettingsScreen({ data, onSignOut, onDeleted }: { data: AppData; 
       </div>
       <p className="muted tiny">Plyometrics uses its program timing: up to 2:00 between sets, none between exercises.</p>
 
+      <SpotifySetting />
       <AppleHealthSetting data={data} />
 
       <div className="caps section-title">Export all records</div>

@@ -190,3 +190,12 @@ button.text-btn { width: 100%; background: none; border: 0; color: var(--muted);
 .art-arrow { color: var(--done); font-size: 1.6rem; font-weight: 800; }
 
 .big-clock.huge { font-size: 5.6rem; line-height: 1; margin: 56px 0 40px; }
+
+/* ---------- music ---------- */
+.music { display: grid; grid-template-columns: 40px 1fr 40px 46px 40px; gap: 8px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 8px 10px; margin-top: 14px; }
+.music img, .music-logo { width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; background: #14532d; color: #1ed760; font-size: 1.2rem; }
+.music-text { min-width: 0; }
+.music-title { font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music-sub { font-size: 0.75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music button { background: none; border: 0; font-size: 1.15rem; padding: 6px; color: var(--text); }
+.music .music-play { width: 42px; height: 42px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 1rem; }

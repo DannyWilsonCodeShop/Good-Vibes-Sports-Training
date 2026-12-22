@@ -39,6 +39,17 @@
 	</array>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>VYBE Sports saves your finished workouts (type, start and end time) to Apple Health when you turn this on in Settings.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.vybesports.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>vybesports</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>

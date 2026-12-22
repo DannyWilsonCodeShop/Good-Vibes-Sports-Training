@@ -23,6 +23,7 @@ import {
 import { GOALS, STEP, classify, perSide, type Recommendation, type RepRange, type Unit } from '../engine/weightEngine';
 import { fmtClock, fmtDayShort } from '../format';
 import { endTimer, showTimer } from '../liveActivity';
+import { MusicBar } from '../music/MusicBar';
 import { cancelRestReminder, scheduleRestReminder, setKeepAwake, tapHaptic } from '../native';
 import type { AppData } from '../store';
 
@@ -259,6 +260,8 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
           </div>
         </div>
       )}
+
+      <MusicBar />
 
       {sheet === 'list' && (
         <WhatsLeft

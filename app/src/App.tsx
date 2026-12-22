@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { currentUser, signOut, type User } from './aws/auth';
+import { App as CapApp } from '@capacitor/app';
 import { loadConfig } from './aws/config';
+import { handleSpotifyCallback } from './music/spotify';
 import type { Session, TrainingType } from './engine/types';
 import { finish } from './engine/wizard';
 import { AuthScreen } from './screens/AuthScreen';
@@ -24,6 +26,20 @@ type Tab = 'train' | 'progress' | 'settings';
 export default function App() {
   const [ready, setReady] = useState<'loading' | 'ok' | string>('loading');
   const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    if (window.location.pathname === '/spotify-callback') {
+      handleSpotifyCallback(window.location.href)
+        .catch((e: Error) => alert(e.message))
+        .finally(() => window.history.replaceState(null, '', '/'));
+    }
+    const sub = CapApp.addListener('appUrlOpen', ({ url }) => {
+      handleSpotifyCallback(url).catch((e: Error) => alert(e.message));
+    });
+    return () => {
+      sub.then((h) => h.remove()).catch(() => {});
+    };
+  }, []);
 
   useEffect(() => {
     loadConfig()
