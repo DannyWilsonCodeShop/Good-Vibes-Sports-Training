@@ -22,6 +22,7 @@ import {
 } from '../engine/wizard';
 import { GOALS, STEP, classify, perSide, type Recommendation, type RepRange, type Unit } from '../engine/weightEngine';
 import { fmtClock, fmtDayShort } from '../format';
+import { endTimer, showTimer } from '../liveActivity';
 import { cancelRestReminder, scheduleRestReminder, setKeepAwake, tapHaptic } from '../native';
 import type { AppData } from '../store';
 
@@ -116,6 +117,22 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remaining, rest?.until]);
+
+  // Lock Screen / Dynamic Island timer: countdown during a break, time on the exercise otherwise.
+  useEffect(() => {
+    if (!item) {
+      endTimer();
+      return;
+    }
+    const setText = item.targetSets > 1 ? `Set ${item.sets.length + 1} of ${item.targetSets}` : item.group;
+    if (rest) {
+      showTimer({ workout: session.title, title: 'Rest', detail: `Next: ${item.name} · ${setText}`, mode: 'rest', start: rest.until - rest.total * 1000, end: rest.until });
+    } else if (session.timer) {
+      showTimer({ workout: session.title, title: item.name, detail: setText, mode: 'exercise', start: session.timer.since - item.activeSec * 1000 });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idx, item?.sets.length, rest?.until, session.timer?.since]);
+  useEffect(() => () => endTimer(), []);
 
   function onLog(set: Omit<LoggedSet, 'at'>) {
     unlockAudio();

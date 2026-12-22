@@ -1,3 +1,4 @@
+import ActivityKit
 import SwiftUI
 import Capacitor
 import HealthKit
@@ -13,6 +14,71 @@ public struct CapacitorView: UIViewControllerRepresentable {
 class VybeBridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(VybeHealthPlugin())
+        bridge?.registerPluginInstance(VybeTimerPlugin())
+    }
+}
+
+/// Keep identical to the copy in VybeTimer/VybeTimerLiveActivity.swift.
+struct VybeTimerAttributes: ActivityAttributes {
+    public struct ContentState: Codable, Hashable {
+        var title: String
+        var detail: String
+        var mode: String
+        var start: Date
+        var end: Date?
+    }
+    var workout: String
+}
+
+/// Live Activity: the workout timer in the Dynamic Island and on the Lock Screen. iOS keeps the clock
+/// running while the app is in the background; the app updates it when the exercise or break changes.
+@objc(VybeTimerPlugin)
+public class VybeTimerPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "VybeTimerPlugin"
+    public let jsName = "VybeTimer"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "show", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "end", returnType: CAPPluginReturnPromise),
+    ]
+
+    private func state(_ call: CAPPluginCall) -> VybeTimerAttributes.ContentState {
+        let start = Date(timeIntervalSince1970: (call.getDouble("start") ?? Date().timeIntervalSince1970 * 1000) / 1000)
+        let end = call.getDouble("end").map { Date(timeIntervalSince1970: $0 / 1000) }
+        return .init(title: call.getString("title") ?? "", detail: call.getString("detail") ?? "",
+                     mode: call.getString("mode") ?? "exercise", start: start, end: end)
+    }
+
+    /// Start the activity, or update the running one.
+    @objc func show(_ call: CAPPluginCall) {
+        guard #available(iOS 16.2, *) else { call.resolve(["shown": false]); return }
+        guard ActivityAuthorizationInfo().areActivitiesEnabled else { call.resolve(["shown": false]); return }
+        let s = state(call)
+        let stale = s.end ?? Date().addingTimeInterval(60 * 60)
+        let content = ActivityContent(state: s, staleDate: stale.addingTimeInterval(5 * 60))
+        Task {
+            if let current = Activity<VybeTimerAttributes>.activities.first {
+                await current.update(content)
+                call.resolve(["shown": true])
+                return
+            }
+            do {
+                _ = try Activity.request(attributes: VybeTimerAttributes(workout: call.getString("workout") ?? "Workout"),
+                                         content: content, pushType: nil)
+                call.resolve(["shown": true])
+            } catch {
+                call.resolve(["shown": false, "error": error.localizedDescription])
+            }
+        }
+    }
+
+    @objc func end(_ call: CAPPluginCall) {
+        guard #available(iOS 16.2, *) else { call.resolve(); return }
+        Task {
+            for activity in Activity<VybeTimerAttributes>.activities {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+            call.resolve()
+        }
     }
 }
 
