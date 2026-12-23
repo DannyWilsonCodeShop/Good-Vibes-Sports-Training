@@ -265,3 +265,15 @@ All new wording follows the app's existing rule: it is a progress-tracking tool,
 10. THE suggested next workout SHALL be the training type the user finished most often in the last 28 days (the most recent one on a tie), or Strength when there is none.
 11. WHILE a workout is unfinished, THE Home screen SHALL replace the Up next card with the unfinished workout's Resume, Finish and save, and Discard choices.
 12. THE Home screen SHALL fit on one phone screen at 390×844 and 375×667 in every state, including the weekly weigh-in reminder.
+
+### Requirement 19: Simpler strength start
+
+**User Story:** As a lifter, I want the Strength screen to go straight to today's workout, so that I'm not asked for my goal again every time.
+
+#### Acceptance Criteria
+
+1. WHEN the user taps Strength, THE App SHALL show today's workout (name, muscle groups, exercise count and time) with a Start button, without asking the user to pick a goal.
+2. THE Strength screen SHALL show the current goal as one line (for example "Goal: Strength · 6-8 reps") with a Change link that opens a sheet with the three goals.
+3. WHEN the user picks a goal in that sheet, THE App SHALL save it to Settings and close the sheet.
+4. THE Strength screen SHALL keep the Change link for the workout day and the Edit link for the plan.
+5. THE Strength screen SHALL fit on one phone screen at 390×844 and 375×667.

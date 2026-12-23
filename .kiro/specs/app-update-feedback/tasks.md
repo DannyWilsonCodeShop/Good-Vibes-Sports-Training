@@ -169,6 +169,12 @@ Build the field-testing update list in small, testable steps. Pure engine and co
   - [x] 15.10 Check, deploy, sync iOS, commit and push
     - _Requirements: 18.12_
 
+- [ ] 16. Simpler strength start
+  - [x] 16.1 `StrengthSetup.tsx`: Today card first with Start; goal as one line with Change opening a goal sheet; keep day Change and plan Edit
+    - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.5_
+  - [-] 16.2 Check, deploy, sync iOS, commit and push
+    - _Requirements: 19.5_
+
 ## Notes
 
 - Property tests use fast-check with at least 100 runs, tagged `// Feature: app-update-feedback, Property N`.
@@ -194,7 +200,9 @@ Build the field-testing update list in small, testable steps. Pure engine and co
     { "id": 12, "tasks": ["15.1", "15.2", "15.3", "15.4", "15.6"] },
     { "id": 13, "tasks": ["15.5", "15.7", "15.8"] },
     { "id": 14, "tasks": ["15.9"] },
-    { "id": 15, "tasks": ["15.10"] }
+    { "id": 15, "tasks": ["15.10"] },
+    { "id": 16, "tasks": ["16.1"] },
+    { "id": 17, "tasks": ["16.2"] }
   ]
 }
 ```

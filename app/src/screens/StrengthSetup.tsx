@@ -24,6 +24,7 @@ export function StrengthSetup({ data, onBack }: { data: AppData; onBack: () => v
   const [dayId, setDayId] = useState<DayId>(suggested.id);
   const [picking, setPicking] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [goalOpen, setGoalOpen] = useState(false);
   const plan = plans.find((p) => p.id === dayId) ?? suggested;
   const count = plan.groups.reduce((n, g) => n + g.exerciseIds.length, 0);
 
@@ -46,18 +47,6 @@ export function StrengthSetup({ data, onBack }: { data: AppData; onBack: () => v
       </button>
       <h1>Strength</h1>
 
-      <div className="caps section-title">Goal</div>
-      <div className="segmented">
-        {(Object.keys(GOALS) as GoalId[]).map((id) => (
-          <button key={id} className={settings.goal === id ? 'active' : ''} onClick={() => setSettings({ ...settings, goal: id })}>
-            <strong>{id === 'strengthEndurance' ? 'Str. & End.' : GOALS[id].label}</strong>
-            <span>
-              {GOALS[id].range.min}-{GOALS[id].range.max} reps
-            </span>
-          </button>
-        ))}
-      </div>
-
       <div className="caps section-title">Today</div>
       <div className="card">
         <div className="row">
@@ -75,10 +64,45 @@ export function StrengthSetup({ data, onBack }: { data: AppData; onBack: () => v
         </div>
       </div>
 
-      <div style={{ height: 40 }} />
+      <div className="row" style={{ marginTop: 12 }}>
+        <span className="small">
+          <strong>Goal:</strong> {GOALS[settings.goal].label} · {GOALS[settings.goal].range.min}-{GOALS[settings.goal].range.max} reps
+        </span>
+        <button className="link" onClick={() => setGoalOpen(true)}>
+          Change
+        </button>
+      </div>
+
+      <div style={{ height: 24 }} />
       <button className="primary big" onClick={start}>
         Start
       </button>
+
+      {goalOpen && (
+        <div className="overlay" onClick={() => setGoalOpen(false)}>
+          <div className="sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="grabber" />
+            <h2 style={{ fontSize: '1.3rem' }}>Training goal</h2>
+            {(Object.keys(GOALS) as GoalId[]).map((id) => (
+              <button
+                key={id}
+                className={`card ${settings.goal === id ? 'selected' : ''}`}
+                onClick={() => {
+                  setSettings({ ...settings, goal: id });
+                  setGoalOpen(false);
+                }}
+              >
+                <div className="row">
+                  <strong>{GOALS[id].label}</strong>
+                  <span className="muted small">
+                    {GOALS[id].range.min}-{GOALS[id].range.max} reps
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {picking && (
         <div className="overlay" onClick={() => setPicking(false)}>
