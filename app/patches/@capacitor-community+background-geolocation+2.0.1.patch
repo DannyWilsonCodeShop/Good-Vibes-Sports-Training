@@ -1,0 +1,13 @@
+diff --git a/node_modules/@capacitor-community/background-geolocation/ios/Plugin/Swift/Plugin.swift b/node_modules/@capacitor-community/background-geolocation/ios/Plugin/Swift/Plugin.swift
+index d4a5965..4a87fc4 100644
+--- a/node_modules/@capacitor-community/background-geolocation/ios/Plugin/Swift/Plugin.swift
++++ b/node_modules/@capacitor-community/background-geolocation/ios/Plugin/Swift/Plugin.swift
+@@ -115,7 +115,7 @@ public class BackgroundGeolocation: CAPPlugin,
+             manager.pausesLocationUpdatesAutomatically = false
+             self.watchers.append(watcher)
+             if call.getBool("requestPermissions") != false {
+-                let status = CLLocationManager.authorizationStatus()
++                let status = manager.authorizationStatus
+                 if [
+                     .notDetermined,
+                     .denied,
