@@ -26,7 +26,7 @@ describe('speak ducking (native)', () => {
       }),
     }));
     vi.doMock('../native', () => ({ isNative: () => true }));
-    vi.doMock('./voices', () => ({ nativeVoiceIndex: async () => -1, webVoice: () => undefined }));
+    vi.doMock('./voices', () => ({ nativeVoiceIndex: async () => -1, webVoice: () => undefined, resolveSavedVoice: async (u?: string) => u }));
     vi.doMock('@capacitor-community/text-to-speech', () => ({
       QueueStrategy: { Flush: 0 },
       TextToSpeech: { speak: async ({ text }: { text: string }) => void calls.push('say ' + text), stop: async () => {} },

@@ -40,10 +40,6 @@ export function SettingsScreen({ data, onSignOut, onDeleted }: { data: AppData; 
     await saveFile(`vybe-sports-records-${todayLocal()}.csv`, 'text/csv', recordsCsv(sessions, heights, data.bodyWeights));
     setExportMsg(`Exported ${finished} workouts and ${heights.length} jump measurements.`);
   }
-  async function exportJson() {
-    await saveFile(`vybe-sports-backup-${todayLocal()}.json`, 'application/json', JSON.stringify(data.exportData(), null, 2));
-    setExportMsg('Full backup exported.');
-  }
 
   const syncText =
     sync.state === 'syncing'
@@ -148,14 +144,9 @@ export function SettingsScreen({ data, onSignOut, onDeleted }: { data: AppData; 
         <p className="muted small" style={{ marginTop: 0 }}>
           Every set, drill and vertical jump with its date, weight, reps and time. The spreadsheet file opens in Excel, Numbers or Google Sheets.
         </p>
-        <div className="stack">
-          <button className="primary" onClick={exportCsv} disabled={finished === 0 && heights.length === 0}>
-            Export spreadsheet (CSV)
-          </button>
-          <button className="secondary" onClick={exportJson}>
-            Export full backup (JSON)
-          </button>
-        </div>
+        <button className="primary" onClick={exportCsv} disabled={finished === 0 && heights.length === 0}>
+          Export all records (CSV)
+        </button>
         {exportMsg && <p className="small done-text">{exportMsg}</p>}
       </div>
 

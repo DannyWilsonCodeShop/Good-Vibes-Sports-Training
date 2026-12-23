@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { GOAL_CHOICES, streak, weeklyStats } from '../engine/weekly';
+import { GOAL_CHOICES } from '../engine/weekly';
 import type { AppData } from '../store';
 
 export function GoalPicker({ value, onPick }: { value: number; onPick: (n: number) => void }) {
@@ -32,49 +31,20 @@ export function GoalPicker({ value, onPick }: { value: number; onPick: (n: numbe
   );
 }
 
-/** "This week: 3 of 5" with a dot per workout. Tap to change the goal. */
-export function WeeklyGoalCard({ data }: { data: AppData }) {
-  const { settings, setSettings, sessions } = data;
-  const [open, setOpen] = useState(false);
-  const stats = weeklyStats(sessions, settings.weeklyGoal, new Date(), 12);
-  const week = stats[stats.length - 1];
-  const s = streak(stats);
-  const left = Math.max(0, week.goal - week.count);
-
+/** Sheet to change the weekly workout goal. Opened from the week card on Home. */
+export function WeeklyGoalSheet({ data, onClose }: { data: AppData; onClose: () => void }) {
+  const { settings, setSettings } = data;
   return (
-    <>
-      <button className="card" onClick={() => setOpen(true)}>
-        <div className="row">
-          <strong>
-            This week: {week.count} of {week.goal} workouts
-          </strong>
-          <span className="link small">Goal</span>
-        </div>
-        <div className={`week-dots ${left === 0 ? 'met' : ''}`}>
-          {Array.from({ length: Math.max(week.goal, week.count) }, (_, i) => (
-            <span key={i} className={i < week.count ? 'on' : ''}>
-              {i < week.count ? '✓' : ''}
-            </span>
-          ))}
-        </div>
-        <div className={`small ${left === 0 ? 'gold-text' : 'muted'}`} style={{ marginTop: 8 }}>
-          {left === 0 ? 'Goal met this week. ' : `${left} to go this week. `}
-          {s > 0 ? `${s} week${s === 1 ? '' : 's'} in a row.` : ''}
-        </div>
-      </button>
-      {open && (
-        <div className="overlay" onClick={() => setOpen(false)}>
-          <div className="sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="grabber" />
-            <h2 style={{ fontSize: '1.3rem' }}>Weekly goal</h2>
-            <p className="muted small">Workouts per week. Strength, jump and basketball all count. Weeks run Monday to Sunday.</p>
-            <GoalPicker value={settings.weeklyGoal} onPick={(n) => setSettings({ ...settings, weeklyGoal: n })} />
-            <button className="primary" style={{ marginTop: 18 }} onClick={() => setOpen(false)}>
-              Done
-            </button>
-          </div>
-        </div>
-      )}
-    </>
+    <div className="overlay" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-label="Weekly goal" onClick={(e) => e.stopPropagation()}>
+        <div className="grabber" />
+        <h2 style={{ fontSize: '1.3rem' }}>Weekly goal</h2>
+        <p className="muted small">Workouts per week. Strength, jump and basketball all count. Weeks run Monday to Sunday.</p>
+        <GoalPicker value={settings.weeklyGoal} onPick={(n) => setSettings({ ...settings, weeklyGoal: n })} />
+        <button className="primary" style={{ marginTop: 18 }} onClick={onClose}>
+          Done
+        </button>
+      </div>
+    </div>
   );
 }

@@ -246,3 +246,22 @@ All new wording follows the app's existing rule: it is a progress-tracking tool,
 7. THE App SHALL show the three streaks on Home in one compact row, and SHALL open an Awards screen from it, listing the streaks with their bests and every badge (earned badges in gold with their dates, locked badges muted with what is needed).
 8. THE Awards screen SHALL fit on one phone screen, with the badge list scrolling inside its own area if needed.
 9. THE App SHALL keep streak and badge wording free of health claims and promised results.
+
+### Requirement 18: Home and polish round
+
+**User Story:** As a user, I want a simpler Home screen, clean icons and fewer confusing options, so that the App is quick to use.
+
+#### Acceptance Criteria
+
+1. THE App SHALL use outlined line icons (SVG, drawn in the Palette colors) instead of emoji in the bottom tab bar, on Home and on the Basketball choice screen.
+2. THE Settings screen SHALL no longer offer the JSON backup export; the CSV export SHALL stay.
+3. THE Setup_Wizard SHALL show the logo fully, without cutting it off at the top, on every step at 390×844 and 375×667, including below the iPhone status bar.
+4. THE Setup_Wizard name step SHALL ask "What should we call you?" with one First name field. Last name SHALL stay optional in Settings.
+5. THE Coach voice choices SHALL be limited to Tessa, Daniel, Karen, Moira, Rishi and Samantha (any quality version of each), and THE App SHALL default to Tessa.
+6. IF Tessa is not available on the device, THEN THE App SHALL use the first available voice from that list, and IF none of them is available, THEN THE App SHALL use the device default voice.
+7. THE Home screen SHALL show a streak only when it is above zero, with a clear label such as "5-day streak", and SHALL never show "0 days", "0 weeks" or "0 goals".
+8. WHEN the user taps Basketball, THE App SHALL show two equal choices: "Skill development drills" (the existing camp routine) and "Open play".
+9. THE Home screen SHALL use the "Up next" layout: a greeting, a large card for the suggested next workout with a Start button, three smaller tiles for the other training types, a week strip showing the days with a finished workout this week and the weekly goal count, and a trophy button that opens Awards.
+10. THE suggested next workout SHALL be the training type the user finished most often in the last 28 days (the most recent one on a tie), or Strength when there is none.
+11. WHILE a workout is unfinished, THE Home screen SHALL replace the Up next card with the unfinished workout's Resume, Finish and save, and Discard choices.
+12. THE Home screen SHALL fit on one phone screen at 390×844 and 375×667 in every state, including the weekly weigh-in reminder.

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { speak, unlockAudio } from '../coach/audio';
-import { listVoices, VOICE_SAMPLE, type Voice } from '../coach/voices';
+import { allowedVoices, baseName, listVoices, resolveVoice, VOICE_SAMPLE, type Voice } from '../coach/voices';
 
 const tag = (v: Voice) => (/premium/i.test(v.voiceURI + v.name) ? ' · Premium' : /enhanced/i.test(v.voiceURI + v.name) ? ' · Enhanced' : '');
 
-/** Pick the coach voice. `value` is a voiceURI; undefined means the device default. */
+/** Pick the coach voice from the allow-list. `value` is a saved voiceURI; unset or disallowed shows Tessa. */
 export function VoicePicker({ value, onChange }: { value?: string; onChange: (uri?: string) => void }) {
   const [voices, setVoices] = useState<Voice[]>([]);
   useEffect(() => {
@@ -21,27 +21,31 @@ export function VoicePicker({ value, onChange }: { value?: string; onChange: (ur
       synth?.removeEventListener?.('voiceschanged', load);
     };
   }, []);
-  const known = !value || voices.some((v) => v.voiceURI === value);
+  const allowed = allowedVoices(voices);
+  const resolved = resolveVoice(value, voices);
   return (
     <div className="card voice-picker">
       <label className="field">
         Coach voice
-        <select value={value ?? ''} onChange={(e) => onChange(e.target.value || undefined)}>
-          <option value="">Device default</option>
-          {!known && <option value={value}>Saved voice</option>}
-          {voices.map((v) => (
+        <select value={resolved ?? ''} onChange={(e) => onChange(e.target.value || undefined)}>
+          {allowed.length === 0 && <option value="">Device default</option>}
+          {allowed.map((v) => (
             <option key={v.voiceURI} value={v.voiceURI}>
-              {v.name} ({v.lang}){tag(v)}
+              {baseName(v)}
+              {tag(v)}
             </option>
           ))}
         </select>
       </label>
+      {allowed.length === 0 && (
+        <p className="muted tiny">The recommended coach voices aren't installed on this device, so the device default voice is used.</p>
+      )}
       <button
         className="secondary"
         style={{ marginTop: 10 }}
         onClick={() => {
           unlockAudio();
-          speak(VOICE_SAMPLE, { voice: value ?? '' });
+          speak(VOICE_SAMPLE, { voice: resolved });
         }}
       >
         Play sample

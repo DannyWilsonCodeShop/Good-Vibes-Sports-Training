@@ -29,22 +29,6 @@ const STREAK_UNITS: { key: keyof Streaks; unit: string; title: string }[] = [
   { key: 'goals', unit: 'goal', title: 'Goal streak' },
 ];
 
-/** Compact row of three streak chips; tapping it opens the Awards screen. */
-export function StreakRow({ streaks, onOpen }: { streaks: Streaks; onOpen: () => void }) {
-  return (
-    <button className="streak-row" aria-label="Streaks and badges" onClick={onOpen}>
-      {STREAK_UNITS.map((u) => {
-        const n = streaks[u.key].current;
-        return (
-          <span key={u.key} className={`streak-chip${n > 0 ? '' : ' zero'}`}>
-            {plural(n, u.unit)}
-          </span>
-        );
-      })}
-    </button>
-  );
-}
-
 export function Awards({ data, onBack }: { data: AppData; onBack: () => void }) {
   const { sessions, heights, bodyWeights, settings } = data;
   const streaks = useStreaks(data);

@@ -28,6 +28,7 @@ import { Awards } from './screens/Awards';
 import { saveToHealth } from './health';
 import { cancelRestReminder } from './native';
 import { useAppData } from './store';
+import { ProgressIcon, SettingsIcon, TrainIcon } from './components/Icons';
 
 type Tab = 'train' | 'progress' | 'settings';
 
@@ -232,11 +233,11 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
         <nav className="tabbar">
           {(
             [
-              ['train', '🏃', 'Train'],
-              ['progress', '📈', 'Progress'],
-              ['settings', '⚙️', 'Settings'],
+              ['train', TrainIcon, 'Train'],
+              ['progress', ProgressIcon, 'Progress'],
+              ['settings', SettingsIcon, 'Settings'],
             ] as const
-          ).map(([id, icon, label]) => (
+          ).map(([id, Icon, label]) => (
             <button
               key={id}
               className={tab === id ? 'active' : ''}
@@ -247,7 +248,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
                 if (id === 'train') setSetup(null);
               }}
             >
-              <span className="tab-icon">{icon}</span>
+              <span className="tab-icon"><Icon size={26} /></span>
               <span>{label}</span>
               {id === 'train' && data.active && (tab !== 'train' || hidden) && <span className="tab-dot" />}
               {id === 'settings' && data.sync.state === 'error' && <span className="tab-dot" style={{ background: 'var(--danger)' }} />}

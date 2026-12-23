@@ -37,7 +37,8 @@ export function SetupWizard({ data, onDone, steps }: { data: AppData; onDone: ()
 
   const [step, setStep] = useState<StepId>(() => resumeStep(list, settings.setupStep));
   const [first, setFirst] = useState(settings.profile?.firstName ?? data.user.firstName ?? '');
-  const [last, setLast] = useState(settings.profile?.lastName ?? data.user.lastName ?? '');
+  // Last name is not asked here; an existing one is kept when the first name is saved.
+  const last = settings.profile?.lastName ?? data.user.lastName ?? '';
   const [unit, setUnit] = useState<Unit>(settings.unit);
   const [goal, setGoal] = useState<GoalId>(settings.goal);
   const [weekly, setWeekly] = useState(settings.weeklyGoal);
@@ -87,7 +88,7 @@ export function SetupWizard({ data, onDone, steps }: { data: AppData; onDone: ()
     setBusy(true);
     try {
       if (step === 'name') {
-        await data.saveProfile(first.trim().slice(0, 50), last.trim().slice(0, 50));
+        await data.saveProfile(first.trim().slice(0, 50), last);
         // Profile is saved; setupStep is saved with the next step's choice.
       } else if (step === 'done') {
         finish();
@@ -135,9 +136,9 @@ export function SetupWizard({ data, onDone, steps }: { data: AppData; onDone: ()
   const goalLabel = GOALS[goal];
 
   return (
-    <div className="setup-wizard" style={{ height: '100dvh', display: 'flex', flexDirection: 'column', padding: '16px 20px calc(16px + env(safe-area-inset-bottom))', boxSizing: 'border-box', overflow: 'hidden' }}>
+    <div className="setup-wizard" style={{ height: '100dvh', display: 'flex', flexDirection: 'column', padding: 'max(16px, env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))', boxSizing: 'border-box', overflow: 'hidden' }}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, flex: '0 0 auto' }}>
-        {idx === 0 && <img className="logo" src="/logo-dark.png" alt="VYBE Sports" style={{ height: 56, width: 'auto', margin: 0 }} />}
+        <img className="logo" src="/logo-dark.png" alt="VYBE Sports" style={{ height: 48, width: 'auto', maxWidth: '60%', objectFit: 'contain', flex: '0 0 auto', margin: 0 }} />
         {list.length > 1 && (
           <div className="dots" style={{ margin: 0 }} role="progressbar" aria-valuemin={1} aria-valuemax={list.length} aria-valuenow={idx + 1} aria-label={`Step ${idx + 1} of ${list.length}`}>
             {list.map((s, i) => (
@@ -147,7 +148,7 @@ export function SetupWizard({ data, onDone, steps }: { data: AppData; onDone: ()
         )}
       </div>
 
-      <div style={{ flex: '1 1 auto', minHeight: 0, paddingTop: 16 }}>
+      <div style={{ flex: '1 1 auto', minHeight: 0, paddingTop: 12, overflowY: 'auto' }}>
         <h1 style={{ fontSize: '1.6rem' }}>{TITLES[step]}</h1>
 
         {step === 'name' && (
@@ -155,11 +156,7 @@ export function SetupWizard({ data, onDone, steps }: { data: AppData; onDone: ()
             <p className="muted small" style={{ marginTop: 0 }}>Your coach uses your first name.</p>
             <label className="field">
               First name
-              <input value={first} maxLength={50} autoComplete="given-name" onChange={(e) => setFirst(e.target.value)} />
-            </label>
-            <label className="field">
-              Last name
-              <input value={last} maxLength={50} autoComplete="family-name" onChange={(e) => setLast(e.target.value)} />
+              <input value={first} required maxLength={50} autoComplete="given-name" onChange={(e) => setFirst(e.target.value)} />
             </label>
           </>
         )}

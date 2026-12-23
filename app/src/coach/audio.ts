@@ -6,7 +6,7 @@
 import { QueueStrategy, TextToSpeech } from '@capacitor-community/text-to-speech';
 import { registerPlugin } from '@capacitor/core';
 import { isNative } from '../native';
-import { nativeVoiceIndex, webVoice } from './voices';
+import { nativeVoiceIndex, resolveSavedVoice, webVoice } from './voices';
 
 let ctx: AudioContext | null = null;
 
@@ -113,7 +113,7 @@ function endDuck(n: number) {
 export async function speak(text: string, opts: { voice?: string } = {}): Promise<void> {
   const t = forSpeech(text);
   if (!t) return;
-  const uri = opts.voice ?? voiceURI;
+  const uri = await resolveSavedVoice(opts.voice || voiceURI).catch(() => undefined);
   if (isNative()) {
     const n = ++speaking;
     if (unduckTimer) clearTimeout(unduckTimer);

@@ -55,9 +55,11 @@ main.wizard-main { padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
 .card.accent { border: 1.5px solid var(--accent); background: var(--accent-tint); }
 button.card:active { transform: scale(0.99); }
 
-.big-choice { display: grid; grid-template-columns: 48px 1fr auto; gap: 12px; align-items: center; padding: 20px 18px; }
-.big-choice .icon { font-size: 2rem; text-align: center; }
-.big-choice .name { font-size: 1.35rem; font-weight: 800; }
+.choice-cards { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
+.choice-card { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 18px 16px; width: 100%; color: inherit; font: inherit; }
+.choice-icon { color: var(--accent-text); display: flex; }
+.choice-title { font-size: 1.3rem; font-weight: 800; }
+@media (max-height: 700px) { .choice-card { padding: 12px 14px; gap: 3px; } .choice-icon svg { width: 52px; height: 52px; } }
 .chev { color: var(--accent-text); font-size: 1.6rem; font-weight: 700; }
 
 .link { background: none; border: 0; padding: 4px 0; color: var(--accent-text); font-weight: 600; }
@@ -161,7 +163,8 @@ button.text-btn { width: 100%; background: none; border: 0; color: var(--muted);
 .tabbar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #0b1222ee; backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 10; }
 .tabbar button { flex: 1; background: none; border: 0; padding: 8px 0 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.72rem; color: var(--muted); position: relative; }
 .tabbar button.active { color: var(--accent-text); font-weight: 700; }
-.tab-icon { font-size: 1.3rem; }
+.tabbar .tab-icon { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; line-height: 0; color: var(--muted); }
+.tabbar button.active .tab-icon { color: var(--accent-text); }
 .tab-dot { position: absolute; top: 6px; right: calc(50% - 18px); width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 
 .sync { font-size: 0.8rem; color: var(--muted); }
@@ -299,24 +302,48 @@ button.big-secondary { border-radius: 16px; font-weight: 800; }
 .stretch-bar div.muted-bar { background: #64748b; }
 
 /* ---------- home greeting + weigh-in ---------- */
-.home-hello { text-align: center; margin: 0 0 8px; line-height: 1.3; }
-.weigh-card { padding: 8px 14px; margin-bottom: 8px; }
-.weigh-card button { width: auto; padding: 8px 14px; }
-.home .logo { width: 120px; margin: 0 auto 4px; }
-.home .card { margin-bottom: 8px; }
-.home .big-choice { padding: 10px 14px; }
-.home .big-choice .icon { font-size: 1.7rem; }
-.home .big-choice .name { font-size: 1.15rem; }
-.home .big-choice .small { line-height: 1.25; }
-.home .big-choice .tiny { display: none; }
-.home .card:not(.big-choice):not(.weigh-card) { padding: 10px 14px; }
-.home .active-actions { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; align-items: center; margin-top: 8px; }
-.home .active-actions button { margin: 0; padding: 10px 8px; min-height: 0; font-size: 0.9rem; }
 .primary.danger-fill { background: var(--danger); color: var(--bg); }
 .secondary.danger { color: var(--danger); }
-.home .week-dots { margin-top: 6px; }
-.home .week-dots span { width: 18px; height: 18px; font-size: 10px; }
-@media (max-height: 700px) { .home .home-hello .muted { display: none; } .home .logo { width: 88px; margin-bottom: 0; } .home .big-choice { padding-top: 7px; padding-bottom: 7px; } .home .home-hello { margin-bottom: 4px; } .streak-row { margin-bottom: 6px; } .streak-chip { padding: 1px 10px; font-size: 0.75rem; } }
+.home .card { margin-bottom: 8px; }
+.home-head { display: flex; align-items: center; justify-content: space-between; }
+.home .logo { width: auto; max-width: none; height: 36px; margin: 0; }
+.home-trophy { background: none; border: 0; padding: 6px; color: var(--gold); display: grid; place-items: center; }
+.home-hello { font-weight: 700; font-size: 1.1rem; margin: 6px 0 10px; line-height: 1.3; }
+.up-card { padding: 14px 16px; }
+.up-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.up-icon { color: var(--accent-text); flex: none; display: grid; }
+.up-name { font-size: 1.9rem; font-weight: 800; line-height: 1.15; margin: 2px 0; }
+.up-start { margin-top: 12px; }
+.train-label { margin: 6px 2px; }
+.train-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+.home .train-tile { margin: 0; padding: 0; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; color: var(--accent-text); }
+.train-tile span { color: var(--text); font-size: 0.95rem; font-weight: 700; }
+.home .week-card { padding: 12px 14px; margin-bottom: 0; }
+.week-title { background: none; border: 0; padding: 0; font-weight: 700; text-align: left; }
+.week-streak { display: inline-flex; align-items: center; gap: 4px; color: var(--gold); font-weight: 700; font-size: 0.85rem; }
+.week-strip { display: flex; justify-content: space-between; margin-top: 10px; padding: 0 4px; }
+.week-day { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.wd-dot { width: 22px; height: 22px; border-radius: 50%; border: 1.6px solid var(--line); box-sizing: border-box; }
+.wd-dot.on { background: var(--done); border-color: var(--done); }
+.wd-dot.today { border-color: var(--accent-text); }
+.weigh-row { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.weigh-row button { width: auto; padding: 6px 14px; min-height: 0; }
+.home .active-actions { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; align-items: center; margin-top: 10px; }
+.home .active-actions button { margin: 0; padding: 10px 8px; min-height: 0; font-size: 0.9rem; }
+@media (max-height: 700px) {
+  .home .logo { height: 28px; }
+  .home-hello { margin: 2px 0 6px; font-size: 1rem; }
+  .up-card { padding: 10px 14px; }
+  .up-name { font-size: 1.5rem; }
+  .up-icon svg { width: 60px; height: 60px; }
+  .up-start { margin-top: 8px; padding: 10px; }
+  .train-label { margin: 2px 2px 4px; }
+  .home .train-tile { aspect-ratio: auto; padding: 8px 0; gap: 4px; }
+  .train-tile svg { width: 36px; height: 36px; }
+  .home .week-card { padding: 8px 12px; }
+  .week-strip { margin-top: 6px; }
+  .weigh-row { margin-top: 6px; padding-top: 6px; }
+}
 /* ---------- streaks and badges ---------- */
 .streak-row { display: flex; justify-content: center; gap: 8px; width: 100%; background: none; border: 0; padding: 0; margin: 0 0 8px; }
 .streak-chip { padding: 3px 12px; border-radius: 999px; border: 1px solid var(--gold); background: var(--gold-tint); color: var(--gold); font-size: 0.8rem; font-weight: 700; line-height: 1.3; }

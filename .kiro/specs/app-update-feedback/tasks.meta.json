@@ -3,6 +3,10 @@
     "8.2 Write property test for the English voice filter": {
       "status": "passed",
       "lastRunTimestamp": 1797981229390
+    },
+    "15.5 Write property test for allowed voices and default": {
+      "status": "passed",
+      "lastRunTimestamp": 1798049873618
     }
   },
   "executionHistory": {
@@ -876,6 +880,171 @@
         "executionId": "a8e69ab5-290f-4c6e-afad-5065bca75c9d",
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798033569132
+      }
+    ],
+    "15.1 `components/Icons.tsx` outlined SVG icon set; tab bar uses it": [
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049618815
+      },
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049637757
+      },
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049842177
+      }
+    ],
+    "15.2 Settings: remove the JSON backup export (keep CSV)": [
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049618859
+      },
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049642692
+      },
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049842328
+      }
+    ],
+    "15.3 Setup wizard: logo never cut off at the top; name step with one First name field": [
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049618942
+      },
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049653185
+      },
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049843445
+      }
+    ],
+    "15.4 Voices: allow-list (Tessa, Daniel, Karen, Moira, Rishi, Samantha), Tessa default, `allowedVoices`, `resolveVoice`; picker uses them; update the Property 12 test": [
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049618980
+      },
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049664565
+      },
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049844934
+      }
+    ],
+    "15.5 Write property test for allowed voices and default": [
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049619018
+      },
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049854807
+      },
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049956135
+      }
+    ],
+    "15.6 `engine/upnext.ts` (`upNext`, `weekDays`) with unit tests": [
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049619053
+      },
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049670199
+      },
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049845444
+      }
+    ],
+    "15.7 Write property test for the up next suggestion": [
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049619111
+      },
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049860797
+      },
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049957155
+      }
+    ],
+    "15.8 Basketball choice screen with two equal options, Skill development drills and Open play": [
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049619161
+      },
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049870588
+      },
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049958400
+      }
+    ],
+    "15.9 Home layout B (Up next card, Or train tiles, week strip, streak only above zero, trophy to Awards, active workout card, weigh-in row); one screen at both sizes in every state": [
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049619192
+      },
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049977289
+      },
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798050311359
+      }
+    ],
+    "15.10 Check, deploy, sync iOS, commit and push": [
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798049619239
+      },
+      {
+        "executionId": "f96ad7b3-56ba-4da9-8d91-f8ecbfc9b4fe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798050323673
       }
     ]
   }

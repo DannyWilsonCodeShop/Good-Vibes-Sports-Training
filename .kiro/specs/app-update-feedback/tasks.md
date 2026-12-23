@@ -145,6 +145,30 @@ Build the field-testing update list in small, testable steps. Pure engine and co
   - [x] 14.4 Check, deploy, sync iOS, commit and push
     - _Requirements: 17.7, 17.8_
 
+- [ ] 15. Home and polish round
+  - [x] 15.1 `components/Icons.tsx` outlined SVG icon set; tab bar uses it
+    - _Requirements: 18.1_
+  - [x] 15.2 Settings: remove the JSON backup export (keep CSV)
+    - _Requirements: 18.2_
+  - [x] 15.3 Setup wizard: logo never cut off at the top; name step with one First name field
+    - _Requirements: 18.3, 18.4_
+  - [x] 15.4 Voices: allow-list (Tessa, Daniel, Karen, Moira, Rishi, Samantha), Tessa default, `allowedVoices`, `resolveVoice`; picker uses them; update the Property 12 test
+    - _Requirements: 18.5, 18.6_
+  - [x] 15.5 Write property test for allowed voices and default
+    - **Property 18: Allowed voices and default**
+    - **Validates: Requirements 18.5, 18.6**
+  - [x] 15.6 `engine/upnext.ts` (`upNext`, `weekDays`) with unit tests
+    - _Requirements: 18.9, 18.10_
+  - [x] 15.7 Write property test for the up next suggestion
+    - **Property 19: Up next suggestion**
+    - **Validates: Requirements 18.10**
+  - [x] 15.8 Basketball choice screen with two equal options, Skill development drills and Open play
+    - _Requirements: 18.8, 18.1_
+  - [x] 15.9 Home layout B (Up next card, Or train tiles, week strip, streak only above zero, trophy to Awards, active workout card, weigh-in row); one screen at both sizes in every state
+    - _Requirements: 18.7, 18.9, 18.11, 18.12, 18.1_
+  - [-] 15.10 Check, deploy, sync iOS, commit and push
+    - _Requirements: 18.12_
+
 ## Notes
 
 - Property tests use fast-check with at least 100 runs, tagged `// Feature: app-update-feedback, Property N`.
@@ -166,7 +190,11 @@ Build the field-testing update list in small, testable steps. Pure engine and co
     { "id": 8, "tasks": ["12.2"] },
     { "id": 9, "tasks": ["14.1"] },
     { "id": 10, "tasks": ["14.2", "14.3"] },
-    { "id": 11, "tasks": ["14.4"] }
+    { "id": 11, "tasks": ["14.4"] },
+    { "id": 12, "tasks": ["15.1", "15.2", "15.3", "15.4", "15.6"] },
+    { "id": 13, "tasks": ["15.5", "15.7", "15.8"] },
+    { "id": 14, "tasks": ["15.9"] },
+    { "id": 15, "tasks": ["15.10"] }
   ]
 }
 ```

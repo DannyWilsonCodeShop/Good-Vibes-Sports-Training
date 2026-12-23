@@ -258,5 +258,5 @@ export function buildHoops(opts: { id: string; now: Date }): Session {
       activeSec: 0,
     })),
   );
-  return { id: opts.id, type: 'hoops', title: 'Basketball Camp', startedAt: opts.now.toISOString(), items };
+  return { id: opts.id, type: 'hoops', title: 'Skill development drills', startedAt: opts.now.toISOString(), items };
 }

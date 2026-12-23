@@ -195,6 +195,21 @@ The existing queue already moves skipped items to the end, and a second skip dro
 - **Home:** a compact row of three gold chips ("5 days", "3 weeks", "2 goals"). A zero streak shows muted. Tapping the row opens `screens/Awards.tsx`.
 - **Awards screen:** the three streaks with current and best, then badges grouped by `group`. Earned badges are gold with the date. Locked badges are muted with `need`. The list scrolls inside its own box; the page itself doesn't scroll. The existing "N-week streak" on Progress uses `goalStreak`.
 
+### 18. Home and polish round (Req 18)
+- **Icons (`components/Icons.tsx`):** inline SVG line icons on a 24×24 grid with `fill="none"`, `stroke="currentColor"` and round caps, so CSS color controls them. The set is `TrainIcon` (stopwatch), `ProgressIcon` (line chart), `SettingsIcon` (sliders), `StrengthIcon` (dumbbell), `PlyoIcon` (arrow up), `BasketballIcon`, `RunIcon`, `FlameIcon`, `TrophyIcon`, `DrillsIcon` (cones) and `OpenPlayIcon` (hoop), shown in the approved Home mock. The active tab is `--accent-text` and inactive tabs are `--muted`.
+- **Settings:** remove the JSON backup button. `exportData` stays in the store, unused by the UI.
+- **Setup wizard:** the page top padding uses `max(16px, env(safe-area-inset-top))`, and the logo has a fixed height with `object-fit: contain`, so it isn't clipped at the top. The name step has one First name field. Its `saveProfile(first, existingLast)` keeps any existing last name.
+- **Voices (`coach/voices.ts`):** `ALLOWED_VOICES = ['Tessa','Daniel','Karen','Moira','Rishi','Samantha']` and `DEFAULT_VOICE = 'Tessa'`. `allowedVoices(list)` keeps English voices whose base name (the name before any " (Enhanced)" or " (Premium)") is in the allow-list, one per name with the best quality kept, in allow-list order. `resolveVoice(saved, list)` returns the saved voice if it is allowed and available, else Tessa, else the first allowed voice, else undefined (device default). The picker lists only `allowedVoices`. On first load, if `voiceURI` is unset, the resolved default is used without saving.
+- **Basketball (`screens/HoopsSetup.tsx`):** two equal cards, "Skill development drills" (DrillsIcon, the camp routine) and "Open play" (OpenPlayIcon). Each starts its flow, going through the existing active-workout sheet when needed.
+- **Home (`screens/TrainHome.tsx`), layout B:**
+  - The header has the small logo, the gold greeting and a trophy button that opens Awards.
+  - The Up next card (accent tint) shows "UP NEXT", the name (for example "Push Day", "Plyometrics · Week 3, Day 2", "Basketball", "Run"), a short subline, a large outlined icon and a full-width Start button. While a workout is unfinished, this card becomes the Resume / Finish and save / Discard card.
+  - "Or train" shows three square tiles for the other types.
+  - The week strip card shows "This week · N of G", a "5-day streak" line with FlameIcon only when the day streak is above 0 (otherwise the week streak, otherwise nothing), and Monday–Sunday dots: filled orange on days with a finished workout, today outlined in lavender.
+  - The weigh-in reminder becomes a slim row inside the week strip card.
+  - The encouragement line and the three-chip streak row are removed from Home. The streaks stay on the Awards screen.
+- **Up next rule (`engine/upnext.ts`):** `upNext(sessions, now): TrainingType` returns the type with the most finished sessions in the last 28 days, ties broken by the most recent, defaulting to `strength`. `weekDays(sessions, now): boolean[7]` gives Monday–Sunday flags for the current week.
+
 ## Data Models
 
 ```ts
@@ -286,6 +301,14 @@ New DynamoDB sort key: `BODYWT#<YYYY-MM-DD>#<id>`, already allowed by the server
 ### Property 17: Badge thresholds
 *For any* history, a workout-count badge with threshold n is earned if and only if there are at least n finished workouts, and its earned date is the date of the n-th one.
 **Validates: Requirements 17.4, 17.5**
+
+### Property 18: Allowed voices and default
+*For any* list of voices and saved voice, `allowedVoices` returns only voices whose base name is one of Tessa, Daniel, Karen, Moira, Rishi or Samantha, at most one per name, and `resolveVoice` returns the saved voice when it is allowed and available, else Tessa when available, else the first allowed voice, else undefined.
+**Validates: Requirements 18.5, 18.6**
+
+### Property 19: Up next suggestion
+*For any* history and date, `upNext` returns the type with the most finished sessions in the 28 days ending on that date (the most recent on a tie), and `strength` when there are none.
+**Validates: Requirements 18.10**
 
 ## Error Handling
 
