@@ -13,10 +13,25 @@ export function artKey(session: Session, item: SessionItem): string | null {
   return item.key.includes('/') ? item.key.split('/').pop()! : item.key;
 }
 
+/** Keys that have one picture (`<key>.png`) instead of a start/end pair. */
+export const SINGLE_ART = new Set(['warmup-run', 'open-play']);
+/** One centered picture on the same light card, with no Start/End captions. */
+export function SingleArt({ artKey: key, name, className = '' }: { artKey: string; name: string; className?: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return (
+    <div className={`art single ${className}`.trim()} role="img" aria-label={name}>
+      <figure>
+        <img src={`/exercises/${key}.png`} alt="" onError={() => setFailed(true)} />
+      </figure>
+    </div>
+  );
+}
 /** Start → end pictures for an exercise, on a light card (the art has light floor shadows). */
 export function ExerciseArt({ artKey: key, name }: { artKey: string; name: string }) {
   const [failed, setFailed] = useState(false);
   if (failed) return null;
+  if (SINGLE_ART.has(key)) return <SingleArt artKey={key} name={name} />;
   return (
     <div className="art" role="img" aria-label={`${name}: start and end position`}>
       <figure>

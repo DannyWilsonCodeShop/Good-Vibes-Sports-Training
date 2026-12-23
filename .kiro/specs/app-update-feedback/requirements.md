@@ -277,3 +277,14 @@ All new wording follows the app's existing rule: it is a progress-tracking tool,
 3. WHEN the user picks a goal in that sheet, THE App SHALL save it to Settings and close the sheet.
 4. THE Strength screen SHALL keep the Change link for the workout day and the Edit link for the plan.
 5. THE Strength screen SHALL fit on one phone screen at 390×844 and 375×667.
+
+### Requirement 20: Running and open play pictures
+
+**User Story:** As a user, I want pictures on the warm-up run, the Run screen and open play, so that every activity has art like the other exercises.
+
+#### Acceptance Criteria
+
+1. THE App SHALL show the running picture (`.agents/mockups/running.png`) on the Warm up run step and on the Run setup screen.
+2. THE App SHALL show the basketball game picture (`.agents/mockups/basketball-game.png`) on the Open play focus question and playing screens.
+3. THE App SHALL show these single-scene pictures on their own, without Start and End captions or the arrow.
+4. THE screens with these pictures SHALL still fit on one phone screen at 390×844 and 375×667.

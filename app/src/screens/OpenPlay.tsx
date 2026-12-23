@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { SingleArt } from '../components/ExerciseArt';
 import { speak, unlockAudio } from '../coach/audio';
 import { breakMs, endBreak, finishOpenPlaySession, newOpenPlaySession, onBreak, OPEN_PLAY_FOCUS_MAX, OPEN_PLAY_NOTES_MAX, playMs, startBreak } from '../engine/openplay';
 import type { Session } from '../engine/types';
@@ -27,6 +28,7 @@ export function OpenPlayFocus({ data, onBack }: { data: AppData; onBack: () => v
         ‹ Back
       </button>
       <h1>Open play</h1>
+      <SingleArt artKey="open-play" name="Open play" />
       <label className="op-q" htmlFor="op-focus">
         What is going to be your focus as you play games today?
       </label>
@@ -126,6 +128,7 @@ export function OpenPlay({ data, session, onFinish, onDiscard, onHide }: { data:
       </div>
       <div className="wiz-body op-body">
         <div className="caps center">{paused ? 'Break' : 'Open play'}</div>
+        <SingleArt artKey="open-play" name="Open play" />
         <div className="big-clock huge center" aria-label="Play time" style={paused ? { opacity: 0.5 } : undefined}>
           {fmtClock(play)}
         </div>

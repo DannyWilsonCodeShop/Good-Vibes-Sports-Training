@@ -1086,6 +1086,30 @@
         "executionId": "de8d56d1-28d0-44b2-b17e-62d210a0be66",
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798051956776
+      },
+      {
+        "executionId": "de8d56d1-28d0-44b2-b17e-62d210a0be66",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798052171431
+      }
+    ],
+    "16. Simpler strength start": [
+      {
+        "executionId": "de8d56d1-28d0-44b2-b17e-62d210a0be66",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798052171470
+      }
+    ],
+    "17.1 Add the two pictures to `public/exercises`, single-picture support in `ExerciseArt`, and show them on the Warm up run step, Run setup and Open play screens; check, deploy, sync iOS, commit and push": [
+      {
+        "executionId": "8cfc40b1-d110-4a2a-8c45-737cee859b7d",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798053348932
+      },
+      {
+        "executionId": "8cfc40b1-d110-4a2a-8c45-737cee859b7d",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798053367395
       }
     ]
   }

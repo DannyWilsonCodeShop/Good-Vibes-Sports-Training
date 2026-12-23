@@ -169,11 +169,15 @@ Build the field-testing update list in small, testable steps. Pure engine and co
   - [x] 15.10 Check, deploy, sync iOS, commit and push
     - _Requirements: 18.12_
 
-- [ ] 16. Simpler strength start
+- [x] 16. Simpler strength start
   - [x] 16.1 `StrengthSetup.tsx`: Today card first with Start; goal as one line with Change opening a goal sheet; keep day Change and plan Edit
     - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.5_
-  - [-] 16.2 Check, deploy, sync iOS, commit and push
+  - [x] 16.2 Check, deploy, sync iOS, commit and push
     - _Requirements: 19.5_
+
+- [ ] 17. Running and open play pictures
+  - [-] 17.1 Add the two pictures to `public/exercises`, single-picture support in `ExerciseArt`, and show them on the Warm up run step, Run setup and Open play screens; check, deploy, sync iOS, commit and push
+    - _Requirements: 20.1, 20.2, 20.3, 20.4_
 
 ## Notes
 
@@ -202,7 +206,8 @@ Build the field-testing update list in small, testable steps. Pure engine and co
     { "id": 14, "tasks": ["15.9"] },
     { "id": 15, "tasks": ["15.10"] },
     { "id": 16, "tasks": ["16.1"] },
-    { "id": 17, "tasks": ["16.2"] }
+    { "id": 17, "tasks": ["16.2"] },
+    { "id": 18, "tasks": ["17.1"] }
   ]
 }
 ```

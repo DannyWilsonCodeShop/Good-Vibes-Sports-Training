@@ -194,6 +194,15 @@ button.text-btn { width: 100%; background: none; border: 0; color: var(--muted);
 .art figure { margin: 0; text-align: center; }
 .art img { width: 100%; max-width: 170px; aspect-ratio: 1; object-fit: contain; display: block; margin: 0 auto; }
 .art figcaption { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b; margin-top: -2px; }
+.art.single { grid-template-columns: 1fr; }
+.art.single img { max-width: 190px; }
+.op .art.single { margin: 10px 0 6px; }
+.op-body .art.single { flex: 0 0 auto; }
+.op-body .art.single img { max-width: 130px; height: auto; flex: 0 0 auto; }
+@media (max-height: 700px) {
+  .art.single img { max-width: 120px; }
+  .op-body .art.single { display: none; }
+}
 .art-arrow { color: var(--done); font-size: 1.6rem; font-weight: 800; }
 
 .big-clock.huge { font-size: 5.6rem; line-height: 1; margin: 56px 0 40px; }
