@@ -8,6 +8,7 @@
  *   SESSION#<startedAt ISO>#<id>      one workout (strength, jump or basketball), with per-exercise
  *                                     sets, start/end times and active seconds
  *   JUMPHT#<date>#<id>                one vertical-jump measurement
+ *   BODYWT#<date>#<id>                one body-weight entry
  */
 
 export interface IncomingItem {
@@ -20,7 +21,7 @@ export interface IncomingItem {
 export const MAX_ITEMS_PER_REQUEST = 25;
 export const MAX_ITEM_BYTES = 100_000;
 
-const SK_PATTERN = /^(SETTINGS|PLANS|SESSION#[0-9TZ:.\-]{10,30}#[A-Za-z0-9\-]{1,64}|JUMPHT#\d{4}-\d{2}-\d{2}#[A-Za-z0-9\-]{1,64})$/;
+const SK_PATTERN = /^(SETTINGS|PLANS|SESSION#[0-9TZ:.\-]{10,30}#[A-Za-z0-9\-]{1,64}|(JUMPHT|BODYWT)#\d{4}-\d{2}-\d{2}#[A-Za-z0-9\-]{1,64})$/;
 
 export function isValidSk(sk: unknown): sk is string {
   return typeof sk === 'string' && sk.length <= 200 && SK_PATTERN.test(sk);
@@ -58,5 +59,5 @@ export function validateWrite(body: unknown): ValidationResult {
 }
 
 export function isValidPrefix(prefix: unknown): prefix is string {
-  return typeof prefix === 'string' && /^(SETTINGS|PLANS|SESSION#?|JUMPHT#?)[0-9A-Za-z#:.\-]{0,60}$/.test(prefix);
+  return typeof prefix === 'string' && /^(SETTINGS|PLANS|SESSION#?|JUMPHT#?|BODYWT#?)[0-9A-Za-z#:.\-]{0,60}$/.test(prefix);
 }

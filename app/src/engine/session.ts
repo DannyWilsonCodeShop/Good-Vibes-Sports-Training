@@ -113,6 +113,40 @@ export function suggestedWeight(history: Session[], session: Session, idx: numbe
   return { weight: startFor(history, it.key, goal, unit).weight, inBaseline };
 }
 
+export const WARMUP_FRACTION = 0.5;
+export const WARMUP_REPS = 10;
+
+/** Light warm-up weight: about half the working weight, rounded to the plate step (null = lifter picks). */
+export function warmupWeight(working: number | null, unit: Unit): number | null {
+  if (!working) return null;
+  return roundToStep(working * WARMUP_FRACTION, unit);
+}
+
+/**
+ * Heaviest weight that landed inside the rep range for this exercise and goal in finished workouts
+ * (null = no baseline yet). Used for the level-up celebration.
+ */
+export function bestWorkingWeight(history: Session[], key: string, goal: GoalId, unit: Unit): number | null {
+  const range = GOALS[goal].range;
+  let best: number | null = null;
+  for (const { session, item } of strengthHistory(history, key)) {
+    if ((session.goal ?? 'strength') !== goal) continue;
+    for (const s of item.sets) {
+      if (classify(s.reps, range) !== 'stay') continue;
+      const w = convert(s.weight, session.unit ?? unit, unit);
+      if (best === null || w > best) best = w;
+    }
+  }
+  return best === null ? null : Math.round(best * 10) / 10;
+}
+
+/** Level up: a set in range at a weight heavier than the best working weight before this workout. */
+export function levelUpFor(prevBest: number | null, set: SetResult, goal: GoalId): { from: number; to: number } | null {
+  if (prevBest === null) return null;
+  if (classify(set.reps, GOALS[goal].range) !== 'stay') return null;
+  return set.weight > prevBest ? { from: prevBest, to: set.weight } : null;
+}
+
 // ---------------------------------------------------------------- builders
 
 const check = (key: string, name: string, group: string, detail?: string): SessionItem => ({

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { OpenPlayFocus } from './OpenPlay';
 import { HOOPS_SECTIONS } from '../data/basketball';
 import { buildHoops } from '../engine/session';
 import { unlockAudio } from '../coach/audio';
@@ -5,11 +7,13 @@ import { begin } from '../engine/wizard';
 import { newId, type AppData } from '../store';
 
 export function HoopsSetup({ data, onBack }: { data: AppData; onBack: () => void }) {
+  const [openPlay, setOpenPlay] = useState(false);
   function start() {
     unlockAudio();
     const now = new Date();
     data.setActive(begin(buildHoops({ id: newId(), now }), now.getTime()));
   }
+  if (openPlay) return <OpenPlayFocus data={data} onBack={() => setOpenPlay(false)} />;
   return (
     <>
       <button className="link back" onClick={onBack}>
@@ -28,7 +32,10 @@ export function HoopsSetup({ data, onBack }: { data: AppData; onBack: () => void
       </div>
       <p className="center muted small">Speak positively. Emphasize fun, hard work and teamwork.</p>
       <button className="primary big" onClick={start}>
-        Start
+        Start camp routine
+      </button>
+      <button className="secondary big" style={{ marginTop: 10, width: '100%' }} onClick={() => setOpenPlay(true)}>
+        Open play
       </button>
     </>
   );

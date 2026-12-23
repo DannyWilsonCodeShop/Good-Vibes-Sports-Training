@@ -56,6 +56,19 @@ describe('queue', () => {
     expect(currentIndex(s)).toBe(-1);
   });
 
+  it('skipped items return in the order they were skipped, with skippedAt set once', () => {
+    let s = skip(fresh(), sec(5)); // skips a
+    s = skip(s, sec(10)); // skips b
+    expect(s.items[0].skippedAt).toBe(sec(5));
+    expect(s.items[1].skippedAt).toBe(sec(10));
+    expect(currentIndex(s)).toBe(2);
+    s = doNow(s, 1, sec(11));
+    s = skip(s, sec(12)); // b again: dropped, skippedAt unchanged
+    expect(s.items[1].dropped).toBe(true);
+    expect(s.items[1].skippedAt).toBe(sec(10));
+    expect(upcoming(s)).toEqual([0]);
+  });
+
   it('do now jumps to any item, and back to order after', () => {
     let s = doNow(fresh(), 2, sec(5));
     expect(currentIndex(s)).toBe(2);

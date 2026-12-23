@@ -1,11 +1,12 @@
 /**
  * Beeps (Web Audio) and voice (native text-to-speech on iPhone, Web Speech in the browser).
- * On iPhone the app's audio session is set in AppDelegate.swift (.playback + .mixWithOthers), so the
- * coach plays over Spotify / Apple Music without pausing it and works with the ringer on silent.
- * (The text-to-speech plugin's own `category` option is ignored by its iOS code.)
+ * On iPhone the audio session (AppDelegate.swift) mixes with other apps and plays on silent. It is only
+ * activated with "duck others" while the coach speaks, so Spotify / Apple Music stay at full volume otherwise.
  */
 import { QueueStrategy, TextToSpeech } from '@capacitor-community/text-to-speech';
+import { registerPlugin } from '@capacitor/core';
 import { isNative } from '../native';
+import { nativeVoiceIndex, webVoice } from './voices';
 
 let ctx: AudioContext | null = null;
 
@@ -41,6 +42,7 @@ const BEEPS: Record<BeepKind, { f: number; ms: number }[]> = {
 export function beep(kind: BeepKind): void {
   if (!ctx) return;
   try {
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     let t = ctx.currentTime + 0.01;
     for (const { f, ms } of BEEPS[kind]) {
       const osc = ctx.createOscillator();
@@ -55,10 +57,16 @@ export function beep(kind: BeepKind): void {
       osc.stop(t + ms / 1000 + 0.02);
       t += ms / 1000 + 0.06;
     }
+    // Don't leave the audio engine running between beeps: an idle running context keeps the phone's
+    // audio session busy, which can keep Spotify quieter.
+    const c = ctx;
+    if (suspendTimer) clearTimeout(suspendTimer);
+    suspendTimer = setTimeout(() => c.suspend().catch(() => {}), (t - c.currentTime) * 1000 + 300);
   } catch {
     // ignore
   }
 }
+let suspendTimer: ReturnType<typeof setTimeout> | null = null;
 
 /** Make written names sound right when spoken. */
 export function forSpeech(text: string): string {
@@ -77,11 +85,47 @@ export function forSpeech(text: string): string {
     .trim();
 }
 
-export function speak(text: string): void {
+// ---- voice choice
+let voiceURI: string | undefined;
+/** Use this voice for all call-outs (undefined = device default English voice). */
+export function setVoice(uri: string | undefined): void {
+  voiceURI = uri;
+}
+
+// ---- iPhone: lower other apps' audio only while the coach speaks (VybeAudio in CapacitorView.swift)
+interface VybeAudioPlugin {
+  duck(): Promise<void>;
+  unduck(): Promise<void>;
+}
+const VybeAudio = registerPlugin<VybeAudioPlugin>('VybeAudio');
+let speaking = 0; // latest utterance number
+let unduckTimer: ReturnType<typeof setTimeout> | null = null;
+
+function endDuck(n: number) {
+  // Only the latest utterance restores the volume, after a short grace so back-to-back lines don't pump.
+  if (n !== speaking) return;
+  if (unduckTimer) clearTimeout(unduckTimer);
+  unduckTimer = setTimeout(() => {
+    if (n === speaking) VybeAudio.unduck().catch(() => {});
+  }, 400);
+}
+
+export async function speak(text: string, opts: { voice?: string } = {}): Promise<void> {
   const t = forSpeech(text);
   if (!t) return;
+  const uri = opts.voice ?? voiceURI;
   if (isNative()) {
-    TextToSpeech.speak({ text: t, lang: 'en-US', rate: 1.0, category: 'playback', queueStrategy: QueueStrategy.Flush }).catch(() => {});
+    const n = ++speaking;
+    if (unduckTimer) clearTimeout(unduckTimer);
+    try {
+      await VybeAudio.duck().catch(() => {});
+      const voice = await nativeVoiceIndex(uri).catch(() => -1);
+      await TextToSpeech.speak({ text: t, lang: 'en-US', rate: 1.0, voice, queueStrategy: QueueStrategy.Flush });
+    } catch {
+      // speech is optional
+    } finally {
+      endDuck(n);
+    }
     return;
   }
   if (!('speechSynthesis' in window)) return;
@@ -89,10 +133,14 @@ export function speak(text: string): void {
   const u = new SpeechSynthesisUtterance(t);
   u.lang = 'en-US';
   u.rate = 1.0;
+  const v = webVoice(uri);
+  if (v) u.voice = v;
   speechSynthesis.speak(u);
 }
 
 export function stopSpeaking(): void {
-  if (isNative()) TextToSpeech.stop().catch(() => {});
-  else if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (isNative()) {
+    TextToSpeech.stop().catch(() => {});
+    endDuck(speaking);
+  } else if ('speechSynthesis' in window) speechSynthesis.cancel();
 }

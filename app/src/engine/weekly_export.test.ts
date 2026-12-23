@@ -74,8 +74,88 @@ describe('recordsCsv', () => {
     expect(lines[0]).toBe(CSV_HEADER.join(','));
     expect(lines).toHaveLength(5);
     expect(lines[1]).toContain('2027-01-18,10:00,Strength,Push Day,Strength,Chest,Bench Press,1,120,lb,8,reps');
-    expect(lines.some((l) => l.includes('"Dips, weighted ""x"""') && l.endsWith('skipped'))).toBe(true);
+    expect(lines.some((l) => l.includes('"Dips, weighted ""x"""') && l.endsWith('skipped,,,,'))).toBe(true);
     expect(lines[4]).toContain('2027-01-19,,Plyometrics,Vertical jump');
     expect(lines[4]).toContain('24.5,inches');
+  });
+
+  const bench = (warmup?: { weight: number; reps: number; at: string }) => ({
+    key: 'bench-press',
+    name: 'Bench Press',
+    group: 'Chest',
+    tracking: 'weighted' as const,
+    targetSets: 1,
+    activeSec: 0,
+    ...(warmup ? { warmup } : {}),
+    sets: [{ weight: 120, reps: 8, at: at(2027, 1, 18, 11) }],
+  });
+
+  it('writes a W / warm-up row before the working sets', () => {
+    const s = workout(at(2027, 1, 18), { items: [bench({ weight: 60, reps: 10, at: at(2027, 1, 18, 10) })] });
+    const lines = recordsCsv([s], []).trim().split('\r\n');
+    expect(lines).toHaveLength(3);
+    expect(lines[1]).toContain('Bench Press,W,60,lb,10,reps');
+    expect(lines[1].endsWith('warm-up,,,,')).toBe(true);
+    expect(lines[2]).toContain('Bench Press,1,120,lb,8,reps');
+    expect(lines[2].endsWith('done,,,,')).toBe(true);
+  });
+
+  it('writes no row for a skipped warm-up', () => {
+    const s = workout(at(2027, 1, 18), { items: [bench({ weight: 0, reps: 0, at: at(2027, 1, 18, 10) })] });
+    const lines = recordsCsv([s], []).trim().split('\r\n');
+    expect(lines).toHaveLength(2);
+    expect(lines.some((l) => l.includes('warm-up'))).toBe(false);
+  });
+
+  it('writes body-weight rows with date, weight and unit', () => {
+    const csv = recordsCsv([], [], [{ id: 'b', date: '2027-01-20', weight: 150.5, unit: 'lb' }]);
+    const lines = csv.trim().split('\r\n');
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toBe('2027-01-20,,Body weight,Body weight,,,Body weight,,150.5,lb,150.5,lb,,,,,,measured,,,,');
+  });
+
+  const openPlay = (extra: Partial<NonNullable<Session['openPlay']>> = {}): Session => {
+    const start = new Date(2027, 0, 18, 16, 0).getTime();
+    const min = 60000;
+    return {
+      id: 'op',
+      type: 'hoops',
+      mode: 'openplay',
+      title: 'Open Play',
+      startedAt: new Date(start).toISOString(),
+      finishedAt: new Date(start + 60 * min).toISOString(),
+      durationSec: 45 * 60,
+      items: [],
+      openPlay: { startedAt: start, endedAt: start + 60 * min, breaks: [{ start: start + 20 * min, end: start + 35 * min }], ...extra },
+    };
+  };
+
+  it('writes one open play row with play and break minutes, focus and escaped notes', () => {
+    const s = openPlay({ focus: 'Left hand, "weak" side', notes: 'Good run,\nneed "more" conditioning' });
+    const csv = recordsCsv([s], []);
+    const body = csv.slice(CSV_HEADER.join(',').length + 2);
+    expect(body).toBe(
+      '2027-01-18,16:00,Open play,Open Play,,,,,,,,,,,' +
+        `${s.startedAt},${s.finishedAt},45,done,45,15,"Left hand, ""weak"" side","Good run,\nneed ""more"" conditioning"\r\n`,
+    );
+  });
+
+  it('writes empty focus and notes cells for open play without them', () => {
+    const lines = recordsCsv([openPlay()], []).trim().split('\r\n');
+    expect(lines).toHaveLength(2);
+    const cols = lines[1].split(',');
+    expect(cols).toHaveLength(CSV_HEADER.length);
+    expect(cols.slice(-4)).toEqual(['45', '15', '', '']);
+    expect(cols[2]).toBe('Open play');
+  });
+
+  it('keeps other rows unchanged beside an open play row', () => {
+    const w = workout(at(2027, 1, 17), {
+      items: [{ key: 'b', name: 'Bench', group: 'Chest', tracking: 'weighted', targetSets: 1, activeSec: 0, sets: [{ weight: 100, reps: 5, at: at(2027, 1, 17, 11) }] }],
+    });
+    const lines = recordsCsv([w, openPlay({ focus: 'x' })], []).trim().split('\r\n');
+    expect(lines).toHaveLength(3);
+    expect(lines[1]).toBe(`2027-01-17,11:00,Strength,Push Day,Strength,Chest,Bench,1,100,lb,5,reps,,0,,,60,done,,,,`);
+    expect(lines[2].split(',')).toHaveLength(CSV_HEADER.length);
   });
 });

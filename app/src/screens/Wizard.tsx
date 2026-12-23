@@ -1,14 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { beep, speak, stopSpeaking, unlockAudio, type BeepKind } from '../coach/audio';
-import { allDonePhrase, introPhrase, noRestPhrase, restPhrase, skipPhrase, startPhrase } from '../coach/phrases';
+import { allDonePhrase, introPhrase, levelUpPhrase, noRestPhrase, restPhrase, setupPhrase, skipPhrase, startPhrase, warmupPhrase } from '../coach/phrases';
+import { startGreeting } from '../coach/greeting';
 import { ExerciseArt, artKey } from '../components/ExerciseArt';
 import { SprintTimer } from './SprintTimer';
 import { StretchGuide } from './StretchGuide';
 import { STRETCH_BY_KEY } from '../data/exercises';
 import { COACHING_KEYS, HOOPS_SECTIONS } from '../data/basketball';
 import { EXERCISE_BY_ID } from '../data/exercises';
-import { JUMP_EXERCISES, JUMP_REST_LIMIT_SEC } from '../data/plyometrics';
-import { recommendAfter, startFor, suggestedWeight } from '../engine/session';
+import { JUMP_EXERCISES } from '../data/plyometrics';
+import { breakAfterLog } from '../engine/breaks';
+import { WARMUP_REPS, bestWorkingWeight, levelUpFor, recommendAfter, startFor, suggestedWeight, warmupWeight } from '../engine/session';
 import type { LoggedSet, Session, SessionItem } from '../engine/types';
 import {
   currentIndex,
@@ -17,18 +19,22 @@ import {
   lastLogged,
   liveActiveSec,
   logSet,
+  logWarmup,
+  needsWarmup,
   setsLeft,
   skip,
   totalSets,
   undoLastSet,
   upcoming,
 } from '../engine/wizard';
-import { GOALS, STEP, classify, perSide, type Recommendation, type RepRange, type Unit } from '../engine/weightEngine';
+import { GOALS, STEP, classify, perSide, type GoalId, type Recommendation, type RepRange, type Unit } from '../engine/weightEngine';
 import { fmtClock, fmtDayShort } from '../format';
 import { endTimer, showTimer } from '../liveActivity';
 import { MusicBar } from '../music/MusicBar';
 import { cancelRestReminder, scheduleRestReminder, setKeepAwake, tapHaptic } from '../native';
 import type { AppData } from '../store';
+
+const greeted = new Set<string>();
 
 export function useNow(ms = 1000): number {
   const [now, setNow] = useState(Date.now());
@@ -98,7 +104,11 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
     if (!session.rest && !opened.current) {
       opened.current = true;
       const resumed = session.items.some((i) => i.sets.length > 0);
-      coach.say(`${startPhrase(session, resumed)} ${intro(session)}`);
+      // One utterance (speech replaces the previous line): greeting, start line, first step. Not on resume.
+      // Greeted once per session id, so hiding and reopening the wizard does not greet again.
+      const hello = resumed || greeted.has(session.id) ? '' : `${startGreeting(data.firstName)} `;
+      greeted.add(session.id);
+      coach.say(`${hello}${startPhrase(session, resumed)} ${intro(session)}`);
     }
     return () => {
       setKeepAwake(false);
@@ -140,7 +150,7 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
     }
     const setText = item.targetSets > 1 ? `Set ${item.sets.length + 1} of ${item.targetSets}` : item.group;
     if (rest) {
-      showTimer({ workout: session.title, title: 'Rest', detail: `Next: ${item.name} · ${setText}`, mode: 'rest', start: rest.until - rest.total * 1000, end: rest.until });
+      showTimer({ workout: session.title, title: rest.setup ? 'Get set up' : 'Rest', detail: `Next: ${item.name} · ${setText}`, mode: 'rest', start: rest.until - rest.total * 1000, end: rest.until });
     } else if (session.timer) {
       showTimer({ workout: session.title, title: item.name, detail: setText, mode: 'exercise', start: session.timer.since - item.activeSec * 1000 });
     }
@@ -148,32 +158,79 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
   }, [idx, item?.sets.length, rest?.until, session.timer?.since]);
   useEffect(() => () => endTimer(), []);
 
+  // What to load for an item: the warm-up weight while a warm-up is pending, else the suggested working weight.
+  function loadFor(s: Session, i: number): { weight: number | null; unit: Unit; warmup: boolean } {
+    const it = s.items[i];
+    const unit = s.unit ?? data.settings.unit;
+    if (!it || it.tracking !== 'weighted') return { weight: null, unit, warmup: false };
+    if (needsWarmup(s, it)) return { weight: warmupWeight(startFor(data.sessions, it.key, s.goal ?? 'strength', unit).weight ?? null, unit), unit, warmup: true };
+    return { weight: suggestedWeight(data.sessions, s, i).weight, unit, warmup: false };
+  }
+
+  // Previous best working weight per exercise and goal, from saved workouts only. Computed once per key.
+  const prevBests = useMemo(() => new Map<string, number | null>(), [data.sessions]);
+  function prevBestFor(key: string, goal: GoalId, unit: Unit): number | null {
+    const k = `${key}|${goal}|${unit}`;
+    if (!prevBests.has(k)) prevBests.set(k, bestWorkingWeight(data.sessions, key, goal, unit));
+    return prevBests.get(k) ?? null;
+  }
+  const [levelUp, setLevelUp] = useState<{ n: number; name: string; from: number; to: number; unit: Unit } | null>(null);
+  useEffect(() => {
+    if (!levelUp) return;
+    const t = setTimeout(() => setLevelUp(null), 2000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [levelUp?.n]);
+
   function onLog(set: Omit<LoggedSet, 'at'>) {
     unlockAudio();
     tapHaptic();
     const t = Date.now();
-    const next: Session = { ...logSet(session, set, t), rest: undefined };
-    const ni = currentIndex(next);
+    let next: Session = { ...logSet(session, set, t), rest: undefined };
+    // Level up: first heavier in-range working set after a baseline, once per exercise per workout.
+    let lead = '';
     const cur = session.items[idx];
-    let restSec = 0;
-    let program = false;
-    if (ni !== -1) {
-      if (session.type === 'jump' && ni === idx) {
-        restSec = JUMP_REST_LIMIT_SEC; // program: up to 2:00 between sets, none between exercises
-        program = true;
-      } else if (session.type === 'strength' && data.settings.restSec > 0 && cur.tracking !== 'check' && next.items[ni].tracking !== 'check') {
-        restSec = data.settings.restSec;
+    if (session.type === 'strength' && cur && cur.tracking === 'weighted') {
+      const goal = session.goal ?? 'strength';
+      const unit = session.unit ?? data.settings.unit;
+      const lu = levelUpFor(prevBestFor(cur.key, goal, unit), set, goal);
+      if (lu && !cur.levelUp) {
+        next = { ...next, items: next.items.map((it, i) => (i === idx ? { ...it, levelUp: lu } : it)) };
+        lead = levelUpPhrase(cur.name, lu.to, unit);
+        coach.tone('done');
+        setLevelUp({ n: t, name: cur.name, from: lu.from, to: lu.to, unit });
       }
     }
-    if (restSec) {
-      next.rest = { until: t + restSec * 1000, total: restSec, program };
-      coach.say(restPhrase(restSec, program));
+    // Speech replaces the previous line, so the level-up line is spoken first in the same utterance.
+    const say = (text: string) => coach.say(lead ? `${lead} ${text}` : text);
+    const ni = currentIndex(next);
+    const brk = breakAfterLog(session, idx, ni, data.settings.restSec);
+    const restSec = brk.sec;
+    const program = brk.kind === 'program';
+    const setup = brk.kind === 'setup';
+    if (brk.kind !== 'none') {
+      next.rest = { until: t + restSec * 1000, total: restSec, program, ...(setup ? { setup: true } : {}) };
+      if (setup) {
+        const w = loadFor(next, ni);
+        say(setupPhrase(next.items[ni].name, w.weight, w.unit, w.warmup));
+      } else say(restPhrase(restSec, program));
       scheduleRestReminder(restSec, next.items[ni].name);
     } else {
       cancelRestReminder();
-      if (ni === -1) announce(next);
-      else coach.say(session.type === 'jump' && ni !== idx ? noRestPhrase(intro(next, ni)) : intro(next, ni));
+      if (ni === -1) {
+        coach.tone('done');
+        say(allDonePhrase);
+      } else say(session.type === 'jump' && ni !== idx ? noRestPhrase(intro(next, ni)) : intro(next, ni));
     }
+    commit(next);
+  }
+
+  // Warm-up set (not counted). Logging or skipping it goes straight to the first working set, no break.
+  function onWarmup(set: Omit<LoggedSet, 'at'>) {
+    unlockAudio();
+    tapHaptic();
+    const next: Session = { ...logWarmup(session, set, Date.now()), rest: undefined };
+    coach.say(intro(next));
     commit(next);
   }
 
@@ -240,7 +297,39 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
         <div style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
       </div>
 
-      {rest && item && (
+      {rest?.setup && item && (
+        <div className="wiz-body setup-body">
+          <div className="caps setup-title accent-text">Get set up</div>
+          <div className="wiz-name">{item.name}</div>
+          {(() => {
+            const w = loadFor(session, idx);
+            return w.weight ? <div className="setup-load">Load {w.weight} {w.unit}</div> : null;
+          })()}
+          {(() => {
+            const k = artKey(session, item);
+            return k ? <ExerciseArt key={`setup-art-${k}`} artKey={k} name={item.name} /> : null;
+          })()}
+          <div className="rest-panel">
+            <div className="rest-left">
+              <div className="caps accent-text">Pause</div>
+              <div className={`rest-clock ${remaining <= 3 ? 'soon' : ''}`}>{fmtClock(remaining)}</div>
+            </div>
+            <div className="rest-btns">
+              <button className="secondary" onClick={() => endRest(30)}>
+                +30 s
+              </button>
+              <button className="primary" onClick={() => endRest()}>
+                Start now
+              </button>
+            </div>
+            <div className="rest-bar">
+              <div style={{ width: `${(remaining / rest.total) * 100}%` }} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {rest && !rest.setup && item && (
         <div className="rest-panel">
           <div className="rest-left">
             <div className="caps accent-text">{rest.program ? 'Rest · up to 2:00' : 'Rest'}</div>
@@ -260,9 +349,9 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
         </div>
       )}
 
-      {item ? (
+      {item && rest?.setup ? null : item ? (
         <Step
-          key={`${idx}-${item.sets.length}`}
+          key={`${idx}-${item.sets.length}-${item.warmup ? 'w' : 'n'}`}
           data={data}
           session={session}
           idx={idx}
@@ -273,6 +362,7 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
           canBack={canBack}
           onBack={onBack}
           onLog={onLog}
+          onWarmup={onWarmup}
           onSkip={onSkip}
         />
       ) : (
@@ -296,6 +386,15 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
       )}
 
       <MusicBar />
+
+      {levelUp && (
+        <button className="levelup" onClick={() => setLevelUp(null)} aria-label="Level up. Tap to dismiss">
+          <strong>Level up! {levelUp.name}</strong>
+          <span>
+            {levelUp.to} {levelUp.unit}, up from {levelUp.from}
+          </span>
+        </button>
+      )}
 
       {sheet === 'list' && (
         <WhatsLeft
@@ -387,10 +486,11 @@ interface StepProps {
   canBack: boolean;
   onBack: () => void;
   onLog: (set: Omit<LoggedSet, 'at'>) => void;
+  onWarmup: (set: Omit<LoggedSet, 'at'>) => void;
   onSkip: () => void;
 }
 
-function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, onLog, onSkip }: StepProps) {
+function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, onLog, onWarmup, onSkip }: StepProps) {
   const unit = session.unit ?? data.settings.unit;
   const goal = session.goal ?? 'strength';
   const range = GOALS[goal].range;
@@ -402,11 +502,19 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
   const start = isStrength && weighted ? startFor(data.sessions, item.key, goal, unit) : null;
   const rec = isStrength && weighted && last ? recommendAfter(last, goal, unit, inBaseline) : null;
 
-  const initialWeight = rec?.weight ?? start?.weight ?? null;
-  const initialReps =
-    item.tracking === 'reps' ? (item.targetReps ?? 0) : weighted || item.tracking === 'bodyweight' ? Math.round((range.min + range.max) / 2) : null;
+  const warm = needsWarmup(session, item);
+  const initialWeight = warm ? warmupWeight(start?.weight ?? null, unit) : (rec?.weight ?? start?.weight ?? null);
+  const initialReps = warm
+    ? WARMUP_REPS
+    : item.tracking === 'reps' ? (item.targetReps ?? 0) : weighted || item.tracking === 'bodyweight' ? Math.round((range.min + range.max) / 2) : null;
   const [weight, setWeight] = useState<string>(initialWeight?.toString() ?? '');
   const [reps, setReps] = useState<string>(initialReps?.toString() ?? '');
+
+  // The coach introduces the warm-up set when its step appears (not while a break is running).
+  useEffect(() => {
+    if (warm && !resting) coach.say(warmupPhrase(item.name, initialWeight, unit));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [warm, resting]);
 
   // Timed holds and sprints: Start -> 3, 2, 1 beeps -> "Go" -> stopwatch.
   const timedEntry = item.tracking === 'timed' || item.tracking === 'seconds';
@@ -446,6 +554,7 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
 
   function log() {
     if (!canLog) return;
+    if (warm) return onWarmup({ weight: w, reps: value });
     if (timedEntry && goAt) coach.tone('done');
     onLog(item.tracking === 'check' ? { weight: 0, reps: 1 } : { weight: weighted ? w : 0, reps: value });
   }
@@ -468,8 +577,16 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
   return (
     <div className="wiz-body">
       <div className="caps center">{over}</div>
-      <div className="wiz-name">{item.name}</div>
-      {showSets && (
+      <div className="wiz-name">
+        {item.name}
+        {item.skipped && !item.dropped && <span className="badge accent">Skipped earlier</span>}
+      </div>
+      {warm && (
+        <div className="wiz-sub">
+          Warm-up set <span className="badge">doesn't count</span>
+        </div>
+      )}
+      {showSets && !warm && (
         <div className="wiz-sub">
           Set {item.sets.length + 1} of {item.targetSets}
           {jumpInfo?.eachLeg ? ' · each leg' : ''}
@@ -482,7 +599,7 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
           </span>
         </div>
       )}
-      {inBaseline && weighted && (
+      {inBaseline && weighted && !warm && (
         <div className="center" style={{ marginTop: 8 }}>
           <span className="badge accent">Baseline: finding your weight</span>
         </div>
@@ -511,7 +628,13 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
               +
             </button>
           </div>
-          {last ? <div className="tip done-text">{strengthTip(rec, last, unit, range)}</div> : <div className="hint">{start?.reason}</div>}
+          {warm ? (
+            <div className="hint">{initialWeight ? 'About half your working weight' : 'Pick a light weight'}</div>
+          ) : last ? (
+            <div className="tip done-text">{strengthTip(rec, last, unit, range)}</div>
+          ) : (
+            <div className="hint">{start?.reason}</div>
+          )}
           {lib?.equipment === 'barbell' && w > data.settings.barWeight && (
             <div className="hint">
               {perSide(w, data.settings.barWeight)} {unit} per side
@@ -562,7 +685,8 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
             </button>
           </div>
           <div className="hint">
-            {isStrength && !timedEntry && `Aim for ${range.min}-${range.max}`}
+            {warm && '10 easy reps'}
+            {isStrength && !timedEntry && !warm && `Aim for ${range.min}-${range.max}`}
             {timedEntry && (goAt ? 'Timing… tap Log when you stop.' : 'Start the timer, or type the seconds.')}
             {item.tracking === 'reps' && `Target ${item.targetReps}${jumpInfo?.eachLeg ? ' per leg' : ''}`}
             {item.tracking === 'count' && 'How many went in'}
@@ -576,15 +700,15 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
       <div className="wiz-actions">
         {!sprint && (
         <button className="primary big" disabled={!canLog} onClick={log}>
-          {item.tracking === 'check' ? (session.type === 'hoops' ? 'Done · next drill' : 'Done') : session.type === 'hoops' ? 'Log it' : 'Log set'}
+          {warm ? 'Log warm-up' : item.tracking === 'check' ? (session.type === 'hoops' ? 'Done · next drill' : 'Done') : session.type === 'hoops' ? 'Log it' : 'Log set'}
         </button>
         )}
         <div className="wiz-secondary">
           <button className="text-btn" disabled={!canBack} onClick={onBack} aria-label="Back: undo the last tap">
             ‹ Back
           </button>
-          <button className="text-btn" onClick={onSkip}>
-            {item.skipped ? 'Skip it for today' : 'Skip for now'}
+          <button className="text-btn" onClick={warm ? () => onWarmup({ weight: 0, reps: 0 }) : onSkip}>
+            {warm ? 'Skip warm-up' : item.skipped ? 'Skip it for today' : 'Skip for now'}
           </button>
         </div>
       </div>
@@ -666,7 +790,9 @@ function WhatsLeft({
               <div className={`list-row ${state === 'now' ? 'now' : ''}`}>
                 <span className={`status ${state}`}>{doneIt ? '✓' : ''}</span>
                 <span>
-                  <div style={{ fontWeight: 600, color: doneIt ? 'var(--muted)' : undefined }}>{it.name}</div>
+                  <div style={{ fontWeight: 600, color: doneIt ? 'var(--muted)' : undefined }}>{it.name}
+                    {it.skipped && !it.dropped && !doneIt && <span className="badge accent">Skipped earlier</span>}
+                  </div>
                   {sub && <div className="sub">{sub}</div>}
                 </span>
                 <span className="small" style={{ textAlign: 'right' }}>

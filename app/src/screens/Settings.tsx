@@ -9,14 +9,35 @@ import { AppleHealthSetting } from './AppleHealth';
 import { DeleteAccount } from './DeleteAccount';
 import { speak, unlockAudio } from '../coach/audio';
 import { GoalPicker } from './WeeklyGoal';
+import { VoicePicker } from './VoicePicker';
 
 export function SettingsScreen({ data, onSignOut, onDeleted }: { data: AppData; onSignOut: () => void; onDeleted: () => void }) {
   const { settings, setSettings, active, sync, user, sessions, heights } = data;
   const [exportMsg, setExportMsg] = useState<string | null>(null);
   const finished = sessions.filter((s) => s.finishedAt).length;
+  const [first, setFirst] = useState(settings.profile?.firstName ?? user.firstName ?? '');
+  const [last, setLast] = useState(settings.profile?.lastName ?? user.lastName ?? '');
+  const [savingName, setSavingName] = useState(false);
+  const [nameMsg, setNameMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function saveName() {
+    const f = first.trim().slice(0, 50);
+    const l = last.trim().slice(0, 50);
+    if (!f) return;
+    setSavingName(true);
+    const { cognitoError } = await data.saveProfile(f, l);
+    setFirst(f);
+    setLast(l);
+    setSavingName(false);
+    setNameMsg(
+      cognitoError
+        ? { ok: false, text: 'Saved on this device. Your account will update next time.' }
+        : { ok: true, text: 'Saved' },
+    );
+  }
 
   async function exportCsv() {
-    await saveFile(`vybe-sports-records-${todayLocal()}.csv`, 'text/csv', recordsCsv(sessions, heights));
+    await saveFile(`vybe-sports-records-${todayLocal()}.csv`, 'text/csv', recordsCsv(sessions, heights, data.bodyWeights));
     setExportMsg(`Exported ${finished} workouts and ${heights.length} jump measurements.`);
   }
   async function exportJson() {
@@ -40,6 +61,46 @@ export function SettingsScreen({ data, onSignOut, onDeleted }: { data: AppData; 
   return (
     <>
       <h1>Settings</h1>
+
+      <div className="caps section-title">Your name</div>
+      <div className="card">
+        <label className="field">
+          First name
+          <input
+            value={first}
+            maxLength={50}
+            autoComplete="given-name"
+            onChange={(e) => {
+              setFirst(e.target.value);
+              setNameMsg(null);
+            }}
+          />
+        </label>
+        <label className="field" style={{ marginTop: 12 }}>
+          Last name
+          <input
+            value={last}
+            maxLength={50}
+            autoComplete="family-name"
+            onChange={(e) => {
+              setLast(e.target.value);
+              setNameMsg(null);
+            }}
+          />
+        </label>
+        <button className="primary" style={{ marginTop: 12 }} disabled={!first.trim() || savingName} onClick={saveName}>
+          {savingName ? 'Saving…' : 'Save name'}
+        </button>
+        {nameMsg && <p className={`small ${nameMsg.ok ? 'done-text' : 'muted'}`}>{nameMsg.text}</p>}
+      </div>
+
+      <div className="caps section-title">Setup</div>
+      <div className="row">
+        <span className="muted small">Go through the setup questions again.</span>
+        <button className="link" onClick={() => setSettings({ ...settings, setupDone: false })}>
+          Run setup again
+        </button>
+      </div>
 
       <div className="caps section-title">Weekly goal</div>
       <GoalPicker value={settings.weeklyGoal} onPick={(n) => setSettings({ ...settings, weeklyGoal: n })} />
@@ -68,6 +129,7 @@ export function SettingsScreen({ data, onSignOut, onDeleted }: { data: AppData; 
         </span>
         <button className={`switch ${settings.beeps ? 'on' : ''}`} aria-label="Beeps" onClick={() => { unlockAudio(); setSettings({ ...settings, beeps: !settings.beeps }); }} />
       </div>
+      <VoicePicker value={settings.voiceURI} onChange={(uri) => setSettings({ ...settings, voiceURI: uri })} />
       <div className="muted small" style={{ margin: '14px 0 8px' }}>Break between strength sets</div>
       <div className="segmented">
         {[0, 60, 90, 120, 180].map((sec) => (

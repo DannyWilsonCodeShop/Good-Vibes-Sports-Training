@@ -18,7 +18,8 @@ export function AuthScreen({ onSignedIn }: { onSignedIn: (u: User) => void }) {
   const [mode, setMode] = useState<Mode>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [name, setName] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -48,12 +49,17 @@ export function AuthScreen({ onSignedIn }: { onSignedIn: (u: User) => void }) {
   function submit(e: FormEvent) {
     e.preventDefault();
     if (mode === 'signin') run(async () => onSignedIn(await signIn(email, password)));
-    if (mode === 'signup')
+    if (mode === 'signup') {
+      if (!firstName.trim()) {
+        setError('Please enter your first name.');
+        return;
+      }
       run(async () => {
-        await signUp(email, password, name);
+        await signUp(email, password, firstName.trim(), lastName.trim());
         setMode('confirm');
         setInfo('We sent a confirmation code to your email.');
       });
+    }
     if (mode === 'confirm')
       run(async () => {
         await confirmSignUp(email, code);
@@ -92,14 +98,20 @@ export function AuthScreen({ onSignedIn }: { onSignedIn: (u: User) => void }) {
       <img className="logo" src="/logo-dark.png" alt="VYBE Sports" style={{ marginTop: 30, width: 240 }} />
       <div className="head center" style={{ marginTop: 14 }}>
         <h1>{titles[mode]}</h1>
-        <p className="muted">Strength, jump and basketball training. Your workouts sync to your account.</p>
+        <p className="muted">Strength, plyometrics, basketball and running. Your workouts sync to your account.</p>
       </div>
       <form className="card" onSubmit={submit}>
         {mode === 'signup' && (
-          <label className="field">
-            Name
-            <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
-          </label>
+          <div className="row" style={{ gap: 10, alignItems: 'stretch' }}>
+            <label className="field" style={{ flex: 1 }}>
+              First name
+              <input required maxLength={50} value={firstName} onChange={(e) => setFirstName(e.target.value)} autoComplete="given-name" />
+            </label>
+            <label className="field" style={{ flex: 1 }}>
+              Last name
+              <input maxLength={50} value={lastName} onChange={(e) => setLastName(e.target.value)} autoComplete="family-name" />
+            </label>
+          </div>
         )}
         <label className="field">
           Email

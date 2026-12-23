@@ -14,19 +14,23 @@ export const isPending = (it: SessionItem) => !isComplete(it) && !it.dropped;
 
 export function currentIndex(s: Session): number {
   if (s.focus !== undefined && s.items[s.focus] && isPending(s.items[s.focus])) return s.focus;
-  const fresh = s.items.findIndex((it) => isPending(it) && !it.skipped);
-  if (fresh !== -1) return fresh;
-  return s.items.findIndex(isPending);
+  return queue(s)[0] ?? -1;
+}
+
+/** Every pending item in show order: not-skipped in plan order, then skipped in the order they were skipped. */
+export function queue(s: Session): number[] {
+  const idx = s.items.map((_, i) => i).filter((i) => isPending(s.items[i]));
+  const fresh = idx.filter((i) => !s.items[i].skipped);
+  const skipped = idx
+    .filter((i) => s.items[i].skipped)
+    .sort((a, b) => (s.items[a].skippedAt ?? a) - (s.items[b].skippedAt ?? b) || a - b);
+  return [...fresh, ...skipped];
 }
 
 /** Pending items after the current one, in the order the wizard will show them. */
 export function upcoming(s: Session): number[] {
   const cur = currentIndex(s);
-  const order = [
-    ...s.items.map((_, i) => i).filter((i) => isPending(s.items[i]) && !s.items[i].skipped),
-    ...s.items.map((_, i) => i).filter((i) => isPending(s.items[i]) && s.items[i].skipped),
-  ];
-  return order.filter((i) => i !== cur);
+  return queue(s).filter((i) => i !== cur);
 }
 
 export function setsLeft(s: Session): number {
@@ -80,12 +84,29 @@ export function logSet(s: Session, set: Omit<LoggedSet, 'at'>, now: number): Ses
   });
 }
 
+/** A strength item still waiting for its (uncounted) warm-up set. */
+export function needsWarmup(s: Session, it: SessionItem | undefined): boolean {
+  return !!it && s.type === 'strength' && it.tracking === 'weighted' && it.sets.length === 0 && !it.warmup;
+}
+
+/** Log the warm-up set: kept on the item, not in `sets`, so it never affects suggestions or records. */
+export function logWarmup(s: Session, set: Omit<LoggedSet, 'at'>, now: number): Session {
+  const idx = currentIndex(s);
+  if (idx === -1) return s;
+  return step(s, now, (items) => {
+    items[idx].warmup = { ...set, at: new Date(now).toISOString() };
+  });
+}
+
 export function skip(s: Session, now: number): Session {
   const idx = currentIndex(s);
   if (idx === -1) return s;
   return step(s, now, (items, draft) => {
     if (items[idx].skipped) items[idx].dropped = true;
-    else items[idx].skipped = true;
+    else {
+      items[idx].skipped = true;
+      items[idx].skippedAt = now;
+    }
     draft.focus = undefined;
   });
 }

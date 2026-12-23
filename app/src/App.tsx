@@ -13,12 +13,15 @@ import { HoopsSetup } from './screens/HoopsSetup';
 import { JumpSetup } from './screens/JumpSetup';
 import { ExerciseProgress, ProgressTab, SessionDetail } from './screens/Progress';
 import { SettingsScreen } from './screens/Settings';
+import { SetupWizard } from './screens/SetupWizard';
 import { StrengthSetup } from './screens/StrengthSetup';
+import { OpenPlay } from './screens/OpenPlay';
+import { finishOpenPlaySession } from './engine/openplay';
 import { Summary } from './screens/Summary';
 import { TrainHome } from './screens/TrainHome';
 import { Wizard } from './screens/Wizard';
-import { beep, speak } from './coach/audio';
-import { finishPhrase } from './coach/phrases';
+import { beep, setVoice, speak } from './coach/audio';
+import { finishGreeting } from './coach/greeting';
 import { weeklyStats } from './engine/weekly';
 import { saveToHealth } from './health';
 import { cancelRestReminder } from './native';
@@ -78,18 +81,39 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
   const [jumpProgressOpen, setJumpProgressOpen] = useState(false);
   const [openSession, setOpenSession] = useState<Session | null>(null);
 
+  // Setup wizard mode, decided once settings have loaded: the full wizard for new users, only the name
+  // step for existing users without a first name, none otherwise. Locked while the wizard is open.
+  const [setupMode, setSetupMode] = useState<'full' | 'name' | null | undefined>(undefined);
+  const { settings: st, loaded, sessions, heights, bodyWeights, hasSavedSettings, firstName } = data;
+  useEffect(() => {
+    if (!loaded) return;
+    if (setupMode === undefined) {
+      if (st.setupDone) setSetupMode(null);
+      else if (st.setupDone === false || st.setupStep) setSetupMode('full'); // "Run setup again" or resuming
+      else if (sessions.length || heights.length || bodyWeights.length || hasSavedSettings) setSetupMode(firstName ? null : 'name');
+      else setSetupMode('full');
+    } else if (setupMode === null && st.setupDone === false) setSetupMode('full');
+  }, [loaded, setupMode, st.setupDone, st.setupStep, sessions.length, heights.length, bodyWeights.length, hasSavedSettings, firstName]);
+
+  useEffect(() => {
+    setVoice(data.settings.voiceURI);
+  }, [data.settings.voiceURI]);
+
   useEffect(() => {
     // Braces matter: newer browsers return a Promise from scrollTo, which React rejects as a cleanup.
     window.scrollTo(0, 0);
   }, [tab, setup, summary, exKey, openSession, hidden, data.active?.id]);
 
-  function finishActive() {
-    if (!data.active) return;
+  // `override` is an Open play session already finished by its notes step.
+  function finishActive(override?: Session) {
+    const a = override ?? data.active;
+    if (!a) return;
     cancelRestReminder();
     const t = Date.now();
-    const a = data.active;
     const done: Session =
-      a.type === 'run' && a.runData
+      a.mode === 'openplay'
+        ? { ...(a.finishedAt ? a : finishOpenPlaySession(a, new Date(t))), weeklyGoal: data.settings.weeklyGoal }
+        : a.type === 'run' && a.runData
         ? {
             ...a,
             finishedAt: new Date(t).toISOString(),
@@ -100,7 +124,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
         : { ...finish(a, t), weeklyGoal: data.settings.weeklyGoal, rest: undefined };
     const week = weeklyStats([...data.sessions, done], data.settings.weeklyGoal, new Date(), 1)[0];
     if (data.settings.beeps) beep('done');
-    if (data.settings.voice) speak(finishPhrase(week.count, week.goal));
+    if (data.settings.voice) speak(finishGreeting(data.firstName, week.count, week.goal));
     if (data.settings.appleHealth) saveToHealth(done);
     setSummary({ session: done, before: data.sessions });
     data.saveSession(done);
@@ -108,6 +132,14 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     setSetup(null);
     setHidden(false);
   }
+
+  if (!loaded || setupMode === undefined) return null;
+  if (setupMode)
+    return (
+      <main className="wizard-main" style={{ padding: 0 }}>
+        <SetupWizard data={data} steps={setupMode === 'name' ? ['name'] : undefined} onDone={() => setSetupMode(null)} />
+      </main>
+    );
 
   let screen;
   let wizard = false;
@@ -128,14 +160,28 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     if (summary) screen = <Summary {...summary} weeklyGoal={data.settings.weeklyGoal} onDone={() => setSummary(null)} />;
     else if (data.active && !hidden && data.active.type === 'run') {
       wizard = true;
-      screen = <RunScreen data={data} session={data.active} onFinish={finishActive} onDiscard={() => { cancelRestReminder(); data.setActive(null); setSetup(null); }} />;
+      screen = <RunScreen data={data} session={data.active} onFinish={() => finishActive()} onDiscard={() => { cancelRestReminder(); data.setActive(null); setSetup(null); }} />;
+    } else if (data.active && !hidden && data.active.mode === 'openplay' && data.active.openPlay) {
+      wizard = true;
+      screen = (
+        <OpenPlay
+          data={data}
+          session={data.active}
+          onFinish={finishActive}
+          onHide={() => setHidden(true)}
+          onDiscard={() => {
+            data.setActive(null);
+            setSetup(null);
+          }}
+        />
+      );
     } else if (data.active && !hidden) {
       wizard = true;
       screen = (
         <Wizard
           data={data}
           session={data.active}
-          onFinish={finishActive}
+          onFinish={() => finishActive()}
           onDiscard={() => {
             cancelRestReminder();
             data.setActive(null);
@@ -149,7 +195,18 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     else if (setup === 'jump' && !data.active) screen = <JumpSetup data={data} onBack={() => setSetup(null)} />;
     else if (setup === 'hoops' && !data.active) screen = <HoopsSetup data={data} onBack={() => setSetup(null)} />;
     else if (setup === 'run' && !data.active) screen = <RunSetup data={data} onBack={() => setSetup(null)} />;
-    else screen = <TrainHome data={data} onSetup={setSetup} onResume={() => setHidden(false)} />;
+    else screen = <TrainHome
+        data={data}
+        onSetup={setSetup}
+        onResume={() => setHidden(false)}
+        onFinish={() => finishActive()}
+        onDiscard={() => {
+          cancelRestReminder();
+          data.setActive(null);
+          setSetup(null);
+          setHidden(false);
+        }}
+      />;
   } else if (tab === 'progress') {
     screen = <ProgressTab data={data} onExercise={setExKey} onSession={setOpenSession} />;
   } else {

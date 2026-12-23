@@ -26,7 +26,7 @@ export function RunRoute({ points, live = false, height = 160 }: { points: [numb
     <svg className="route" viewBox={`0 0 ${W} ${H}`} style={{ height }} role="img" aria-label="Run route">
       <path d={d} fill="none" stroke="var(--accent)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
       <circle cx={P[0][0]} cy={P[0][1]} r="6" fill="var(--bg)" stroke="var(--accent-text)" strokeWidth="3" />
-      <circle cx={end[0]} cy={end[1]} r={live ? 8 : 7} fill="var(--done)" stroke="#fff" strokeWidth="2" />
+      <circle cx={end[0]} cy={end[1]} r={live ? 8 : 7} fill="var(--done)" stroke="var(--accent-ink)" strokeWidth="2" />
     </svg>
   );
 }

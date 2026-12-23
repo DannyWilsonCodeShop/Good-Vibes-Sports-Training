@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { forSpeech } from './audio';
 
 describe('forSpeech', () => {
@@ -11,5 +11,35 @@ describe('forSpeech', () => {
     expect(forSpeech('Down R, back L 5x')).toBe('Down right, back left 5x');
     expect(forSpeech('Box Out & Rebound')).toBe('Box Out and Rebound');
     expect(forSpeech('Run 1 mile if you run it under 7:00, otherwise 2 miles')).toBe('Run 1 mile if you run it under 7 minutes, otherwise 2 miles');
+  });
+});
+
+describe('speak ducking (native)', () => {
+  it('ducks before each line and unducks once, 400 ms after the last line', async () => {
+    vi.resetModules();
+    vi.useFakeTimers();
+    const calls: string[] = [];
+    vi.doMock('@capacitor/core', () => ({
+      registerPlugin: () => ({
+        duck: async () => void calls.push('duck'),
+        unduck: async () => void calls.push('unduck'),
+      }),
+    }));
+    vi.doMock('../native', () => ({ isNative: () => true }));
+    vi.doMock('./voices', () => ({ nativeVoiceIndex: async () => -1, webVoice: () => undefined }));
+    vi.doMock('@capacitor-community/text-to-speech', () => ({
+      QueueStrategy: { Flush: 0 },
+      TextToSpeech: { speak: async ({ text }: { text: string }) => void calls.push('say ' + text), stop: async () => {} },
+    }));
+    const { speak } = await import('./audio');
+    await speak('one');
+    await speak('two');
+    expect(calls).toEqual(['duck', 'say one', 'duck', 'say two']);
+    await vi.advanceTimersByTimeAsync(399);
+    expect(calls).not.toContain('unduck');
+    await vi.advanceTimersByTimeAsync(2);
+    expect(calls).toEqual(['duck', 'say one', 'duck', 'say two', 'unduck']);
+    vi.useRealTimers();
+    vi.doUnmock('@capacitor/core');
   });
 });

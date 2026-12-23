@@ -1,4 +1,5 @@
 import ActivityKit
+import AVFoundation
 import SwiftUI
 import Capacitor
 import HealthKit
@@ -15,6 +16,37 @@ class VybeBridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(VybeHealthPlugin())
         bridge?.registerPluginInstance(VybeTimerPlugin())
+        bridge?.registerPluginInstance(VybeAudioPlugin())
+    }
+}
+
+/// Lower other apps' audio (Spotify, Apple Music) only while the coach speaks.
+@objc(VybeAudioPlugin)
+public class VybeAudioPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "VybeAudioPlugin"
+    public let jsName = "VybeAudio"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "duck", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "unduck", returnType: CAPPluginReturnPromise),
+    ]
+
+    @objc func duck(_ call: CAPPluginCall) {
+        let s = AVAudioSession.sharedInstance()
+        do {
+            try s.setCategory(.playback, mode: .spokenAudio, options: [.mixWithOthers, .duckOthers])
+            try s.setActive(true)
+            call.resolve()
+        } catch {
+            call.reject(error.localizedDescription)
+        }
+    }
+
+    @objc func unduck(_ call: CAPPluginCall) {
+        let s = AVAudioSession.sharedInstance()
+        // Deactivating tells other apps to come back to full volume.
+        try? s.setActive(false, options: [.notifyOthersOnDeactivation])
+        try? s.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        call.resolve()
     }
 }
 

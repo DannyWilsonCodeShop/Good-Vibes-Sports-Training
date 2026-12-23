@@ -1,14 +1,34 @@
 import { useEffect, useRef, useState } from 'react';
-import { STRETCH_HOLD_SEC, type StretchStep } from '../data/exercises';
+import { STRETCH_HOLD_SEC, STRETCH_READY_SEC, STRETCH_SWITCH_SEC, type StretchStep } from '../data/exercises';
 import type { Coach } from './Wizard';
 
-/**
- * Guided stretch: get ready (3 s) -> position 1 hold -> "switch" -> position 2 hold -> done.
- * Starts on its own; Done (below) still skips ahead at any time.
- */
+interface Phase {
+  kind: 'ready' | 'hold' | 'switch';
+  sec: number;
+  side?: 0 | 1;
+}
+
+/** Get ready (10 s) -> side 1 hold (30 s) -> switch (5 s) -> side 2 hold (30 s) -> done. */
+export const STRETCH_PHASES: Phase[] = [
+  { kind: 'ready', sec: STRETCH_READY_SEC },
+  { kind: 'hold', sec: STRETCH_HOLD_SEC, side: 0 },
+  { kind: 'switch', sec: STRETCH_SWITCH_SEC },
+  { kind: 'hold', sec: STRETCH_HOLD_SEC, side: 1 },
+];
+
+/** Which phase is running `el` seconds in, and how many seconds are left in it (index = length when done). */
+export function stretchAt(el: number): { index: number; left: number; frac: number } {
+  let t = el;
+  for (let i = 0; i < STRETCH_PHASES.length; i++) {
+    const p = STRETCH_PHASES[i];
+    if (t < p.sec) return { index: i, left: Math.ceil(p.sec - t), frac: t / p.sec };
+    t -= p.sec;
+  }
+  return { index: STRETCH_PHASES.length, left: 0, frac: 1 };
+}
+
+/** Guided stretch. Starts on its own; Done (below) still skips ahead at any time. */
 export function StretchGuide({ stretch, coach, onDone }: { stretch: StretchStep; coach: Coach; onDone: () => void }) {
-  const READY = 3;
-  const total = READY + STRETCH_HOLD_SEC * 2;
   const [t0] = useState(() => Date.now());
   const [now, setNow] = useState(Date.now());
   const said = useRef<Set<string>>(new Set());
@@ -19,54 +39,62 @@ export function StretchGuide({ stretch, coach, onDone }: { stretch: StretchStep;
     return () => clearInterval(id);
   }, []);
 
-  const el = (now - t0) / 1000;
-  const phase = el < READY ? 0 : el < READY + STRETCH_HOLD_SEC ? 1 : el < total ? 2 : 3;
-  const phaseStart = phase === 1 ? READY : phase === 2 ? READY + STRETCH_HOLD_SEC : 0;
-  const left = phase === 0 ? Math.ceil(READY - el) : Math.max(0, Math.ceil(STRETCH_HOLD_SEC - (el - phaseStart)));
+  const { index, left, frac } = stretchAt((now - t0) / 1000);
+  const phase = STRETCH_PHASES[index];
 
-  // Cues once each: position calls, last-3-second ticks, switch and done.
   const cue = (id: string, fn: () => void) => {
     if (said.current.has(id)) return;
     said.current.add(id);
     fn();
   };
   useEffect(() => {
-    if (phase === 1) cue('p1', () => {
-      coach.tone('go');
-      coach.say(`${stretch.positions[0]}. Hold.`);
-    });
-    if (phase === 2) cue('p2', () => {
-      coach.tone('go');
-      coach.say(`Switch. ${stretch.positions[1]}.`);
-    });
-    if ((phase === 1 || phase === 2) && left <= 3 && left > 0) cue(`t${phase}-${left}`, () => coach.tone('tick'));
-    if (phase === 3 && !finished.current) {
-      finished.current = true;
-      coach.tone('done');
-      onDone();
+    if (!phase) {
+      if (!finished.current) {
+        finished.current = true;
+        coach.tone('done');
+        coach.say('Done.');
+        onDone();
+      }
+      return;
     }
+    if (phase.kind === 'ready') cue('start-0', () => coach.say(`Get ready. ${stretch.name}. ${stretch.positions[0]} first.`));
+    if (phase.kind === 'hold') {
+      cue(`start-${index}`, () => {
+        coach.tone('go');
+        coach.say(`${stretch.positions[phase.side ?? 0]}. Hold for ${STRETCH_HOLD_SEC} seconds.`);
+      });
+    }
+    if (phase.kind === 'switch') cue(`start-${index}`, () => coach.say(`Switch. ${stretch.positions[1]}.`));
+    if (left <= 3 && left > 0) cue(`tick-${index}-${left}`, () => coach.tone('tick'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, left]);
+  }, [index, left]);
 
-  const holdFrac = phase === 0 ? 0 : (el - phaseStart) / STRETCH_HOLD_SEC;
+  const label = !phase
+    ? 'Done'
+    : phase.kind === 'ready'
+      ? `Get ready · ${stretch.positions[0]} first`
+      : phase.kind === 'switch'
+        ? `Switch · ${stretch.positions[1]} next`
+        : stretch.positions[phase.side ?? 0];
+
   return (
     <div className="stretch-guide">
       <div className="stretch-pos">
-        {phase === 0 ? (
-          <span className="muted">Get ready · {stretch.positions[0]} first</span>
-        ) : (
+        {phase?.kind === 'hold' ? (
           <>
-            {stretch.positions[Math.min(phase, 2) - 1]} <span className="muted">· {Math.min(phase, 2)} of 2</span>
+            {label} <span className="muted">· {(phase.side ?? 0) + 1} of 2</span>
           </>
+        ) : (
+          <span className="muted">{label}</span>
         )}
       </div>
-      <div className={`stretch-clock ${phase === 0 ? 'ready' : ''}`}>{phase === 0 ? left : `0:${String(left).padStart(2, '0')}`}</div>
+      <div className={`stretch-clock ${phase?.kind === 'hold' ? '' : 'ready'}`}>{phase?.kind === 'hold' ? `0:${String(left).padStart(2, '0')}` : left}</div>
       <div className="stretch-bar">
-        <div style={{ width: `${Math.min(1, holdFrac) * 100}%` }} />
+        <div className={phase?.kind === 'hold' ? '' : 'muted-bar'} style={{ width: `${Math.min(1, frac) * 100}%` }} />
       </div>
       <div className="stretch-steps">
-        <span className={phase >= 2 ? 'on' : ''} />
-        <span className={phase >= 3 ? 'on' : ''} />
+        <span className={index > 1 ? 'on' : ''} />
+        <span className={index > 3 ? 'on' : ''} />
       </div>
     </div>
   );

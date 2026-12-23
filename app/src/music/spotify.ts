@@ -137,17 +137,63 @@ export async function nowPlaying(): Promise<NowPlaying | null> {
   };
 }
 
-/** Returns an error message for the UI, or null when it worked. */
-async function control(method: string, path: string): Promise<string | null> {
-  const r = await api(method, path);
-  if (!r) return 'Connect Spotify in Settings.';
-  if (r.ok || r.status === 204) return null;
-  if (r.status === 404) return 'Open Spotify and start a song first.';
-  if (r.status === 403) return 'Playback control needs Spotify Premium.';
-  return `Spotify error ${r.status}`;
+export type ControlResult = { ok: true } | { ok: false; message: string; needsApp?: boolean };
+
+export const OPEN_SPOTIFY_MESSAGE = 'Open Spotify on this phone, then tap Play again.';
+
+/** Short user message for a non-2xx Spotify status. */
+export function statusMessage(status: number): string {
+  if (status === 401) return 'Spotify sign-in expired. Reconnect Spotify in Settings.';
+  if (status === 403) return 'Playback control needs Spotify Premium.';
+  if (status === 404) return 'Open Spotify and start a song first.';
+  if (status === 429) return 'Spotify is busy. Try again in a moment.';
+  return `Spotify error ${status}`;
 }
 
-export const play = () => control('PUT', '/play');
+const fail = (status: number): ControlResult => ({ ok: false, message: statusMessage(status) });
+const NOT_CONNECTED: ControlResult = { ok: false, message: 'Connect Spotify in Settings.' };
+
+async function control(method: string, path: string): Promise<ControlResult> {
+  let r: Response | null;
+  try {
+    r = await api(method, path);
+  } catch {
+    return { ok: false, message: 'Could not reach Spotify. Check your connection.' };
+  }
+  if (!r) return NOT_CONNECTED;
+  if (r.ok) return { ok: true };
+  return fail(r.status);
+}
+
+interface Device {
+  id: string | null;
+  is_active?: boolean;
+  type?: string;
+}
+
+/** Start playback. If no device is active, move playback to this phone (or the first device). */
+export async function play(): Promise<ControlResult> {
+  const first = await control('PUT', '/play');
+  if (first.ok || first.message !== statusMessage(404)) return first;
+  try {
+    const dr = await api('GET', '/devices');
+    if (!dr) return NOT_CONNECTED;
+    if (!dr.ok) return fail(dr.status);
+    const devices = (((await dr.json()) as { devices?: Device[] }).devices ?? []).filter((d) => d.id);
+    if (devices.length === 0) return { ok: false, needsApp: true, message: OPEN_SPOTIFY_MESSAGE };
+    const pick = devices.find((d) => d.is_active) ?? devices.find((d) => d.type === 'Smartphone') ?? devices[0];
+    const t = await token();
+    if (!t) return NOT_CONNECTED;
+    const tr = await fetch('https://api.spotify.com/v1/me/player', {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${t}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ device_ids: [pick.id], play: true }),
+    });
+    return tr.ok ? { ok: true } : fail(tr.status);
+  } catch {
+    return { ok: false, message: 'Could not reach Spotify. Check your connection.' };
+  }
+}
 export const pause = () => control('PUT', '/pause');
 export const nextTrack = () => control('POST', '/next');
 export const previousTrack = () => control('POST', '/previous');

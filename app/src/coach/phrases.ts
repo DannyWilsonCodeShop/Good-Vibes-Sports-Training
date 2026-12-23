@@ -64,6 +64,23 @@ export function restPhrase(sec: number, programLimit: boolean): string {
   return programLimit ? `Rest. Up to ${spokenDuration(sec)}.` : `Rest. ${spokenDuration(sec)}.`;
 }
 
+/** Start of the 2-minute setup pause before a strength exercise: what to load. */
+export function setupPhrase(name: string, weight: number | null, unit: Unit, warmup: boolean): string {
+  if (warmup) {
+    return weight
+      ? `Get set up. ${name}. Load ${weight} ${spokenUnit(unit)} for your warm-up set.`
+      : `Get set up. ${name}. Pick a light weight for your warm-up set.`;
+  }
+  return weight ? `Get set up. ${name}. Load ${weight} ${spokenUnit(unit)}.` : `Get set up. ${name}.`;
+}
+
+export function warmupPhrase(name: string, weight: number | null, unit: Unit): string {
+  const w = weight ? `${weight} ${spokenUnit(unit)} for 10 easy reps.` : 'A light weight for 10 easy reps.';
+  return `${name}. Warm-up set. ${w} It doesn't count.`;
+}
+
+export const levelUpPhrase = (name: string, weight: number, unit: Unit) => `Level up! ${name}, ${weight} ${spokenUnit(unit)}.`;
+
 export const goPhrase = (intro: string) => `Go. ${intro}`;
 export const noRestPhrase = (intro: string) => `No rest. Next: ${intro}`;
 export const skipPhrase = (intro: string) => (intro ? `Skipped for now. Next: ${intro}` : 'Skipped for now.');

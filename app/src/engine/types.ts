@@ -1,4 +1,5 @@
 import type { DayId } from '../data/exercises';
+import type { OpenPlay } from './openplay';
 import type { RunData } from './run';
 import type { GoalId, Unit } from './weightEngine';
 
@@ -31,6 +32,8 @@ export interface SessionItem {
   sets: LoggedSet[];
   /** Skipped for now: moved to the end of the queue. */
   skipped?: boolean;
+  /** When it was first skipped (epoch ms): skipped items return in this order. */
+  skippedAt?: number;
   /** Skipped again at the end: not done this workout. */
   dropped?: boolean;
   /** First time it came up, and when its last set was logged. */
@@ -38,6 +41,10 @@ export interface SessionItem {
   endedAt?: string;
   /** Seconds spent with this item on screen. */
   activeSec: number;
+  /** Light warm-up set before the working sets (strength, weighted). Not counted anywhere else. */
+  warmup?: LoggedSet;
+  /** Set when a working set landed in range at a heavier weight than any before (after baseline). */
+  levelUp?: { from: number; to: number };
 }
 
 export interface Session {
@@ -66,7 +73,22 @@ export interface Session {
   /** GPS run: route, distance, splits and pauses. */
   runData?: RunData;
   /** A running break between sets/exercises: ends at `until` (epoch ms). */
-  rest?: { until: number; total: number; program?: boolean };
+  rest?: { until: number; total: number; program?: boolean; setup?: boolean };
+  /** Basketball open play (no checklist): timer with breaks. */
+  mode?: 'openplay';
+  openPlay?: OpenPlay;
+}
+
+export interface BodyWeight {
+  id: string;
+  /** YYYY-MM-DD */
+  date: string;
+  weight: number;
+  unit: Unit;
+}
+
+export function bodyWeightSk(b: Pick<BodyWeight, 'date' | 'id'>): string {
+  return `BODYWT#${b.date}#${b.id}`;
 }
 
 export interface JumpHeight {

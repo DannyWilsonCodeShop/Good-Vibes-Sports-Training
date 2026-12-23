@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { isConnected, nextTrack, nowPlaying, pause, play, previousTrack, type NowPlaying } from './spotify';
+import { isConnected, nextTrack, nowPlaying, pause, play, previousTrack, type ControlResult, type NowPlaying } from './spotify';
 
 /** Compact Spotify controls in the workout. Hidden until Spotify is connected in Settings. */
 export function MusicBar() {
@@ -27,10 +27,10 @@ export function MusicBar() {
 
   if (!connected) return null;
 
-  async function run(fn: () => Promise<string | null>, optimistic?: Partial<NowPlaying>) {
+  async function run(fn: () => Promise<ControlResult>, optimistic?: Partial<NowPlaying>) {
     if (optimistic && np) setNp({ ...np, ...optimistic });
-    const err = await fn();
-    setMsg(err);
+    const res = await fn();
+    setMsg(res.ok ? null : res.message);
     setTimeout(() => nowPlaying().then(setNp).catch(() => {}), 600);
   }
 

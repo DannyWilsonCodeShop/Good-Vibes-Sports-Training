@@ -7,6 +7,8 @@ describe('isValidSk', () => {
     expect(isValidSk('PLANS')).toBe(true);
     expect(isValidSk('SESSION#2027-01-20T15:04:05.123Z#3f2a-11')).toBe(true);
     expect(isValidSk('JUMPHT#2027-01-20#abc-1')).toBe(true);
+    expect(isValidSk('BODYWT#2027-01-20#abc-1')).toBe(true);
+    expect(isValidSk('BODYWT#2027-01#abc')).toBe(false);
   });
   it('rejects anything else', () => {
     expect(isValidSk('USER#someone')).toBe(false);

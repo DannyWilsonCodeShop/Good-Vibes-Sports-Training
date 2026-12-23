@@ -5,6 +5,7 @@ import { weeklyStats } from '../engine/weekly';
 import { isPersonalRecord } from '../engine/weightEngine';
 import { fmtClock, fmtDate, fmtMinutes } from '../format';
 import { RunSummary } from '../run/RunSummary';
+import { OpenPlayDetails } from '../components/OpenPlayDetails';
 
 export function setText(s: Session, it: SessionItem): string {
   if (it.tracking === 'check') return it.sets.length ? 'Done' : '';
@@ -18,6 +19,7 @@ export function setText(s: Session, it: SessionItem): string {
 export function Summary({ session, before, weeklyGoal, onDone }: { session: Session; before: Session[]; weeklyGoal: number; onDone: () => void }) {
   const after = [...before, session];
   const logged = session.items.filter((i) => i.sets.length > 0 && i.tracking !== 'check');
+  const levelUps = session.items.filter((i) => i.levelUp);
   const week = weeklyStats(after, weeklyGoal, new Date(), 1)[0];
   return (
     <>
@@ -31,7 +33,21 @@ export function Summary({ session, before, weeklyGoal, onDone }: { session: Sess
           {week.count} of {week.goal} workouts this week{week.met ? ' · goal met!' : ''}
         </p>
       </div>
+      {levelUps.length > 0 && (
+        <div className="levelups">
+          <div className="caps">Level ups</div>
+          {levelUps.map((it) => (
+            <div key={it.key} className="levelups-row">
+              <strong>{it.name}</strong>
+              <span>
+                {it.levelUp!.from} → {it.levelUp!.to} {session.unit}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
       {session.type === 'run' && <RunSummary session={session} />}
+      <OpenPlayDetails session={session} />
       {logged.map((it) => {
         const weighted = session.type === 'strength' && it.tracking === 'weighted';
         const prev = weighted ? bestSet(before, it.key, session.unit ?? 'lb') : null;

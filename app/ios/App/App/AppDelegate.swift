@@ -4,13 +4,16 @@ import Capacitor
 
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Audio coach: voice call-outs and beeps play over Spotify / Apple Music instead of pausing them
-        // (.mixWithOthers), and still play with the ringer switch on silent (.playback).
+        // Audio coach: call-outs and beeps mix with Spotify / Apple Music (never pause them) and play with the
+        // ringer on silent. The session stays inactive between call-outs, so other audio stays at full volume;
+        // VybeAudioPlugin.duck() lowers it only while the coach is talking.
         do {
-            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.mixWithOthers])
+            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
         } catch {
             print("Audio session setup failed: \(error)")
         }
+        // No "Undo/Redo Typing" prompt when the phone is shaken mid-workout.
+        application.applicationSupportsShakeToEdit = false
         return true
     }
 

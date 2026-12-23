@@ -2,7 +2,8 @@
  * Export every record as one CSV a spreadsheet can open: one row per logged set, drill or
  * vertical-jump measurement, with dates on every row.
  */
-import type { JumpHeight, Session } from './types';
+import type { BodyWeight, JumpHeight, Session } from './types';
+import { breakMs, playMs } from './openplay';
 import { GOALS } from './weightEngine';
 
 const TYPE_LABEL = { strength: 'Strength', jump: 'Plyometrics', hoops: 'Basketball', run: 'Run' } as const;
@@ -26,7 +27,14 @@ export const CSV_HEADER = [
   'exercise_ended',
   'workout_minutes',
   'status',
+  // Open play only; empty on every other row.
+  'play_minutes',
+  'break_minutes',
+  'focus',
+  'notes',
 ];
+
+const mins = (ms: number) => Math.round(ms / 6000) / 10;
 
 function cell(v: unknown): string {
   const s = v === undefined || v === null ? '' : String(v);
@@ -50,11 +58,21 @@ const VALUE_TYPE: Record<string, string> = {
   check: 'done',
 };
 
-export function recordsCsv(sessions: Session[], heights: JumpHeight[]): string {
+export function recordsCsv(sessions: Session[], heights: JumpHeight[], bodyWeights: BodyWeight[] = []): string {
   const rows: string[][] = [];
   const finished = sessions.filter((s) => s.finishedAt).sort((a, b) => a.startedAt.localeCompare(b.startedAt));
   for (const s of finished) {
     const minutes = s.durationSec ? Math.round(s.durationSec / 60) : '';
+    if (s.mode === 'openplay' && s.openPlay) {
+      const { date, time } = local(s.startedAt);
+      const op = s.openPlay;
+      const fin = Date.parse(s.finishedAt ?? '');
+      const stop = op.endedAt ?? (Number.isNaN(fin) ? op.startedAt : fin);
+      rows.push(
+        [date, time, 'Open play', s.title, '', '', '', '', '', '', '', '', '', '', s.startedAt, s.finishedAt ?? '', minutes, 'done', mins(playMs(op, stop)), mins(breakMs(op, stop)), op.focus ?? '', op.notes ?? ''].map(cell),
+      );
+      continue;
+    }
     if (s.type === 'run' && s.runData) {
       const { date, time } = local(s.startedAt);
       const r = s.runData;
@@ -90,6 +108,7 @@ export function recordsCsv(sessions: Session[], heights: JumpHeight[]): string {
           status,
         ].map(cell);
       };
+      if (it.warmup && it.warmup.reps > 0) rows.push(base('W', it.warmup.weight, it.warmup.reps, it.warmup.at, 'warm-up'));
       if (it.sets.length === 0) {
         rows.push(base('', '', '', s.startedAt, 'skipped'));
         continue;
@@ -104,9 +123,13 @@ export function recordsCsv(sessions: Session[], heights: JumpHeight[]): string {
       [h.date, '', 'Plyometrics', 'Vertical jump', '', '', 'Vertical jump', '', '', '', h.inches, 'inches', '', '', '', '', '', 'measured'].map(cell),
     );
   }
+  for (const b of [...bodyWeights].sort((a, c) => a.date.localeCompare(c.date))) {
+    rows.push([b.date, '', 'Body weight', 'Body weight', '', '', 'Body weight', '', b.weight, b.unit, b.weight, b.unit, '', '', '', '', '', 'measured'].map(cell));
+  }
   // Sort all rows by date and time so the file reads in order.
   rows.sort((a, b) => (a[0] + a[1]).localeCompare(b[0] + b[1]));
-  return [CSV_HEADER.join(','), ...rows.map((r) => r.join(','))].join('\r\n') + '\r\n';
+  const pad = (r: string[]) => (r.length < CSV_HEADER.length ? [...r, ...Array<string>(CSV_HEADER.length - r.length).fill('')] : r);
+  return [CSV_HEADER.join(','), ...rows.map((r) => pad(r).join(','))].join('\r\n') + '\r\n';
 }
 
 /** Save a file: the iPhone share sheet when available (Save to Files, AirDrop, email), else a download. */

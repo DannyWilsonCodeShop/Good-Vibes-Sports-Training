@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchAll, putDocs, type Doc } from './aws/api';
-import { SessionExpired, type User } from './aws/auth';
+import { SessionExpired, updateProfile, type User } from './aws/auth';
 import { mergeDocs } from './aws/merge';
 import { DEFAULT_PLANS, type DayPlan } from './data/exercises';
-import { heightSk, sessionSk, type JumpHeight, type Session } from './engine/types';
+import { bodyWeightSk, heightSk, sessionSk, type BodyWeight, type JumpHeight, type Session } from './engine/types';
 import type { GoalId, Unit } from './engine/weightEngine';
 
 /**
@@ -30,6 +30,14 @@ export interface Settings {
   appleHealth: boolean;
   /** Run distance unit (default follows lb -> mi, kg -> km). */
   runUnit?: 'mi' | 'km';
+  /** Coach voice (device voice identifier); undefined = default English voice. */
+  voiceURI?: string;
+  /** Setup wizard finished. */
+  setupDone?: boolean;
+  /** Setup wizard step to resume at (StepId). */
+  setupStep?: string;
+  /** First and last name (also stored on the Cognito user). */
+  profile?: { firstName: string; lastName: string };
 }
 
 export const DEFAULT_SETTINGS: Settings = { unit: 'lb', goal: 'strength', barWeight: 45, jumpRun: 1, weeklyGoal: 5, voice: true, beeps: true, restSec: 90, appleHealth: false };
@@ -60,6 +68,8 @@ export function useAppData(user: User, onSessionExpired: () => void) {
   const [active, setActive] = usePersisted<Session | null>(prefix + 'active', null);
   const [sync, setSync] = useState<{ state: SyncState; lastSync?: number; error?: string }>({ state: 'idle' });
 
+  // True once the first sync attempt has finished (success or failure), so screens can wait for server settings.
+  const [loaded, setLoaded] = useState(false);
   const docsRef = useRef(docs);
   const outboxRef = useRef(outbox);
   docsRef.current = docs;
@@ -99,6 +109,7 @@ export function useAppData(user: User, onSessionExpired: () => void) {
       setSync((s) => ({ ...s, state: offline ? 'offline' : 'error', error: offline ? undefined : String((e as Error).message) }));
     } finally {
       busy.current = false;
+      setLoaded(true);
     }
   }, [onSessionExpired, setDocs, setOutbox]);
 
@@ -128,11 +139,31 @@ export function useAppData(user: User, onSessionExpired: () => void) {
   const plans = useMemo(() => (docs.PLANS?.data as DayPlan[] | undefined) ?? DEFAULT_PLANS, [docs]);
   const sessions = useMemo(() => live<Session>('SESSION#'), [docs]);
   const heights = useMemo(() => live<JumpHeight>('JUMPHT#'), [docs]);
+  const bodyWeights = useMemo(() => live<BodyWeight>('BODYWT#'), [docs]);
+  // First name: profile in settings, else the Cognito name.
+  const firstName = settings.profile?.firstName || user.firstName || undefined;
 
   return {
     user,
+    loaded,
+    hasSavedSettings: !!docs.SETTINGS?.data,
     settings,
     setSettings: (s: Settings) => write('SETTINGS', s),
+    /**
+     * Save names to settings first (works offline), then to Cognito. A Cognito failure
+     * (e.g. offline) is returned as `cognitoError` and the names stay in settings.
+     */
+    saveProfile: async (first: string, last: string): Promise<{ cognitoError?: Error }> => {
+      const profile = { firstName: first.trim(), lastName: last.trim() };
+      write('SETTINGS', { ...settings, profile });
+      try {
+        await updateProfile(profile.firstName, profile.lastName);
+        return {};
+      } catch (e) {
+        if (e instanceof SessionExpired) onSessionExpired();
+        return { cognitoError: e as Error };
+      }
+    },
     plans,
     setPlans: (p: DayPlan[]) => write('PLANS', p),
     sessions,
@@ -141,11 +172,15 @@ export function useAppData(user: User, onSessionExpired: () => void) {
     heights,
     saveHeight: (h: JumpHeight) => write(heightSk(h), h),
     deleteHeight: (h: JumpHeight) => write(heightSk(h), null),
+    bodyWeights,
+    saveBodyWeight: (b: BodyWeight) => write(bodyWeightSk(b), b),
+    deleteBodyWeight: (b: BodyWeight) => write(bodyWeightSk(b), null),
+    firstName,
     active,
     setActive,
     sync: { ...sync, pending: outbox.length },
     syncNow,
-    exportData: () => ({ settings, plans, sessions, heights }),
+    exportData: () => ({ settings, plans, sessions, heights, bodyWeights }),
   };
 }
 

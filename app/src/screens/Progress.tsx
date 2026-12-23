@@ -3,7 +3,9 @@ import { REST_WEEK, TOTAL_WEEKS, weekDays } from '../data/plyometrics';
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { LineChart, Sparkline, WeekBars } from '../components/Charts';
 import { durationPoints, exerciseEntries, exerciseSummaries, heightPoints, sessionsOf, sprintPoints } from '../engine/progress';
-import { jumpProgress } from '../engine/session';
+import { bodyWeightPoints } from '../engine/body';
+import { convert, jumpProgress } from '../engine/session';
+import { BodyWeightSheet } from './BodyWeightSheet';
 import type { Session } from '../engine/types';
 import { streak, weeklyStats } from '../engine/weekly';
 import { GOALS } from '../engine/weightEngine';
@@ -12,6 +14,7 @@ import type { AppData } from '../store';
 import { HeightForm, WeekStrip } from './JumpSetup';
 import { setText } from './Summary';
 import { RunSummary } from '../run/RunSummary';
+import { OpenPlayDetails } from '../components/OpenPlayDetails';
 import { distanceIn, paceSec } from '../engine/run';
 
 // ---------------------------------------------------------------- one exercise
@@ -92,6 +95,7 @@ export function SessionDetail({ data, session, onBack }: { data: AppData; sessio
         {fmtMinutes(session.durationSec ?? 0)}
       </p>
       {session.type === 'run' && <RunSummary session={session} />}
+      <OpenPlayDetails session={session} />
       {session.items
         .filter((it) => it.sets.length > 0 || it.activeSec > 0)
         .map((it, i) => (
@@ -166,7 +170,7 @@ export function ProgressTab({
   onExercise: (key: string) => void;
   onSession: (s: Session) => void;
 }) {
-  const [seg, setSeg] = useState<'strength' | 'jump' | 'hoops' | 'run'>(initial ?? 'strength');
+  const [seg, setSeg] = useState<'strength' | 'jump' | 'hoops' | 'run' | 'body'>(initial ?? 'strength');
   const { sessions, settings } = data;
   const stats = weeklyStats(sessions, settings.weeklyGoal, new Date(), 12);
   const met = stats.filter((s) => s.met).length;
@@ -181,7 +185,7 @@ export function ProgressTab({
         <>
           <div className="row" style={{ marginTop: 14 }}>
             <div className="caps">Workouts per week · goal {settings.weeklyGoal}</div>
-            <div className="small done-text" style={{ fontWeight: 700 }}>
+            <div className={`small ${s > 0 ? 'gold-text' : 'done-text'}`} style={{ fontWeight: 700 }}>
               {s > 0 ? `${s}-week streak` : `${met} of 12 met`}
             </div>
           </div>
@@ -197,6 +201,7 @@ export function ProgressTab({
             ['jump', 'Plyo'],
             ['hoops', 'Hoops'],
             ['run', 'Run'],
+            ['body', 'Body'],
           ] as const
         ).map(([id, label]) => (
           <button key={id} className={seg === id ? 'active' : ''} onClick={() => setSeg(id)}>
@@ -232,6 +237,8 @@ export function ProgressTab({
 
       {seg === 'jump' && <JumpProgress data={data} onSession={onSession} />}
 
+      {seg === 'body' && <BodyProgress data={data} />}
+
       {seg === 'run' && (
         <>
           <div className="caps section-title">Distance per run</div>
@@ -255,6 +262,50 @@ export function ProgressTab({
           <WorkoutLog sessions={sessionsOf(sessions, 'hoops')} onOpen={onSession} />
         </>
       )}
+    </>
+  );
+}
+
+function BodyProgress({ data }: { data: AppData }) {
+  const unit = data.settings.unit;
+  const [adding, setAdding] = useState(false);
+  const [all, setAll] = useState(false);
+  const pts = bodyWeightPoints(data.bodyWeights, unit);
+  const sorted = [...data.bodyWeights].sort((a, b) => b.date.localeCompare(a.date));
+  const shown = all ? sorted : sorted.slice(0, 5);
+  return (
+    <>
+      <div className="caps section-title">Body weight ({unit})</div>
+      <LineChart points={pts} unit={` ${unit}`} />
+      {sorted.length === 0 && <p className="muted small">No weights logged yet.</p>}
+      <button className="secondary" onClick={() => setAdding(true)}>
+        Add weight
+      </button>
+      {shown.map((b) => (
+        <div key={b.id} className="plan-row">
+          <span>{fmtDate(b.date)}</span>
+          <span>
+            <strong>
+              {Math.round(convert(b.weight, b.unit, unit) * 10) / 10} {unit}
+            </strong>{' '}
+            <button
+              className="link danger small"
+              aria-label={`Delete weight on ${fmtDate(b.date)}`}
+              onClick={() => confirm(`Delete ${b.weight} ${b.unit} on ${fmtDate(b.date)}?`) && data.deleteBodyWeight(b)}
+            >
+              ✕
+            </button>
+          </span>
+        </div>
+      ))}
+      {sorted.length > 5 && (
+        <p className="center">
+          <button className="link" onClick={() => setAll(!all)}>
+            {all ? 'Show fewer' : `See all ${sorted.length}`}
+          </button>
+        </p>
+      )}
+      {adding && <BodyWeightSheet data={data} onClose={() => setAdding(false)} />}
     </>
   );
 }

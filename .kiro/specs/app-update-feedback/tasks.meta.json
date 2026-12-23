@@ -1,0 +1,795 @@
+{
+  "pbtResults": {
+    "8.2 Write property test for the English voice filter": {
+      "status": "passed",
+      "lastRunTimestamp": 1797981229390
+    }
+  },
+  "executionHistory": {
+    "2.1 Add `engine/breaks.ts` with `breakAfterLog` (none / rest / setup 120 s / program 120 s)": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979709560
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979722974
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979776058
+      }
+    ],
+    "2.2 Write property test for break kind": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979709674
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981048870
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981241430
+      }
+    ],
+    "2.3 Add `skippedAt` and order skipped items by skip time in `currentIndex` / `upcoming`": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979709712
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979728489
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979777053
+      }
+    ],
+    "2.4 Write property tests for the skip queue": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979709752
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981050996
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981242375
+      }
+    ],
+    "2.5 Add `needsWeighIn` and the body-weight model, plus store fields `bodyWeights`, `saveBodyWeight`, `deleteBodyWeight`, `voiceURI`, `setupDone`, `profile`": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979709808
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979735448
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979778035
+      }
+    ],
+    "2.6 Write property tests for warm-up, level-up, weigh-in, encouragement and stretch phases": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979709847
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979995204
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981021424
+      }
+    ],
+    "2.7 CSV export: warm-up rows (`set = W`) and body-weight rows; JSON backup includes `bodyWeights`": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979709900
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797980001681
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981024037
+      }
+    ],
+    "3. Checkpoint: all unit and property tests pass": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979709938
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981251814
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981267291
+      }
+    ],
+    "4.1 Warm-up step UI (pre-filled about 50% × 10, Log warm-up, Skip warm-up, \"doesn't count\")": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979709973
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981288541
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981502903
+      }
+    ],
+    "4.2 Setup pause panel (\"Get set up\", next exercise picture and name, weight to load, +30 s, Start now), coach line, Lock Screen title": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710009
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981522197
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981757518
+      }
+    ],
+    "4.3 Level-up overlay (gold, about 2 s), coach line, once per exercise; summary \"Level ups\" section": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710042
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981774204
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797982094689
+      }
+    ],
+    "4.4 \"Skipped earlier\" badge on returning exercises": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710082
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797982109779
+      },
+      {
+        "executionId": "a5701df5-d5c3-49ef-8877-4500a35c5b57",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797987422517
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797987652742
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797987663955
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797987887396
+      }
+    ],
+    "4.5 Guided stretch uses the new timing and cues (wire `StretchGuide`)": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710117
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797982114325
+      },
+      {
+        "executionId": "a5701df5-d5c3-49ef-8877-4500a35c5b57",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797987414184
+      }
+    ],
+    "4.6 Coach greets by first name at start and finish (`startGreeting`, `finishGreeting`)": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710156
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797987652807
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797987896311
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797987958860
+      }
+    ],
+    "5.1 Home greeting and encouragement lines (gold), weekly weigh-in reminder card": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710187
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981298380
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981503895
+      }
+    ],
+    "5.2 Active workout card with Resume, Finish and save, Discard (confirm); sheet when starting a new workout while one is active": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710227
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981530601
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981757996
+      }
+    ],
+    "5.3 Body-weight log sheet, and a Progress \"Body\" tab with dated graph, list and delete": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710258
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981320332
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981506459
+      }
+    ],
+    "6.1 CDK: Cognito `given_name` and `family_name` standard attributes (optional, mutable); deploy": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710298
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979794708
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979977242
+      }
+    ],
+    "6.2 Sign-up form with separate First and Last name; `User.firstName` / `lastName`; `updateProfile` via `UpdateUserAttributes`, saved to settings too": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710332
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797980009154
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981025589
+      }
+    ],
+    "6.3 Settings: edit first and last name, Run setup again": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710370
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981305383
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981504984
+      }
+    ],
+    "7.1 `screens/SetupWizard.tsx`: steps for Name, Units, Strength goal, Weekly goal, Body weight (optional), Coach voice (picker, voice on/off, beeps), Apple Health (iPhone, optional), Spotify (optional), Done; Back, Next and Skip; one screen per step": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710403
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797987652844
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797987972179
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797988052172
+      }
+    ],
+    "7.2 Show before Home when `!setupDone`; name step only for existing users missing a first name; save on finish; resume mid-way": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710443
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797987652873
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797988065776
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797988336710
+      }
+    ],
+    "8.1 `coach/voices.ts` with `listVoices` and `englishVoices`; `speak()` uses the saved `voiceURI`, falling back to the default": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710475
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979741934
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979779540
+      }
+    ],
+    "8.2 Write property test for the English voice filter": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710517
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981055445
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981243352
+      }
+    ],
+    "8.3 Voice picker (Settings and Setup_Wizard) with sample playback and the Enhanced/Premium how-to": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710548
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981537792
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981758943
+      }
+    ],
+    "9.1 Shake-to-undo off (`applicationSupportsShakeToEdit = false`)": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710585
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979746358
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979780184
+      }
+    ],
+    "9.2 `VybeAudio` plugin (`duck` / `unduck`); audio session inactive until the coach speaks; `speak()` ducks, speaks, then unducks (reference-counted)": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710618
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797980020667
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981031973
+      }
+    ],
+    "9.3 Live Activity and widget colors from the palette": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710658
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797980026473
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981032285
+      }
+    ],
+    "10.1 `play()`: on 404, list devices and transfer playback to the phone; if no devices, return `needsApp`; map error statuses to messages": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710693
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979802691
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979978260
+      }
+    ],
+    "10.2 MusicBar: show messages and an Open Spotify button; retry when the app returns": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710734
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981312865
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981505910
+      }
+    ],
+    "10.3 Unit tests for `play()` with mocked fetch": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710769
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981066613
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981244749
+      }
+    ],
+    "11.1 Named palette in `styles.css` (lavender accent text, gold achievements, gold tint); replace hard-coded colors in `.tsx`": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710809
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979810670
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979979692
+      }
+    ],
+    "11.2 Write property test for palette contrast": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710844
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981061553
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981244332
+      }
+    ],
+    "11.3 Vintage varsity logo assets (done by script) and launch screen height 109 pt": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710889
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979816686
+      },
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979980299
+      }
+    ],
+    "12.1 Type check, all tests, browser runs at 390×844 and 375×667 (no scrolling), iOS build": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710927
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797987653058
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797988521821
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797988937760
+      }
+    ],
+    "12.2 Deploy the web app and infra, sync iOS, commit and push": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797979710969
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797987653100
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797988950418
+      }
+    ],
+    "9. iPhone native fixes": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981033034
+      }
+    ],
+    "2. Engine additions": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981242430
+      }
+    ],
+    "11. Palette and logo": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981244397
+      }
+    ],
+    "6. Names and accounts": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981505049
+      }
+    ],
+    "10. Spotify": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981505966
+      }
+    ],
+    "5. Home, unfinished workout, body weight": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981758100
+      }
+    ],
+    "8. Voice choice": [
+      {
+        "executionId": "bb46ab2e-aee5-4138-a224-209fc177e618",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797981758991
+      }
+    ],
+    "13.1 `engine/openplay.ts` timer model (`startBreak`, `endBreak`, `finish`, `playMs`, `breakMs`, `onBreak`) and the `openPlay` field and `mode: 'openplay'` on `Session`": [
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797987652921
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797987981919
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797988053205
+      }
+    ],
+    "13.2 Write property test for open play time": [
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797987652950
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797988072379
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797988337200
+      }
+    ],
+    "13.3 `screens/OpenPlay.tsx`: focus question, play clock with Break/Resume and Finish, notes question, coach lines, Lock Screen title; Basketball offers \"Open play\"; works as the Active_Workout; history and Summary show it": [
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797987652989
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797988355740
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797988511925
+      }
+    ],
+    "13.4 CSV row for open play (play and break minutes, focus, notes) with a unit test": [
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797987653020
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797988077722
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797988338187
+      }
+    ],
+    "4. Workout screen": [
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797987958896
+      }
+    ],
+    "7. Setup wizard": [
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797988336776
+      }
+    ],
+    "13. Basketball open play": [
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797988511975
+      }
+    ]
+  }
+}

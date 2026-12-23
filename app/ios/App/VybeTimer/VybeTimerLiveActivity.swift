@@ -14,10 +14,20 @@ struct VybeTimerAttributes: ActivityAttributes {
     var workout: String
 }
 
-private let navy = Color(red: 15 / 255, green: 23 / 255, blue: 42 / 255)
-private let purple = Color(red: 125 / 255, green: 39 / 255, blue: 189 / 255)
-private let lilac = Color(red: 201 / 255, green: 163 / 255, blue: 234 / 255)
-private let orange = Color(red: 235 / 255, green: 129 / 255, blue: 33 / 255)
+/// Mirrors app/src/theme.ts. Keep in sync.
+enum Palette {
+    private static func hex(_ r: Double, _ g: Double, _ b: Double) -> Color {
+        Color(red: r / 255, green: g / 255, blue: b / 255)
+    }
+    static let bg = hex(15, 23, 42)            // #0f172a
+    static let card = hex(30, 41, 59)          // #1e293b
+    static let text = hex(241, 245, 249)       // #f1f5f9
+    static let muted = hex(148, 163, 184)      // #94a3b8
+    static let accent = hex(125, 39, 189)      // #7d27bd
+    static let accentText = hex(210, 183, 230) // #d2b7e6
+    static let done = hex(235, 129, 33)        // #eb8121
+    static let gold = hex(214, 180, 129)       // #d6b481 (achievements; no completion state in the Live Activity yet)
+}
 
 /// The live clock: a countdown during a break, otherwise time on the current exercise.
 struct TimerText: View {
@@ -40,61 +50,61 @@ struct VybeTimerLiveActivity: Widget {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(context.attributes.workout.uppercased())
                         .font(.caption2.weight(.bold))
-                        .foregroundStyle(lilac)
+                        .foregroundStyle(Palette.accentText)
                     Text(s.title)
                         .font(.headline.weight(.heavy))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Palette.text)
                         .lineLimit(1)
                     Text(s.detail)
                         .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(Palette.muted)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 8)
                 TimerText(state: s)
                     .font(.system(size: 34, weight: .heavy, design: .rounded))
                     .monospacedDigit()
-                    .foregroundStyle(s.mode == "rest" ? orange : .white)
+                    .foregroundStyle(s.mode == "rest" ? Palette.done : Palette.text)
                     .multilineTextAlignment(.trailing)
                     .frame(maxWidth: 120, alignment: .trailing)
             }
             .padding(16)
-            .activityBackgroundTint(navy)
-            .activitySystemActionForegroundColor(.white)
+            .activityBackgroundTint(Palette.bg)
+            .activitySystemActionForegroundColor(Palette.text)
         } dynamicIsland: { context in
             let s = context.state
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     Image(systemName: s.mode == "rest" ? "timer" : "figure.strengthtraining.traditional")
                         .font(.title2)
-                        .foregroundStyle(s.mode == "rest" ? orange : lilac)
+                        .foregroundStyle(s.mode == "rest" ? Palette.done : Palette.accentText)
                         .padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     TimerText(state: s)
                         .font(.system(size: 26, weight: .heavy, design: .rounded))
                         .monospacedDigit()
-                        .foregroundStyle(s.mode == "rest" ? orange : .white)
+                        .foregroundStyle(s.mode == "rest" ? Palette.done : Palette.text)
                         .frame(maxWidth: 96, alignment: .trailing)
                 }
                 DynamicIslandExpandedRegion(.center) {
                     Text(s.title).font(.headline.weight(.heavy)).lineLimit(1)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    Text(s.detail).font(.subheadline).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
+                    Text(s.detail).font(.subheadline).foregroundStyle(Palette.muted).lineLimit(1)
                 }
             } compactLeading: {
                 Image(systemName: s.mode == "rest" ? "timer" : "figure.strengthtraining.traditional")
-                    .foregroundStyle(s.mode == "rest" ? orange : lilac)
+                    .foregroundStyle(s.mode == "rest" ? Palette.done : Palette.accentText)
             } compactTrailing: {
                 TimerText(state: s)
                     .monospacedDigit()
-                    .foregroundStyle(s.mode == "rest" ? orange : .white)
+                    .foregroundStyle(s.mode == "rest" ? Palette.done : Palette.text)
                     .frame(maxWidth: 46)
             } minimal: {
-                Image(systemName: "timer").foregroundStyle(s.mode == "rest" ? orange : lilac)
+                Image(systemName: "timer").foregroundStyle(s.mode == "rest" ? Palette.done : Palette.accentText)
             }
-            .keylineTint(purple)
+            .keylineTint(Palette.accent)
         }
     }
 }

@@ -8,7 +8,9 @@
   --accent: #7d27bd;
   --accent-ink: #ffffff;
   --accent-tint: #2a1340;
-  --accent-text: #c9a3ea;
+  --accent-text: #d2b7e6;
+  --gold: #d6b481; /* achievements: level-up, streak, goal met, greeting */
+  --gold-tint: #3a2f1d;
   --done: #eb8121;
   --done-ink: #1f0f02;
   --done-tint: #3b2410;
@@ -87,6 +89,8 @@ button.text-btn { width: 100%; background: none; border: 0; color: var(--muted);
 .week-dots { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 .week-dots span { width: 22px; height: 22px; border-radius: 50%; border: 1.6px solid #475569; display: grid; place-items: center; font-size: 12px; font-weight: 800; }
 .week-dots span.on { background: var(--done); border-color: var(--done); color: var(--done-ink); }
+.week-dots.met span.on { background: var(--gold); border-color: var(--gold); color: var(--bg); }
+.gold-text { color: var(--gold); }
 
 /* ---------- wizard ---------- */
 .wiz-top { display: grid; grid-template-columns: 84px 1fr 84px; align-items: center; margin-bottom: 10px; }
@@ -199,7 +203,15 @@ button.text-btn { width: 100%; background: none; border: 0; color: var(--muted);
 .music-sub { font-size: 0.75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .music button { background: none; border: 0; font-size: 1.15rem; padding: 6px; color: var(--text); }
 .music .music-play { width: 42px; height: 42px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 1rem; }
+.music .music-open { display: inline; margin-left: 6px; padding: 2px 8px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 0.75rem; font-weight: 700; }
 
+/* ---------- open play ---------- */
+.op-q { display: block; font-weight: 700; font-size: 1.1rem; margin: 12px 0 8px; }
+.op-text { width: 100%; box-sizing: border-box; resize: none; font: inherit; font-size: 1.05rem; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 13px; }
+.op-count { text-align: right; margin: 2px 0 12px; }
+.op-break { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.op-focus { margin: 0 8px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.wizard.op h1 { text-align: center; }
 /* ---------- one-screen workout (no scrolling) ---------- */
 body.no-scroll { overflow: hidden; position: fixed; inset: 0; }
 main.wizard-main { padding-top: calc(env(safe-area-inset-top) + 8px); padding-bottom: calc(env(safe-area-inset-bottom) + 8px); height: 100dvh; overflow: hidden; }
@@ -227,6 +239,9 @@ main.wizard-main { padding-top: calc(env(safe-area-inset-top) + 8px); padding-bo
 .wizard .next { flex: none; margin-top: 4px; padding-top: 8px; }
 .wizard .music { flex: none; margin-top: 6px; padding: 6px 8px; }
 .wizard .rest-panel { flex: none; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; margin: 0 0 6px; padding: 10px 12px; }
+.setup-body .setup-title { text-align: center; }
+.setup-body .setup-load { text-align: center; font-size: clamp(1.3rem, 3.4vh, 1.9rem); font-weight: 800; color: var(--done-text); margin: 2px 0 4px; }
+.setup-body .rest-panel { margin-top: auto; }
 .rest-left .rest-clock { font-size: clamp(2rem, 5vh, 2.8rem); margin: 0; }
 .rest-btns { display: grid; grid-template-columns: auto auto; gap: 8px; }
 .rest-btns button { width: auto; padding: 10px 14px; font-size: 0.95rem; }
@@ -280,3 +295,31 @@ button.big-secondary { border-radius: 16px; font-weight: 800; }
 .stretch-steps { display: flex; gap: 8px; }
 .stretch-steps span { width: 34px; height: 6px; border-radius: 3px; background: var(--line); }
 .stretch-steps span.on { background: var(--done); }
+
+.stretch-bar div.muted-bar { background: #64748b; }
+
+/* ---------- home greeting + weigh-in ---------- */
+.home-hello { text-align: center; margin: 0 0 8px; line-height: 1.3; }
+.weigh-card { padding: 8px 14px; margin-bottom: 8px; }
+.weigh-card button { width: auto; padding: 8px 14px; }
+.home .logo { width: 120px; margin: 0 auto 4px; }
+.home .card { margin-bottom: 8px; }
+.home .big-choice { padding: 10px 14px; }
+.home .big-choice .icon { font-size: 1.7rem; }
+.home .big-choice .name { font-size: 1.15rem; }
+.home .big-choice .small { line-height: 1.25; }
+.home .big-choice .tiny { display: none; }
+.home .card:not(.big-choice):not(.weigh-card) { padding: 10px 14px; }
+.home .active-actions { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; align-items: center; margin-top: 8px; }
+.home .active-actions button { margin: 0; padding: 10px 8px; min-height: 0; font-size: 0.9rem; }
+.primary.danger-fill { background: var(--danger); color: var(--bg); }
+.secondary.danger { color: var(--danger); }
+.home .week-dots { margin-top: 6px; }
+.home .week-dots span { width: 18px; height: 18px; font-size: 10px; }
+@media (max-height: 700px) { .home .home-hello .muted { display: none; } .home .logo { width: 104px; } }
+/* ---------- level up ---------- */
+.levelup { position: fixed; top: calc(env(safe-area-inset-top) + 4px); left: 0; right: 0; margin: 0 auto; z-index: 30; width: min(340px, calc(100% - 32px)); display: grid; gap: 0; justify-items: center; padding: 6px 14px; border-radius: 18px; border: 2px solid var(--gold); background: var(--gold-tint); color: var(--gold); text-align: center; animation: pop 0.35s ease-out; }
+.levelup strong { font-size: 1.1rem; color: var(--gold); }
+.levelups { border: 1.5px solid var(--gold); background: var(--gold-tint); border-radius: 16px; padding: 10px 14px; margin-bottom: 10px; color: var(--gold); }
+.levelups-row { display: flex; justify-content: space-between; gap: 10px; padding-top: 4px; }
+.levelups-row strong { color: var(--text); }

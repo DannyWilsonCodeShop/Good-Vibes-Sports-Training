@@ -1,8 +1,8 @@
 diff --git a/node_modules/@capacitor-community/text-to-speech/ios/Sources/TextToSpeechPlugin/TextToSpeech.swift b/node_modules/@capacitor-community/text-to-speech/ios/Sources/TextToSpeechPlugin/TextToSpeech.swift
-index 7c19904..5f18486 100644
+index 7c19904..4b4bb63 100644
 --- a/node_modules/@capacitor-community/text-to-speech/ios/Sources/TextToSpeechPlugin/TextToSpeech.swift
 +++ b/node_modules/@capacitor-community/text-to-speech/ios/Sources/TextToSpeechPlugin/TextToSpeech.swift
-@@ -5,7 +5,7 @@ enum QUEUE_STRATEGY: Int {
+@@ -5,14 +5,14 @@ enum QUEUE_STRATEGY: Int {
      case QUEUE_ADD = 1, QUEUE_FLUSH = 0
  }
  
@@ -11,3 +11,11 @@ index 7c19904..5f18486 100644
      let synthesizer = AVSpeechSynthesizer()
      var calls: [CAPPluginCall] = []
      let queue = DispatchQueue(label: "backgroundAudioSetup", qos: .userInitiated, attributes: [], autoreleaseFrequency: .inherit, target: nil)
+ 
+     override init() {
+         super.init()
+-        self.synthesizer.usesApplicationAudioSession = false
++        self.synthesizer.usesApplicationAudioSession = true
+         self.synthesizer.delegate = self
+     }
+ 

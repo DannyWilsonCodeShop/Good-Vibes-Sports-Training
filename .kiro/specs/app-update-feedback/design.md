@@ -1,0 +1,273 @@
+# Design Document
+
+## Overview
+
+This update builds on the existing VYBE Sports stack: a React + TypeScript (Vite) app wrapped by Capacitor for iPhone, local-first storage that syncs to DynamoDB through an HTTP API + Lambda, and Cognito sign-in. Most changes live in the app's pure engine modules (testable without a device) and the workout Wizard screen. A few need native iPhone code: the audio session (Spotify volume), shake-to-undo, and voice selection.
+
+Some groundwork is already written and unit-tested but not yet wired into screens or committed:
+- Stretch phase timing (`stretchAt`, 10/30/5/30 s) in `screens/StretchGuide.tsx`.
+- Warm-up helpers `needsWarmup`, `logWarmup` (`engine/wizard.ts`) and `warmupWeight` (`engine/session.ts`).
+- Level-up helpers `bestWorkingWeight`, `levelUpFor` (`engine/session.ts`).
+- Greeting and encouragement lines (`coach/greeting.ts`) and setup/warm-up/level-up phrases (`coach/phrases.ts`).
+- Server validation for `BODYWT#` keys (`infra/lambda/validate.ts`).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph App[React app]
+    Setup[Setup Wizard] --> Store
+    Home[Home: greeting, encouragement,\nactive workout, weight reminder] --> Store
+    Wizard[Workout Wizard] --> Engine[engine/*\nwizard, session, breaks]
+    Wizard --> Coach[coach/*\nphrases, greeting, audio]
+    Settings --> Store
+    Store[store.ts\nlocal-first + outbox]
+    Theme[theme.css\nnamed palette]
+  end
+  Coach --> TTS[TextToSpeech plugin\n+ voice index]
+  Coach --> Audio[VybeAudio plugin\nduck / unduck]
+  Music[music/spotify.ts] --> SpotifyAPI[Spotify Web API]
+  Store --> API[HTTP API + Lambda] --> DDB[(DynamoDB)]
+  Auth[aws/auth.ts] --> Cognito[(Cognito:\ngiven_name, family_name)]
+```
+
+## Components and Interfaces
+
+### 1. Guided stretch (Req 1)
+- `STRETCH_PHASES` = ready 10 s, hold side 1 30 s, switch 5 s, hold side 2 30 s (constants in `data/exercises.ts`).
+- `stretchAt(elapsedSec) -> { index, left, frac }` (pure). `StretchGuide` renders the phase and fires each cue once (position, switch, last-3-second ticks, done), then calls `onDone`.
+- The same component serves warm-up stretches and cool-down copies (`key~cool`).
+
+### 2. Warm-up set (Req 2)
+- Data: `SessionItem.warmup?: LoggedSet`. Kept separate from `sets`, so `setsLeft`, `startFor`, `bestSet`, `exerciseEntries`, PRs and level-ups never see it.
+- `needsWarmup(session, item)`: strength, weighted, no working sets, no warm-up yet.
+- Wizard step: when `needsWarmup` is true, show a "Warm-up set · doesn't count" variant. Weight is pre-filled with `warmupWeight(suggestedWorking, unit)` (≈50%, plate step), with 10 reps. Baseline (no suggestion) shows an empty weight with "Pick a light weight". **Log warm-up** calls `logWarmup`. **Skip warm-up** sets `warmup = { weight: 0, reps: 0, at }` so it is marked handled, then moves on to the first working set.
+- No break after the warm-up. The working set follows right away.
+- CSV: one extra row per warm-up with `set = "W"` and `status = "warm-up"`.
+
+### 3. Breaks: rest vs setup pause (Req 3)
+New pure function in `engine/breaks.ts`:
+
+```ts
+type BreakKind = 'none' | 'rest' | 'setup' | 'program';
+function breakAfterLog(session, prevIdx, nextIdx, settings): { kind: BreakKind; sec: number }
+```
+- Plyometrics, same exercise → `program`, 120 s (unchanged).
+- Strength, same weighted exercise → `rest`, `settings.restSec` (default 90).
+- Strength, the exercise changes and the next item is a weighted or bodyweight strength exercise → `setup`, 120 s.
+- Check items (warm-up run, stretches) and the end of the workout → `none`.
+
+`Session.rest` gains `setup?: boolean`. During a setup pause, the Wizard shows a **Get set up** panel instead of the compact rest bar:
+- The next exercise's name and picture.
+- **Load:** the warm-up weight if a warm-up is pending, otherwise the suggested working weight. Barbell exercises also show the weight per side.
+- **+30 s** and **Start now** buttons.
+
+The coach says `setupPhrase(name, weight, unit, warmupPending)`. The Lock Screen timer shows mode `rest` with the title "Get set up". The existing reminder notification fires when the pause ends.
+
+### 4. Voice choice (Req 4)
+- `coach/voices.ts`:
+  - `listVoices()`: native `TextToSpeech.getSupportedVoices()`, or `speechSynthesis.getVoices()` on the web.
+  - `englishVoices(voices)` (pure): keeps `lang` starting with `en`, de-duplicates, and sorts Premium/Enhanced first, then by name.
+- Settings stores `voiceURI?: string`. On iPhone, `speak()` finds the voice index by `voiceURI` in the current list and passes `voice: index`. If it's missing, it falls back to the default en-US voice. On the web, it sets `utterance.voice`.
+- Picker UI (Settings and Setup_Wizard): a list of voices with a ▶ sample ("Hi, I'm your VYBE coach."), plus a short how-to: iPhone Settings → Accessibility → Spoken Content → Voices.
+
+### 5. Shake-to-undo (Req 5)
+- `AppDelegate.didFinishLaunching`: `application.applicationSupportsShakeToEdit = false`. This only removes the shake gesture. Editing in text fields is unchanged.
+
+### 6. Spotify play when idle (Req 6)
+`music/spotify.ts` `play()`:
+1. `PUT /me/player/play`. If 204, done.
+2. If 404 (no active device): `GET /me/player/devices`. Pick the active device, else the one with `type = Smartphone`, else the first. Then `PUT /me/player` with `{ device_ids: [id], play: true }`.
+3. If no devices are listed (the Spotify app is asleep): return `{ needsApp: true }`. MusicBar shows "Open Spotify" with a button to `spotify:` (native, via the App plugin's `openUrl`, or `window.open` on the web). After the user returns to the app, it retries once.
+4. Any other status maps to a short message (403 Premium, 401 reconnect, 429 busy).
+
+`control()` returns `{ ok: true } | { ok: false; message; needsApp? }` instead of a bare string.
+
+### 7. Volume ducking only while speaking (Req 7)
+Root cause: the app's audio session is active the whole time it's open, and the speech plugin keeps it active. That is why Spotify stays lowered.
+- AppDelegate: category `.playback`, mode `.spokenAudio`, options `[.mixWithOthers]`. The session stays **inactive** until the coach speaks.
+- New native plugin `VybeAudio` (in `CapacitorView.swift`):
+  - `duck()`: sets options `[.mixWithOthers, .duckOthers]` and activates the session.
+  - `unduck()`: deactivates with `.notifyOthersOnDeactivation`, then resets options to `[.mixWithOthers]`.
+- `coach/audio.ts` `speak()`: `await VybeAudio.duck()` → `TextToSpeech.speak()` (which resolves when speech ends) → `VybeAudio.unduck()`. The duck is reference-counted, so overlapping lines don't unduck early, with a 400 ms grace period.
+- Beeps use Web Audio inside the WKWebView. They are short and play under the same session rules.
+
+### 8. Names, greeting, encouragement (Req 8)
+- Cognito standard attributes `given_name` and `family_name` (mutable, optional). CDK: add them to `standardAttributes`. The existing `name` attribute is kept and set to "First Last" for compatibility.
+- Sign-up form: separate First name and Last name fields.
+- `User` gains `firstName` and `lastName`, read from the ID token. If they're missing, the app falls back to the first word of `name`.
+- Profile edits: Cognito `UpdateUserAttributes` (access token), then a token refresh. Names are also stored in `SETTINGS.profile` so they work offline.
+- Home header: `greeting(firstName, now)` plus `encouragement(thisWeek, streak)`. Both are pure and use only workout-count wording.
+- Coach: `startGreeting(firstName)` before the start phrase, and `finishGreeting(firstName, count, goal)` replaces `finishPhrase`.
+- A missing first name for an existing user triggers the Setup_Wizard's name step once (Req 8.2).
+
+### 9. Unfinished workout (Req 9)
+- Home's active card: **Resume**, **Finish and save**, **Discard**. Discard asks for confirmation.
+- Tapping a training type while `active` exists opens a sheet with the same three choices, labeled "Discard and start new" so the chosen setup opens afterward.
+- Finish and save uses the existing `finishActive()`, which saves the logged sets and drops unlogged items from the record.
+
+### 10. Skipped exercises (Req 10)
+The existing queue already moves skipped items to the end, and a second skip drops the item. Changes:
+- `SessionItem.skippedAt?: number` records when it was skipped. `upcoming()` and `currentIndex()` order skipped items by `skippedAt`, so they return in the order skipped, not plan order.
+- The Wizard shows a "Skipped earlier" badge when `item.skipped`.
+- A property-based test over random log and skip sequences (Correctness Properties 6 and 7).
+
+### 11. Level-up (Req 11)
+- When a workout starts, cache `prevBest[key] = bestWorkingWeight(history, key, goal, unit)`.
+- On each working-set log: `lu = levelUpFor(prevBest[key], set, goal)`. If there's a level-up and the item has no `levelUp` yet, set `item.levelUp = lu`, play the celebration and say `levelUpPhrase`.
+- Celebration overlay: about 2 s, with the gold Palette color, "LEVEL UP", the exercise, and "120 → 125 lb". It can't be tapped through accidentally, but doesn't block (it auto-dismisses).
+- Summary: a "Level ups" section listing each `item.levelUp`.
+
+### 12. Body weight (Req 12)
+- Data: `BodyWeight { id, date (YYYY-MM-DD), weight, unit }`, sort key `BODYWT#<date>#<id>`. The store adds `bodyWeights`, `saveBodyWeight` and `deleteBodyWeight`, using the same outbox sync.
+- `needsWeighIn(entries, today)` (pure): true when no entry falls within the last 7 days.
+- Home: a reminder card, "Log this week's weight", which opens the log sheet (date + weight). Progress: a new **Body** tab with a dated line graph (converted to the current unit) and a list with delete.
+- Exports: the CSV adds a row `training = "Body weight"`, and the JSON backup includes `bodyWeights`.
+
+### 13. Setup wizard (Req 13)
+- `screens/SetupWizard.tsx`, one step per screen, fixed height and no scroll. Progress dots, **Back**, **Next**, and **Skip** on optional steps.
+- Steps: Name → Units → Strength goal → Weekly goal → Body weight (optional) → Coach voice (picker, voice on/off, beeps) → Apple Health (iPhone only, optional) → Spotify (optional) → Done.
+- On finish it writes Settings (`setupDone: true`, plus the choices), the profile names (Cognito and settings), and an optional first body-weight entry.
+- Shown when `!settings.setupDone`. Existing users who are missing a name see only the Name step. Settings gets a **Run setup again** option.
+
+### 14. Palette (Req 14)
+- `styles.css`, single source:
+
+| Name | Value | Use |
+|---|---|---|
+| `--bg` | #0f172a | background |
+| `--card` | #1e293b | cards |
+| `--line` | #334155 | borders |
+| `--text` | #f1f5f9 | body text |
+| `--muted` | #94a3b8 | secondary text |
+| `--accent` | #7d27bd | primary buttons, current step, chart lines |
+| `--accent-text` | #d2b7e6 | accent text (replaces #c9a3ea) |
+| `--accent-tint` | #2a1340 | selected backgrounds |
+| `--done` | #eb8121 | done, gains, PR |
+| `--gold` | #d6b481 | achievements: level-up, streak, goal met, greeting |
+| `--gold-tint` | #3a2f1d | achievement card background |
+
+- Screen code uses `var(--…)` names only. Inline hex values in `.tsx` are replaced. The Swift widget defines the same five brand colors as constants.
+- Contrast (against `--bg`): `--text` 16.3, `--accent-text` ≈ 10.6, `--gold` ≈ 9.4, `--done` ≈ 6.9, `--muted` ≈ 6.9. All pass AA for normal text. White on `--accent` buttons ≈ 7.6.
+
+### 15. Vintage varsity logo (Req 15)
+- `app/scripts/make_logo_varsity.py` creates every logo asset from the source PNG:
+  - It flood-fills the outer cream from the image edges, so the cream strokes inside the orange outlines stay.
+  - It clears the cream holes in the SPORTS letters.
+  - It recolors the two purple rule lines to lavender.
+- Outputs: `public/logo-dark.png` (900 px wide), the app, home-screen and PWA icons, the favicon (VYBE arc on navy), and the iOS 1024 px app icon. The launch logo is 240 pt wide and 109 pt tall, so `LaunchScreen.storyboard` height changes from 83 to 109.
+
+### 16. Basketball open play (Req 16)
+- **Entry:** the Basketball card on Home (and its setup screen) offers two choices: the existing checklist workout and "Open play".
+- **Flow (`screens/OpenPlay.tsx`):** Focus question → Playing → (Break ↔ Playing)* → Notes question → Summary.
+  - Focus: "What is going to be your focus as you play games today?" A text field (max 200 characters), Start and Skip.
+  - Playing: a large elapsed play clock, the focus line, Break and Finish. On a break: a break clock counting up, the play clock frozen, Resume and Finish.
+  - Notes: "How did it go with your focus today?" (or "How did it go today?" when no focus was given). A text field, Save and Skip.
+- **Timer model (`engine/openplay.ts`, pure, wall-clock based so backgrounding is safe):**
+  ```ts
+  interface OpenPlay { startedAt: number; breaks: { start: number; end?: number }[]; endedAt?: number; focus?: string; notes?: string }
+  startBreak(op, now), endBreak(op, now), finish(op, now)
+  playMs(op, now)  // (end ?? now) - startedAt - sum of break lengths (open break counts to now)
+  breakMs(op, now)
+  onBreak(op)      // last break has no end
+  ```
+- **Storage:** saved as a `Session` with `type: 'hoops'` and `mode: 'openplay'`, carrying `openPlay` plus `durationSec = playMs / 1000`. It goes through the same session save path, so history, the weekly goal and sync work unchanged. The active Open play is the Active_Workout (Req 9).
+- **Coach:** short lines at start ("Open play. Focus: X." or "Open play. Have fun out there."), on break ("Break.") and on resume ("Back to it.").
+- **Lock Screen:** the Live Activity title is "Open play" counting up, or "Break" counting up while on a break.
+- **Export:** one CSV row per Open play: date, training "Open play", play minutes, break minutes, focus and notes (escaped). The JSON backup includes the session as-is.
+
+## Data Models
+
+```ts
+interface Settings {
+  // existing ...
+  voiceURI?: string;
+  setupDone?: boolean;
+  profile?: { firstName: string; lastName: string };
+}
+interface SessionItem {
+  // existing ...
+  warmup?: LoggedSet;            // not counted
+  levelUp?: { from: number; to: number };
+  skippedAt?: number;            // epoch ms of first skip
+}
+interface Session { rest?: { until: number; total: number; program?: boolean; setup?: boolean } }
+interface BodyWeight { id: string; date: string; weight: number; unit: Unit }
+```
+New DynamoDB sort key: `BODYWT#<YYYY-MM-DD>#<id>`, already allowed by the server validation. Cognito adds optional `given_name` and `family_name`.
+
+## Correctness Properties
+
+*A property is a characteristic or behavior that should hold true across all valid executions of a system: a formal statement about what the system should do. Properties are the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
+
+### Property 1: Stretch phases follow 10 / 30 / 5 / 30
+*For any* elapsed time t ≥ 0, `stretchAt(t)` returns ready for t < 10, side 1 for 10 ≤ t < 40, switch for 40 ≤ t < 45, side 2 for 45 ≤ t < 75 and done for t ≥ 75, and `left` equals the ceiling of the seconds remaining in that phase.
+**Validates: Requirements 1.1, 1.2, 1.3, 1.4**
+
+### Property 2: Warm-up step only for unstarted weighted strength items
+*For any* session and item, `needsWarmup` is true if and only if the session is strength, the item is weighted, it has no working sets, and it has no warm-up.
+**Validates: Requirements 2.1**
+
+### Property 3: Warm-up weight is about half, on the plate step
+*For any* positive working weight w and unit, `warmupWeight(w)` is a positive multiple of the unit's step and within one step of w / 2.
+**Validates: Requirements 2.2**
+
+### Property 4: Warm-up sets never change suggestions, records or counts
+*For any* finished history and any warm-up added to any of its items, `startFor`, `bestSet`, `bestWorkingWeight`, `exerciseEntries` and `setsLeft` return the same values as without it.
+**Validates: Requirements 2.4**
+
+### Property 5: Break kind
+*For any* strength session and log transition, `breakAfterLog` returns `setup` (120 s) exactly when the exercise changes and the next item is a strength exercise, `rest` (restSec) when the same weighted exercise continues, and `none` for check items or the end of the workout.
+**Validates: Requirements 3.1**
+
+### Property 6: Skipped items return at the end, in skip order
+*For any* session and any sequence of log and skip actions, the wizard's queue lists every not-skipped pending item in plan order before every skipped pending item, and skipped items appear in the order they were first skipped.
+**Validates: Requirements 10.1, 10.2**
+
+### Property 7: Nothing is lost until skipped twice
+*For any* sequence of log and skip actions, every item is either complete, pending, or dropped, and an item is dropped only after being skipped twice.
+**Validates: Requirements 10.4**
+
+### Property 8: Level-up rule
+*For any* previous best p (or none), set (w, r) and goal, `levelUpFor` returns a level-up if and only if p exists, r is inside the goal's rep range, and w > p.
+**Validates: Requirements 11.1, 11.3**
+
+### Property 9: At most one level-up per exercise per workout
+*For any* sequence of working sets logged on one item in a workout, at most one level-up is recorded on that item.
+**Validates: Requirements 11.5**
+
+### Property 10: Weigh-in reminder
+*For any* list of body-weight entries and date d, `needsWeighIn` is true if and only if no entry's date falls within the 7 days ending on d.
+**Validates: Requirements 12.2**
+
+### Property 11: Encouragement is always neutral
+*For any* week stat (count ≥ 0, goal ≥ 1) and streak ≥ 0, `encouragement` and `finishGreeting` return a non-empty line that contains none of the banned claim words (e.g. "health", "lose", "burn", "guarantee", "results").
+**Validates: Requirements 8.5, 8.7**
+
+### Property 12: English voice filter
+*For any* list of voices, `englishVoices` returns only voices whose language starts with "en", with no duplicates by `voiceURI`, and with Premium/Enhanced voices before standard ones.
+**Validates: Requirements 4.1**
+
+### Property 13: Palette text contrast
+*For each* text color in the Palette used on `--bg` or `--card`, the WCAG contrast ratio is at least 4.5.
+**Validates: Requirements 14.6**
+
+### Property 14: Open play time excludes breaks
+*For any* start time, sequence of non-overlapping breaks and time now ≥ start, `playMs + breakMs` equals the elapsed time, `playMs` never decreases while not on a break, and `playMs` does not change while on a break.
+**Validates: Requirements 16.4, 16.5**
+
+## Error Handling
+
+- **Voices:** if listing fails or is empty, the picker shows "Default voice" only. If the saved voice is missing at speak time, speak with the default and keep the setting.
+- **Audio ducking:** if `duck()` fails, speak anyway without ducking. If speech fails, still call `unduck()` (in `finally`).
+- **Spotify:** every non-2xx status maps to a message. No device → "Open Spotify". Token refresh failure → disconnect with "Reconnect Spotify in Settings".
+- **Cognito name update offline:** the name saves to Settings and is retried on the next sync.
+- **Body weight:** values must be greater than 0 and below 1000 (lb) or 450 (kg). Future dates are blocked.
+- **Setup wizard:** if it's closed mid-way, the choices made so far are kept and `setupDone` stays false, so it reopens at the first unfinished step.
+
+## Testing Strategy
+
+- **Unit tests (Vitest):** examples for the phrases, the warm-up UI state, CSV warm-up and body-weight rows, Spotify `play()` with mocked fetch (404 → devices → transfer; no devices → `needsApp`; 403/401 messages), and setup-wizard step navigation.
+- **Property-based tests (fast-check, at least 100 runs each):** one test per correctness property above. Each is tagged `// Feature: app-update-feedback, Property N: <title>`. Generators cover random sessions (strength, jump, hoops), random log and skip sequences, weights and units, dates, week stats and voice lists.
+- **Browser tests (Playwright, mocked Cognito and API):** run at 390×844 and 375×667 with no scrolling. Covers the guided stretch with a fast clock, warm-up → working set → setup pause → next exercise, the level-up overlay, the unfinished-workout sheet, the setup wizard, and the body-weight log and reminder.
+- **On the iPhone (manual):** Spotify volume stays full except during call-outs, Play starts Spotify when it's idle, there's no shake-to-undo prompt, the voice picker and sample work, and the Lock Screen setup countdown shows.

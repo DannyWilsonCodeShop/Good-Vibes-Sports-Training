@@ -50,14 +50,14 @@ export function WeeklyGoalCard({ data }: { data: AppData }) {
           </strong>
           <span className="link small">Goal</span>
         </div>
-        <div className="week-dots">
+        <div className={`week-dots ${left === 0 ? 'met' : ''}`}>
           {Array.from({ length: Math.max(week.goal, week.count) }, (_, i) => (
             <span key={i} className={i < week.count ? 'on' : ''}>
               {i < week.count ? '✓' : ''}
             </span>
           ))}
         </div>
-        <div className="muted small" style={{ marginTop: 8 }}>
+        <div className={`small ${left === 0 ? 'gold-text' : 'muted'}`} style={{ marginTop: 8 }}>
           {left === 0 ? 'Goal met this week. ' : `${left} to go this week. `}
           {s > 0 ? `${s} week${s === 1 ? '' : 's'} in a row.` : ''}
         </div>

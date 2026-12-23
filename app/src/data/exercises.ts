@@ -169,7 +169,9 @@ export interface StretchStep extends ChecklistStep {
   art: string;
   positions: [string, string];
 }
-export const STRETCH_HOLD_SEC = 20;
+export const STRETCH_READY_SEC = 10;
+export const STRETCH_HOLD_SEC = 30;
+export const STRETCH_SWITCH_SEC = 5;
 export const FULL_BODY_STRETCH: StretchStep[] = [
   { art: 'overhead-arm-pull', name: 'Overhead Arm Pull', detail: 'Reach one arm overhead and pull it with the other hand. Then switch sides.', positions: ['Left side', 'Right side'] },
   { art: 'rear-lunge', name: 'Rear Lunge', detail: 'Step one leg back into a lunge and hold. Then switch legs.', positions: ['Left leg back', 'Right leg back'] },

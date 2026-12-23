@@ -9,6 +9,8 @@ export interface User {
   sub: string;
   email: string;
   name?: string;
+  firstName?: string;
+  lastName?: string;
 }
 
 interface Tokens {
@@ -69,9 +71,29 @@ function saveTokens(t: Tokens | null) {
   else localStorage.removeItem(KEY);
 }
 
+/** Split a full name on whitespace: first word, and the rest as last name. */
+export function splitName(name?: string): { firstName?: string; lastName?: string } {
+  const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
+  return { firstName: parts[0], lastName: parts.slice(1).join(' ') || undefined };
+}
+
+/** Build a User from ID token claims; given_name/family_name win, `name` is the fallback. */
+export function userFromClaims(c: Record<string, unknown>): User {
+  const name = c.name ? String(c.name) : undefined;
+  const split = splitName(name);
+  const given = typeof c.given_name === 'string' ? c.given_name.trim() : '';
+  const family = typeof c.family_name === 'string' ? c.family_name.trim() : '';
+  return {
+    sub: String(c.sub),
+    email: String(c.email ?? ''),
+    name,
+    firstName: given || split.firstName,
+    lastName: family || (given ? undefined : split.lastName),
+  };
+}
+
 function userFrom(t: Tokens): User {
-  const c = decode(t.idToken);
-  return { sub: String(c.sub), email: String(c.email ?? ''), name: c.name ? String(c.name) : undefined };
+  return userFromClaims(decode(t.idToken));
 }
 
 export function currentUser(): User | null {
@@ -102,16 +124,35 @@ export async function signIn(email: string, password: string): Promise<User> {
   return userFrom(t);
 }
 
-export async function signUp(email: string, password: string, name: string): Promise<void> {
+function nameAttributes(firstName: string, lastName: string) {
+  const f = firstName.trim();
+  const l = lastName.trim();
+  const full = [f, l].filter(Boolean).join(' ');
+  return [
+    ...(f ? [{ Name: 'given_name', Value: f }] : []),
+    ...(l ? [{ Name: 'family_name', Value: l }] : []),
+    ...(full ? [{ Name: 'name', Value: full }] : []),
+  ];
+}
+
+export async function signUp(email: string, password: string, firstName: string, lastName: string): Promise<void> {
   await call('SignUp', {
     ClientId: config().userPoolClientId,
     Username: email.trim().toLowerCase(),
     Password: password,
-    UserAttributes: [
-      { Name: 'email', Value: email.trim().toLowerCase() },
-      ...(name.trim() ? [{ Name: 'name', Value: name.trim() }] : []),
-    ],
+    UserAttributes: [{ Name: 'email', Value: email.trim().toLowerCase() }, ...nameAttributes(firstName, lastName)],
   });
+}
+
+/** Save first and last name on the Cognito user, then refresh tokens so the app sees them. */
+export async function updateProfile(firstName: string, lastName: string): Promise<User | null> {
+  await idToken();
+  const t = loadTokens();
+  if (!t) throw new SessionExpired('Not signed in');
+  await call('UpdateUserAttributes', { AccessToken: t.accessToken, UserAttributes: nameAttributes(firstName, lastName) });
+  saveTokens({ ...t, expiresAt: 0 }); // force a refresh for a new ID token with the names
+  await idToken();
+  return currentUser();
 }
 
 export async function confirmSignUp(email: string, code: string): Promise<void> {
