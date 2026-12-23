@@ -145,7 +145,7 @@ Build the field-testing update list in small, testable steps. Pure engine and co
   - [x] 14.4 Check, deploy, sync iOS, commit and push
     - _Requirements: 17.7, 17.8_
 
-- [ ] 15. Home and polish round
+- [x] 15. Home and polish round
   - [x] 15.1 `components/Icons.tsx` outlined SVG icon set; tab bar uses it
     - _Requirements: 18.1_
   - [x] 15.2 Settings: remove the JSON backup export (keep CSV)
@@ -166,7 +166,7 @@ Build the field-testing update list in small, testable steps. Pure engine and co
     - _Requirements: 18.8, 18.1_
   - [x] 15.9 Home layout B (Up next card, Or train tiles, week strip, streak only above zero, trophy to Awards, active workout card, weigh-in row); one screen at both sizes in every state
     - _Requirements: 18.7, 18.9, 18.11, 18.12, 18.1_
-  - [-] 15.10 Check, deploy, sync iOS, commit and push
+  - [x] 15.10 Check, deploy, sync iOS, commit and push
     - _Requirements: 18.12_
 
 ## Notes
