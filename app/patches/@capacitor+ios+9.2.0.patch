@@ -1,0 +1,13 @@
+diff --git a/node_modules/@capacitor/ios/Sources/Capacitor/CapacitorBridge.swift b/node_modules/@capacitor/ios/Sources/Capacitor/CapacitorBridge.swift
+index 30c21c0..c7b9458 100644
+--- a/node_modules/@capacitor/ios/Sources/Capacitor/CapacitorBridge.swift
++++ b/node_modules/@capacitor/ios/Sources/Capacitor/CapacitorBridge.swift
+@@ -287,7 +287,7 @@ open class CapacitorBridge: NSObject, CAPBridgeProtocol {
+             do {
+                 if let pluginJSON = Bundle.main.url(forResource: "capacitor.config", withExtension: "json") {
+                     let pluginData = try Data(contentsOf: pluginJSON)
+-                    var registrationList = try JSONDecoder().decode(RegistrationList.self, from: pluginData)
++                    let registrationList = try JSONDecoder().decode(RegistrationList.self, from: pluginData)
+ 
+                     for plugin in registrationList.packageClassList {
+                         if let pluginClass = NSClassFromString(plugin), pluginClass is CAPPlugin.Type {
