@@ -132,7 +132,7 @@ Build the field-testing update list in small, testable steps. Pure engine and co
   - [x] 12.1 Type check, all tests, browser runs at 390×844 and 375×667 (no scrolling), iOS build
   - [x] 12.2 Deploy the web app and infra, sync iOS, commit and push
 
-- [ ] 14. Streaks and badges
+- [x] 14. Streaks and badges
   - [x] 14.1 `engine/awards.ts`: `dayStreak`, `weekStreak`, `goalStreak`, `BADGES`, `earnedBadges`, `newBadges`, with unit tests for each badge group
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.9_
   - [x] 14.2 Write property tests for streaks and badges
@@ -142,7 +142,7 @@ Build the field-testing update list in small, testable steps. Pure engine and co
     - **Validates: Requirements 17.1, 17.2, 17.3, 17.4, 17.5**
   - [x] 14.3 Home streak row, `screens/Awards.tsx`, Summary "New badge" section and coach line, Progress streak uses `goalStreak`
     - _Requirements: 17.6, 17.7, 17.8_
-  - [-] 14.4 Check, deploy, sync iOS, commit and push
+  - [x] 14.4 Check, deploy, sync iOS, commit and push
     - _Requirements: 17.7, 17.8_
 
 ## Notes
