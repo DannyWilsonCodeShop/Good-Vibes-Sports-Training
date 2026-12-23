@@ -21,8 +21,10 @@ import { Summary } from './screens/Summary';
 import { TrainHome } from './screens/TrainHome';
 import { Wizard } from './screens/Wizard';
 import { beep, setVoice, speak } from './coach/audio';
-import { finishGreeting } from './coach/greeting';
+import { badgeLine, finishGreeting } from './coach/greeting';
 import { weeklyStats } from './engine/weekly';
+import { BADGES, earnedBadges, newBadges } from './engine/awards';
+import { Awards } from './screens/Awards';
 import { saveToHealth } from './health';
 import { cancelRestReminder } from './native';
 import { useAppData } from './store';
@@ -76,7 +78,8 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
   const [tab, setTab] = useState<Tab>('train');
   const [setup, setSetup] = useState<TrainingType | null>(null);
   const [hidden, setHidden] = useState(false);
-  const [summary, setSummary] = useState<{ session: Session; before: Session[] } | null>(null);
+  const [summary, setSummary] = useState<{ session: Session; before: Session[]; newBadgeIds: string[] } | null>(null);
+  const [awardsOpen, setAwardsOpen] = useState(false);
   const [exKey, setExKey] = useState<string | null>(null);
   const [jumpProgressOpen, setJumpProgressOpen] = useState(false);
   const [openSession, setOpenSession] = useState<Session | null>(null);
@@ -102,7 +105,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
   useEffect(() => {
     // Braces matter: newer browsers return a Promise from scrollTo, which React rejects as a cleanup.
     window.scrollTo(0, 0);
-  }, [tab, setup, summary, exKey, openSession, hidden, data.active?.id]);
+  }, [tab, setup, summary, exKey, openSession, awardsOpen, hidden, data.active?.id]);
 
   // `override` is an Open play session already finished by its notes step.
   function finishActive(override?: Session) {
@@ -124,9 +127,15 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
         : { ...finish(a, t), weeklyGoal: data.settings.weeklyGoal, rest: undefined };
     const week = weeklyStats([...data.sessions, done], data.settings.weeklyGoal, new Date(), 1)[0];
     if (data.settings.beeps) beep('done');
-    if (data.settings.voice) speak(finishGreeting(data.firstName, week.count, week.goal));
+    const now = new Date(t);
+    const gained = newBadges(
+      earnedBadges(data.sessions, data.heights, data.bodyWeights, data.settings.unit, now, data.settings.weeklyGoal),
+      earnedBadges([...data.sessions, done], data.heights, data.bodyWeights, data.settings.unit, now, data.settings.weeklyGoal),
+    );
+    const titles = gained.map((id) => BADGES.find((x) => x.id === id)?.title).filter((x): x is string => !!x);
+    if (data.settings.voice) speak([finishGreeting(data.firstName, week.count, week.goal), badgeLine(titles)].filter(Boolean).join(' '));
     if (data.settings.appleHealth) saveToHealth(done);
-    setSummary({ session: done, before: data.sessions });
+    setSummary({ session: done, before: data.sessions, newBadgeIds: gained });
     data.saveSession(done);
     data.setActive(null);
     setSetup(null);
@@ -154,6 +163,8 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
         <ProgressTab data={data} initial="jump" onExercise={setExKey} onSession={setOpenSession} />
       </>
     );
+  } else if (awardsOpen && tab === 'train' && !summary) {
+    screen = <Awards data={data} onBack={() => setAwardsOpen(false)} />;
   } else if (openSession) {
     screen = <SessionDetail data={data} session={openSession} onBack={() => setOpenSession(null)} />;
   } else if (tab === 'train') {
@@ -197,6 +208,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     else if (setup === 'run' && !data.active) screen = <RunSetup data={data} onBack={() => setSetup(null)} />;
     else screen = <TrainHome
         data={data}
+        onAwards={() => setAwardsOpen(true)}
         onSetup={setSetup}
         onResume={() => setHidden(false)}
         onFinish={() => finishActive()}
@@ -231,6 +243,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
               onClick={() => {
                 setTab(id);
                 setOpenSession(null);
+                setAwardsOpen(false);
                 if (id === 'train') setSetup(null);
               }}
             >

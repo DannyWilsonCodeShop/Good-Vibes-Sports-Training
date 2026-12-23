@@ -219,3 +219,30 @@ All new wording follows the app's existing rule: it is a progress-tracking tool,
 8. WHILE Open play runs and the App is in the background, THE App SHALL show the play or break timer on the Lock Screen.
 9. THE App SHALL treat an unfinished Open play session as an Active_Workout, so the Resume, Finish and save, and Discard choices apply to it.
 10. THE App SHALL keep Open play prompts free of health claims and promised results.
+
+### Requirement 17: Streaks and badges
+
+**User Story:** As an athlete, I want to see my streaks and earn badges for milestones, so that I stay consistent and notice what I've done.
+
+#### Acceptance Criteria
+
+1. THE App SHALL show three streaks: a day streak (calendar days in a row with at least one finished workout), a week streak (Monday-to-Sunday weeks in a row with at least one finished workout) and a weekly goal streak (weeks in a row where the weekly goal was met).
+2. THE App SHALL keep a streak alive through the current period until the period ends: the day streak counts today only once a workout is finished today, and is not broken until a full day passes with no workout; the week and weekly goal streaks follow the same rule for the current week.
+3. THE App SHALL show the best (longest) value ever reached for each streak.
+4. THE App SHALL award badges from the user's saved history, in these groups:
+   - Workouts: first workout, 10, 25, 50, 100 and 250 workouts.
+   - Training types: first strength, first plyometrics, first basketball and first run workout; all four types done at least once; first guided cool-down stretch finished.
+   - Day streak: 3, 7, 14 and 30 days.
+   - Week streak: 4, 12, 26 and 52 weeks.
+   - Weekly goal: first goal met; goal met 4 and 12 weeks in a row.
+   - Strength: baseline set (first finished strength workout), first level-up, 10 and 50 level-ups.
+   - Basketball: 5 open play sessions; 10 hours of open play.
+   - Running: run total of 10 and 50 miles (16 and 80 km for kilogram users).
+   - Body weight: weighed in 4 weeks in a row.
+   - Time of day: Early bird (workout started before 7 am), Night owl (workout started at 9 pm or later).
+   - Comeback: a workout after 14 or more days without one.
+5. THE App SHALL record each badge's earned date as the date of the workout or entry that first met it, and SHALL never remove an earned badge when new records are added.
+6. WHEN a finished workout earns one or more new badges, THE App SHALL show them on the Summary screen in gold, and THE Coach SHALL announce them once.
+7. THE App SHALL show the three streaks on Home in one compact row, and SHALL open an Awards screen from it, listing the streaks with their bests and every badge (earned badges in gold with their dates, locked badges muted with what is needed).
+8. THE Awards screen SHALL fit on one phone screen, with the badge list scrolling inside its own area if needed.
+9. THE App SHALL keep streak and badge wording free of health claims and promised results.

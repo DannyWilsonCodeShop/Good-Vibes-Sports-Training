@@ -3,7 +3,7 @@ import type { BodyWeight } from './types';
 import type { Unit } from './weightEngine';
 
 const DAY = 86400_000;
-const dayMs = (iso: string) => Date.parse(`${iso}T12:00:00`);
+const dayMs = (iso: string) => Date.parse(`${iso}T12:00:00Z`); // UTC so DST shifts can't change day spans
 
 /** True when no body-weight entry falls within the 7 days ending on `today` (YYYY-MM-DD). */
 export function needsWeighIn(entries: BodyWeight[], today: string): boolean {

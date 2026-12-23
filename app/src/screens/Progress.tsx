@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { REST_WEEK, TOTAL_WEEKS, weekDays } from '../data/plyometrics';
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { LineChart, Sparkline, WeekBars } from '../components/Charts';
@@ -7,7 +7,8 @@ import { bodyWeightPoints } from '../engine/body';
 import { convert, jumpProgress } from '../engine/session';
 import { BodyWeightSheet } from './BodyWeightSheet';
 import type { Session } from '../engine/types';
-import { streak, weeklyStats } from '../engine/weekly';
+import { allWeeklyStats, goalStreak } from '../engine/awards';
+import { weeklyStats } from '../engine/weekly';
 import { GOALS } from '../engine/weightEngine';
 import { fmtClock, fmtDate, fmtDayShort, fmtMinutes } from '../format';
 import type { AppData } from '../store';
@@ -174,7 +175,7 @@ export function ProgressTab({
   const { sessions, settings } = data;
   const stats = weeklyStats(sessions, settings.weeklyGoal, new Date(), 12);
   const met = stats.filter((s) => s.met).length;
-  const s = streak(stats);
+  const s = useMemo(() => goalStreak(allWeeklyStats(sessions, settings.weeklyGoal, new Date())).current, [sessions, settings.weeklyGoal]);
   const summaries = exerciseSummaries(sessions, settings.unit);
 
   return (

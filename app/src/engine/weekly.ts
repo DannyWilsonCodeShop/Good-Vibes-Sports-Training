@@ -58,5 +58,5 @@ export function streak(stats: WeekStat[]): number {
     else if (i === stats.length - 1) continue; // this week is still in progress
     else break;
   }
-  return n;
+  return n; // same rule as goalStreak().current in awards.ts
 }

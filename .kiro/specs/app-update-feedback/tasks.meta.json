@@ -651,6 +651,11 @@
         "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1797988950418
+      },
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797989050044
       }
     ],
     "9. iPhone native fixes": [
@@ -789,6 +794,76 @@
         "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1797988511975
+      }
+    ],
+    "12. Final checkpoint": [
+      {
+        "executionId": "0b172a95-e14e-4580-b49c-cef03ceb6477",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797989050112
+      }
+    ],
+    "14.1 `engine/awards.ts`: `dayStreak`, `weekStreak`, `goalStreak`, `BADGES`, `earnedBadges`, `newBadges`, with unit tests for each badge group": [
+      {
+        "executionId": "a8e69ab5-290f-4c6e-afad-5065bca75c9d",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797991756109
+      },
+      {
+        "executionId": "a8e69ab5-290f-4c6e-afad-5065bca75c9d",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797991769571
+      },
+      {
+        "executionId": "a8e69ab5-290f-4c6e-afad-5065bca75c9d",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797991862817
+      }
+    ],
+    "14.2 Write property tests for streaks and badges": [
+      {
+        "executionId": "a8e69ab5-290f-4c6e-afad-5065bca75c9d",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797991756162
+      },
+      {
+        "executionId": "a8e69ab5-290f-4c6e-afad-5065bca75c9d",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797991874839
+      },
+      {
+        "executionId": "a8e69ab5-290f-4c6e-afad-5065bca75c9d",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797992204683
+      }
+    ],
+    "14.3 Home streak row, `screens/Awards.tsx`, Summary \"New badge\" section and coach line, Progress streak uses `goalStreak`": [
+      {
+        "executionId": "a8e69ab5-290f-4c6e-afad-5065bca75c9d",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797991756198
+      },
+      {
+        "executionId": "a8e69ab5-290f-4c6e-afad-5065bca75c9d",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797991886484
+      },
+      {
+        "executionId": "a8e69ab5-290f-4c6e-afad-5065bca75c9d",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797992205068
+      }
+    ],
+    "14.4 Check, deploy, sync iOS, commit and push": [
+      {
+        "executionId": "a8e69ab5-290f-4c6e-afad-5065bca75c9d",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797991756258
+      },
+      {
+        "executionId": "a8e69ab5-290f-4c6e-afad-5065bca75c9d",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1797992216599
       }
     ]
   }

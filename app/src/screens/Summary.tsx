@@ -1,3 +1,4 @@
+import { BADGES } from '../engine/awards';
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { bestSet, startFor } from '../engine/session';
 import type { Session, SessionItem } from '../engine/types';
@@ -16,11 +17,12 @@ export function setText(s: Session, it: SessionItem): string {
   return timed ? list : `${list} reps`;
 }
 
-export function Summary({ session, before, weeklyGoal, onDone }: { session: Session; before: Session[]; weeklyGoal: number; onDone: () => void }) {
+export function Summary({ session, before, weeklyGoal, newBadgeIds = [], onDone }: { session: Session; before: Session[]; newBadgeIds?: string[]; weeklyGoal: number; onDone: () => void }) {
   const after = [...before, session];
   const logged = session.items.filter((i) => i.sets.length > 0 && i.tracking !== 'check');
   const levelUps = session.items.filter((i) => i.levelUp);
   const week = weeklyStats(after, weeklyGoal, new Date(), 1)[0];
+  const badges = newBadgeIds.map((id) => BADGES.find((b) => b.id === id)).filter((b) => !!b);
   return (
     <>
       <div className="center" style={{ paddingTop: 10 }}>
@@ -33,6 +35,14 @@ export function Summary({ session, before, weeklyGoal, onDone }: { session: Sess
           {week.count} of {week.goal} workouts this week{week.met ? ' · goal met!' : ''}
         </p>
       </div>
+      {badges.length > 0 && (
+        <div className="new-badges">
+          <div className="caps">New badge</div>
+          {badges.map((b) => (
+            <strong key={b!.id}>★ {b!.title}</strong>
+          ))}
+        </div>
+      )}
       {levelUps.length > 0 && (
         <div className="levelups">
           <div className="caps">Level ups</div>

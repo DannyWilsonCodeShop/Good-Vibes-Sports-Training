@@ -128,9 +128,22 @@ Build the field-testing update list in small, testable steps. Pure engine and co
   - [x] 13.4 CSV row for open play (play and break minutes, focus, notes) with a unit test
     - _Requirements: 16.7_
 
-- [ ] 12. Final checkpoint
+- [x] 12. Final checkpoint
   - [x] 12.1 Type check, all tests, browser runs at 390×844 and 375×667 (no scrolling), iOS build
-  - [-] 12.2 Deploy the web app and infra, sync iOS, commit and push
+  - [x] 12.2 Deploy the web app and infra, sync iOS, commit and push
+
+- [ ] 14. Streaks and badges
+  - [x] 14.1 `engine/awards.ts`: `dayStreak`, `weekStreak`, `goalStreak`, `BADGES`, `earnedBadges`, `newBadges`, with unit tests for each badge group
+    - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.9_
+  - [x] 14.2 Write property tests for streaks and badges
+    - **Property 15: Day streak matches a brute-force count**
+    - **Property 16: Badges are never lost**
+    - **Property 17: Badge thresholds**
+    - **Validates: Requirements 17.1, 17.2, 17.3, 17.4, 17.5**
+  - [x] 14.3 Home streak row, `screens/Awards.tsx`, Summary "New badge" section and coach line, Progress streak uses `goalStreak`
+    - _Requirements: 17.6, 17.7, 17.8_
+  - [-] 14.4 Check, deploy, sync iOS, commit and push
+    - _Requirements: 17.7, 17.8_
 
 ## Notes
 
@@ -150,7 +163,10 @@ Build the field-testing update list in small, testable steps. Pure engine and co
     { "id": 5, "tasks": ["7.2", "13.2", "13.4"] },
     { "id": 6, "tasks": ["13.3"] },
     { "id": 7, "tasks": ["12.1"] },
-    { "id": 8, "tasks": ["12.2"] }
+    { "id": 8, "tasks": ["12.2"] },
+    { "id": 9, "tasks": ["14.1"] },
+    { "id": 10, "tasks": ["14.2", "14.3"] },
+    { "id": 11, "tasks": ["14.4"] }
   ]
 }
 ```

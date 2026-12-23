@@ -176,6 +176,25 @@ The existing queue already moves skipped items to the end, and a second skip dro
 - **Lock Screen:** the Live Activity title is "Open play" counting up, or "Break" counting up while on a break.
 - **Export:** one CSV row per Open play: date, training "Open play", play minutes, break minutes, focus and notes (escaped). The JSON backup includes the session as-is.
 
+### 17. Streaks and badges (Req 17)
+- **Pure module `engine/awards.ts`**, computed from history on each render (memoized). Nothing new is stored, so sync and export are unchanged.
+  ```ts
+  interface Streak { current: number; best: number }
+  dayStreak(sessions, now): Streak     // local calendar days with a finished workout
+  weekStreak(sessions, now): Streak    // weeks from weekStart() with a finished workout
+  goalStreak(stats: WeekStat[]): Streak // reuse weeklyStats(); the current week counts only once met
+  interface BadgeDef { id: string; group: string; title: string; need: string }  // need = "Finish 25 workouts"
+  BADGES: BadgeDef[]
+  earnedBadges(sessions, heights, bodyWeights, unit, now): Map<string, string /* earned ISO date */>
+  newBadges(before, after): string[]   // ids in after but not in before
+  ```
+- **Current-period rule:** if the latest period (today or this week) has no workout yet, the streak is counted up to the previous period, so it doesn't drop to 0 mid-day or mid-week.
+- **Earned dates:** walk finished sessions in time order, keep running counters, and stamp each badge the first time its condition becomes true. Because the walk only adds, a badge can't be lost (Req 17.5). Day, week and goal streak badges use the running streak at each session. Run distance uses `Session.run.distanceM` (or the existing run field) converted to miles or km. Open play hours use `durationSec`. Comeback compares each session's start with the previous finished session.
+- **Types:** strength = `strength`, plyometrics = `jump`, basketball = `hoops` (camp or open play), run = run sessions, recovery = the recovery/stretch type. Use the existing type ids.
+- **Summary:** `finishActive` computes `earnedBadges` before and after the new session. `newBadges` is passed to the Summary, which shows a gold "New badge" section. The coach adds "New badge: X." after the finish greeting, in one utterance.
+- **Home:** a compact row of three gold chips ("5 days", "3 weeks", "2 goals"). A zero streak shows muted. Tapping the row opens `screens/Awards.tsx`.
+- **Awards screen:** the three streaks with current and best, then badges grouped by `group`. Earned badges are gold with the date. Locked badges are muted with `need`. The list scrolls inside its own box; the page itself doesn't scroll. The existing "N-week streak" on Progress uses `goalStreak`.
+
 ## Data Models
 
 ```ts
@@ -255,6 +274,18 @@ New DynamoDB sort key: `BODYWT#<YYYY-MM-DD>#<id>`, already allowed by the server
 ### Property 14: Open play time excludes breaks
 *For any* start time, sequence of non-overlapping breaks and time now ≥ start, `playMs + breakMs` equals the elapsed time, `playMs` never decreases while not on a break, and `playMs` does not change while on a break.
 **Validates: Requirements 16.4, 16.5**
+
+### Property 15: Day streak matches a brute-force count
+*For any* set of finished-workout days and date now, `dayStreak.current` equals the number of consecutive days with a workout ending today (or ending yesterday when today has none), and `best` is the longest run of consecutive workout days and is ≥ `current`.
+**Validates: Requirements 17.1, 17.2, 17.3**
+
+### Property 16: Badges are never lost
+*For any* history and any extra finished session added after it, every badge earned before is still earned with the same earned date, and `newBadges` lists exactly the ids that were added.
+**Validates: Requirements 17.5**
+
+### Property 17: Badge thresholds
+*For any* history, a workout-count badge with threshold n is earned if and only if there are at least n finished workouts, and its earned date is the date of the n-th one.
+**Validates: Requirements 17.4, 17.5**
 
 ## Error Handling
 

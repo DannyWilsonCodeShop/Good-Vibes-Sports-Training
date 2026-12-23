@@ -14,8 +14,9 @@ import { encouragement, greeting } from '../coach/greeting';
 import { needsWeighIn } from '../engine/body';
 import { streak, weeklyStats } from '../engine/weekly';
 import { todayLocal } from '../format';
+import { StreakRow, useStreaks } from './Awards';
 
-export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard }: { data: AppData; onSetup: (t: TrainingType) => void; onResume: () => void; onFinish: () => void; onDiscard: () => void }) {
+export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwards }: { data: AppData; onAwards: () => void; onSetup: (t: TrainingType) => void; onResume: () => void; onFinish: () => void; onDiscard: () => void }) {
   const { sessions, settings, plans, active } = data;
   const last = (t: TrainingType) =>
     sessions.filter((s) => s.type === t && s.finishedAt).sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0];
@@ -28,6 +29,7 @@ export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard }: { da
     { type: 'run', icon: '👟', name: 'Run', sub: 'GPS distance, pace and splits' },
   ];
 
+  const streaks = useStreaks(data);
   const [weighOpen, setWeighOpen] = useState(false);
   const stats = weeklyStats(sessions, settings.weeklyGoal, new Date(), 12);
   const hello = greeting(data.firstName, new Date());
@@ -75,6 +77,7 @@ export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard }: { da
         <div className="gold-text small">{nudge}</div>
         <div className="muted tiny">{fmtDate(new Date().toISOString())}</div>
       </div>
+      <StreakRow streaks={streaks} onOpen={onAwards} />
 
       {weighIn && !active && (
         <div className="card weigh-card row">
