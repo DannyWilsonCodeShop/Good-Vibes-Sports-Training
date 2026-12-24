@@ -175,8 +175,8 @@ Build the field-testing update list in small, testable steps. Pure engine and co
   - [x] 16.2 Check, deploy, sync iOS, commit and push
     - _Requirements: 19.5_
 
-- [ ] 17. Running and open play pictures
-  - [-] 17.1 Add the two pictures to `public/exercises`, single-picture support in `ExerciseArt`, and show them on the Warm up run step, Run setup and Open play screens; check, deploy, sync iOS, commit and push
+- [x] 17. Running and open play pictures
+  - [x] 17.1 Add the two pictures to `public/exercises`, single-picture support in `ExerciseArt`, and show them on the Warm up run step, Run setup and Open play screens; check, deploy, sync iOS, commit and push
     - _Requirements: 20.1, 20.2, 20.3, 20.4_
 
 ## Notes
