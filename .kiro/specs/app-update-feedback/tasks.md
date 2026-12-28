@@ -179,6 +179,21 @@ Build the field-testing update list in small, testable steps. Pure engine and co
   - [x] 17.1 Add the two pictures to `public/exercises`, single-picture support in `ExerciseArt`, and show them on the Warm up run step, Run setup and Open play screens; check, deploy, sync iOS, commit and push
     - _Requirements: 20.1, 20.2, 20.3, 20.4_
 
+- [ ] 18. Calisthenics and mobility
+  - [x] 18.1 `data/calisthenics.ts` (drills, 35 exercises with focus, why, how, tips), the `calisthenics` training type, `engine/calisthenics.ts` session builder and rotation, badges, up next, CSV; unit tests
+    - _Requirements: 21.1, 21.3, 21.4, 21.5, 21.8, 21.9, 21.10, 21.12, 21.13_
+  - [x] 18.2 Write property test for the session builder
+    - **Property 20: Calisthenics session builder**
+    - **Validates: Requirements 21.3, 21.4, 21.5**
+  - [x] 18.3 `components/InfoSheet.tsx`, `screens/CalisthenicsSetup.tsx` with drill cards and "i" info, Home tile and routing
+    - _Requirements: 21.1, 21.2, 21.3, 21.7, 21.9, 21.14_
+  - [x] 18.4 Workout screen: reps dial, cadence badge, exercise "i" info, guided Recovery Drill, missing-picture fallback; Summary and Progress "Cali" list
+    - _Requirements: 21.5, 21.6, 21.7, 21.8, 21.11, 21.13, 21.14_
+  - [x] 18.5 Check that `calisthenics-images.md` matches the exercise art keys in the data file
+    - _Requirements: 21.15_
+  - [-] 18.6 Check, deploy, sync iOS, commit and push
+    - _Requirements: 21.14_
+
 ## Notes
 
 - Property tests use fast-check with at least 100 runs, tagged `// Feature: app-update-feedback, Property N`.
@@ -207,7 +222,11 @@ Build the field-testing update list in small, testable steps. Pure engine and co
     { "id": 15, "tasks": ["15.10"] },
     { "id": 16, "tasks": ["16.1"] },
     { "id": 17, "tasks": ["16.2"] },
-    { "id": 18, "tasks": ["17.1"] }
+    { "id": 18, "tasks": ["17.1"] },
+    { "id": 19, "tasks": ["18.1"] },
+    { "id": 20, "tasks": ["18.2", "18.3", "18.5"] },
+    { "id": 21, "tasks": ["18.4"] },
+    { "id": 22, "tasks": ["18.6"] }
   ]
 }
 ```

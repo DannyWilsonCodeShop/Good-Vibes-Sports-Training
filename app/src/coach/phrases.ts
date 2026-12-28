@@ -3,6 +3,7 @@
  */
 import { JUMP_EXERCISES } from '../data/plyometrics';
 import { HOOPS_SECTIONS } from '../data/basketball';
+import { caliExerciseForKey } from '../data/calisthenics';
 import type { Session } from '../engine/types';
 import { GOALS, type Unit } from '../engine/weightEngine';
 
@@ -37,6 +38,10 @@ export function introPhrase(session: Session, idx: number, weight: number | null
 
   if (it.tracking === 'check') return it.detail ? `${it.name}. ${it.detail.replace(/\.$/, "")}.` : `${it.name}.`;
 
+  if (session.type === 'calisthenics') {
+    const ex = caliExerciseForKey(it.key);
+    return ex ? `${it.name}. ${ex.cadence}.` : `${it.name}.`;
+  }
   if (session.type === 'jump') {
     const each = JUMP_EXERCISES.find((j) => j.key === it.key)?.eachLeg ? ' each leg' : '';
     return `${it.name}. ${setText} ${it.targetReps} reps${each}.`.replace(/\s+/g, ' ').trim();

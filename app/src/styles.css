@@ -81,8 +81,8 @@ button.text-btn { width: 100%; background: none; border: 0; color: var(--muted);
 .badge.done { background: var(--done); color: var(--done-ink); }
 .badge.accent { background: var(--accent-tint); color: var(--accent-text); border: 1px solid var(--accent); }
 
-.segmented { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 8px; }
-.segmented button { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.segmented { display: grid; grid-template-columns: repeat(auto-fit, minmax(46px, 1fr)); gap: 5px; }
+.segmented button { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 2px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .segmented button span { font-size: 0.78rem; color: var(--muted); }
 .segmented button.active { border: 1.5px solid var(--accent); background: var(--accent-tint); }
 .segmented button:disabled { opacity: 0.5; }
@@ -194,6 +194,7 @@ button.text-btn { width: 100%; background: none; border: 0; color: var(--muted);
 .art figure { margin: 0; text-align: center; }
 .art img { width: 100%; max-width: 170px; aspect-ratio: 1; object-fit: contain; display: block; margin: 0 auto; }
 .art figcaption { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b; margin-top: -2px; }
+.art.art-missing { grid-template-columns: 1fr; padding: 14px 8px; text-align: center; font-size: 0.8rem; font-weight: 700; color: #64748b; }
 .art.single { grid-template-columns: 1fr; }
 .art.single img { max-width: 190px; }
 .op .art.single { margin: 10px 0 6px; }
@@ -324,9 +325,9 @@ button.big-secondary { border-radius: 16px; font-weight: 800; }
 .up-name { font-size: 1.9rem; font-weight: 800; line-height: 1.15; margin: 2px 0; }
 .up-start { margin-top: 12px; }
 .train-label { margin: 6px 2px; }
-.train-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
-.home .train-tile { margin: 0; padding: 0; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; color: var(--accent-text); }
-.train-tile span { color: var(--text); font-size: 0.95rem; font-weight: 700; }
+.train-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+.home .train-tile { margin: 0; padding: 12px 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; color: var(--accent-text); }
+.train-tile span { color: var(--text); font-size: 0.74rem; max-width: 100%; font-weight: 700; }
 .home .week-card { padding: 12px 14px; margin-bottom: 0; }
 .week-title { background: none; border: 0; padding: 0; font-weight: 700; text-align: left; }
 .week-streak { display: inline-flex; align-items: center; gap: 4px; color: var(--gold); font-weight: 700; font-size: 0.85rem; }
@@ -347,8 +348,14 @@ button.big-secondary { border-radius: 16px; font-weight: 800; }
   .up-icon svg { width: 60px; height: 60px; }
   .up-start { margin-top: 8px; padding: 10px; }
   .train-label { margin: 2px 2px 4px; }
-  .home .train-tile { aspect-ratio: auto; padding: 8px 0; gap: 4px; }
-  .train-tile svg { width: 36px; height: 36px; }
+  .home .train-tile { padding: 8px 0; gap: 4px; }
+  .train-tile svg { width: 32px; height: 32px; }
+  .cali-card { padding: 7px 12px; margin-bottom: 6px; }
+  .cali-start { padding: 12px; }
+  .cali-card .cali-blurb { font-size: 0.78rem; }
+  .cali-sub { margin-bottom: 4px; }
+  .cali-setup h1 { font-size: 1.6rem; }
+  .cali-setup .back { margin-bottom: 2px; }
   .home .week-card { padding: 8px 12px; }
   .week-strip { margin-top: 6px; }
   .weigh-row { margin-top: 6px; padding-top: 6px; }
@@ -380,3 +387,26 @@ button.big-secondary { border-radius: 16px; font-weight: 800; }
 .levelups { border: 1.5px solid var(--gold); background: var(--gold-tint); border-radius: 16px; padding: 10px 14px; margin-bottom: 10px; color: var(--gold); }
 .levelups-row { display: flex; justify-content: space-between; gap: 10px; padding-top: 4px; }
 .levelups-row strong { color: var(--text); }
+
+/* ---------- info sheet + calisthenics setup ---------- */
+.info-sheet { max-height: 80vh; max-height: 80dvh; overflow-y: auto; }
+.info-section { margin-top: 12px; }
+.info-body { margin: 4px 0 0; line-height: 1.4; }
+.info-list { margin: 4px 0 0; padding-left: 22px; line-height: 1.5; }
+.info-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.info-chip { background: var(--accent-tint); color: var(--accent-text); border-radius: 999px; padding: 3px 10px; font-size: 0.78rem; font-weight: 700; }
+.info-footer { margin: 14px 0 0; }
+button.info-btn { flex: none; width: 28px; height: 28px; min-height: 0; padding: 0; margin: 0; border-radius: 50%; background: transparent; border: 1.5px solid var(--accent-text); color: var(--accent-text); font-weight: 800; font-style: italic; font-family: Georgia, serif; font-size: 0.95rem; line-height: 1; display: grid; place-items: center; }
+.cali-meta { display: flex; justify-content: center; align-items: center; gap: 8px; margin: -4px 0 2px; }
+.cali-meta .badge { margin-left: 0; }
+.segmented button strong { font-size: 0.78rem; }
+.cali-sub { margin: 0 0 10px; }
+.cali-card { display: flex; align-items: center; gap: 10px; padding: 11px 14px; margin-bottom: 8px; cursor: pointer; }
+.cali-text { flex: 1; min-width: 0; }
+.cali-name { font-weight: 800; font-size: 0.98rem; white-space: nowrap; }
+.cali-name .small { font-size: 0.74rem; font-weight: 600; }
+.cali-blurb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cali-check { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-weight: 800; color: var(--accent-ink); box-sizing: border-box; }
+.cali-check.on { background: var(--accent); border-color: var(--accent); }
+.cali-start { margin-top: 6px; }
+.cali-start:disabled { opacity: 0.45; }

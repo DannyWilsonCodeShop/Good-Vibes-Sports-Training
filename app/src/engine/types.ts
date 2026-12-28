@@ -3,7 +3,7 @@ import type { OpenPlay } from './openplay';
 import type { RunData } from './run';
 import type { GoalId, Unit } from './weightEngine';
 
-export type TrainingType = 'strength' | 'jump' | 'hoops' | 'run';
+export type TrainingType = 'strength' | 'jump' | 'hoops' | 'run' | 'calisthenics';
 
 /** How an item is entered in the wizard. */
 export type Tracking = 'weighted' | 'bodyweight' | 'timed' | 'reps' | 'check' | 'seconds' | 'count';

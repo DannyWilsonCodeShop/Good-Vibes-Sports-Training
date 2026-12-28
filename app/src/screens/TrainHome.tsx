@@ -17,8 +17,8 @@ import { dayStreak, weekStreak } from '../engine/awards';
 import { upNext, weekDays } from '../engine/upnext';
 import { FlameIcon, TRAINING_ICON, TrophyIcon } from '../components/Icons';
 
-const ORDER: TrainingType[] = ['strength', 'jump', 'hoops', 'run'];
-const TILE_NAME: Record<TrainingType, string> = { strength: 'Strength', jump: 'Plyometrics', hoops: 'Basketball', run: 'Run' };
+const ORDER: TrainingType[] = ['strength', 'jump', 'hoops', 'run', 'calisthenics'];
+const TILE_NAME: Record<TrainingType, string> = { strength: 'Strength', jump: 'Plyometrics', hoops: 'Basketball', run: 'Run', calisthenics: 'Calisthenics' };
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwards }: { data: AppData; onAwards: () => void; onSetup: (t: TrainingType) => void; onResume: () => void; onFinish: () => void; onDiscard: () => void }) {
@@ -31,6 +31,7 @@ export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwar
     jump: { name: 'Plyometrics', sub: slot ? `Week ${slot.week}, Day ${slot.dayIndex + 1}` : '15-week program complete' },
     hoops: { name: 'Basketball', sub: 'Drills or open play' },
     run: { name: 'Run', sub: 'GPS distance and pace' },
+    calisthenics: { name: 'Calisthenics', sub: 'Bodyweight and mobility' },
   };
   const [weighOpen, setWeighOpen] = useState(false);
   const [goalOpen, setGoalOpen] = useState(false);

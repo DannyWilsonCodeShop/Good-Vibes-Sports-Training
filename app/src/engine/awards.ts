@@ -105,8 +105,9 @@ export const BADGES: BadgeDef[] = [
   b('type-jump', 'Training types', 'First plyometrics', 'Finish a plyometrics workout'),
   b('type-hoops', 'Training types', 'First basketball', 'Finish a basketball workout'),
   b('type-run', 'Training types', 'First run', 'Finish a run'),
-  b('type-recovery', 'Training types', 'First recovery', 'Finish a recovery workout'),
-  b('type-all', 'Training types', 'All five types', 'Finish one of each of the five types'),
+  b('type-calisthenics', 'Training types', 'First calisthenics', 'Finish a calisthenics workout'),
+  b('type-all', 'Training types', 'All four types', 'Finish one of each of the four types'),
+  b('type-five', 'Training types', 'All five types', 'Finish one of each of the five types'),
   b('days-3', 'Day streak', '3 days', 'Work out 3 days in a row'),
   b('days-7', 'Day streak', '7 days', 'Work out 7 days in a row'),
   b('days-14', 'Day streak', '14 days', 'Work out 14 days in a row'),
@@ -180,12 +181,13 @@ export function earnedBadges(
     }
 
     const type = s.type as string;
-    const typeId: Record<string, string> = { strength: 'type-strength', jump: 'type-jump', hoops: 'type-hoops', run: 'type-run', recovery: 'type-recovery' };
+    const typeId: Record<string, string> = { strength: 'type-strength', jump: 'type-jump', hoops: 'type-hoops', run: 'type-run', calisthenics: 'type-calisthenics' };
     if (typeId[type]) {
       types.add(type);
       stamp(typeId[type], date);
     }
-    if (Object.keys(typeId).every((t) => types.has(t))) stamp('type-all', date);
+    if (['strength', 'jump', 'hoops', 'run'].every((t) => types.has(t))) stamp('type-all', date);
+    if (Object.keys(typeId).every((t) => types.has(t))) stamp('type-five', date);
 
     const di = dayIndex(start);
     const wi = weekIndex(start);

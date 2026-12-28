@@ -6,6 +6,8 @@ import { ExerciseArt, artKey } from '../components/ExerciseArt';
 import { SprintTimer } from './SprintTimer';
 import { StretchGuide } from './StretchGuide';
 import { STRETCH_BY_KEY } from '../data/exercises';
+import { CALI_DEFAULT_REPS, CALI_MAX_REPS, caliExerciseForKey } from '../data/calisthenics';
+import { CaliExerciseInfo, InfoButton } from '../components/InfoSheet';
 import { COACHING_KEYS, HOOPS_SECTIONS } from '../data/basketball';
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { JUMP_EXERCISES } from '../data/plyometrics';
@@ -506,9 +508,13 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
   const initialWeight = warm ? warmupWeight(start?.weight ?? null, unit) : (rec?.weight ?? start?.weight ?? null);
   const initialReps = warm
     ? WARMUP_REPS
+    : session.type === 'calisthenics' && item.tracking === 'bodyweight' ? CALI_DEFAULT_REPS
     : item.tracking === 'reps' ? (item.targetReps ?? 0) : weighted || item.tracking === 'bodyweight' ? Math.round((range.min + range.max) / 2) : null;
   const [weight, setWeight] = useState<string>(initialWeight?.toString() ?? '');
   const [reps, setReps] = useState<string>(initialReps?.toString() ?? '');
+  const cali = session.type === 'calisthenics' ? caliExerciseForKey(item.key) : undefined;
+  const caliReps = session.type === 'calisthenics' && item.tracking === 'bodyweight';
+  const [info, setInfo] = useState(false);
 
   // The coach introduces the warm-up set when its step appears (not while a break is running).
   useEffect(() => {
@@ -558,7 +564,7 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
     if (timedEntry && goAt) coach.tone('done');
     onLog(item.tracking === 'check' ? { weight: 0, reps: 1 } : { weight: weighted ? w : 0, reps: value });
   }
-  const bump = (d: number) => setReps(String(Math.max(0, (reps === '' ? value : Number(reps)) + d)));
+  const bump = (d: number) => setReps(String(Math.min(caliReps ? CALI_MAX_REPS : Infinity, Math.max(caliReps ? 1 : 0, (reps === '' ? value : Number(reps)) + d))));
 
   const jumpInfo = JUMP_EXERCISES.find((j) => j.key === item.key);
   const sectionIdx = HOOPS_SECTIONS.findIndex((s) => s.name === item.group);
@@ -581,6 +587,13 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
         {item.name}
         {item.skipped && !item.dropped && <span className="badge accent">Skipped earlier</span>}
       </div>
+      {cali && (
+        <div className="cali-meta">
+          <InfoButton label={`About ${item.name}`} onClick={() => setInfo(true)} />
+          {caliReps && <span className="badge">{cali.cadence}</span>}
+        </div>
+      )}
+      {info && cali && <CaliExerciseInfo ex={cali} onClose={() => setInfo(false)} />}
       {warm && (
         <div className="wiz-sub">
           Warm-up set <span className="badge">doesn't count</span>
@@ -608,7 +621,7 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
         const k = artKey(session, item);
         return k && !resting ? <ExerciseArt key={`art-${k}`} artKey={k} name={item.name} /> : null;
       })()}
-      {item.detail && <p className="note">{item.detail}</p>}
+      {item.detail && !caliReps && <p className="note">{item.detail}</p>}
       {session.type === 'hoops' && !sprint && firstInSection && section?.details && <p className="note accent-text">{section.details.join(' ')}</p>}
       {session.type === 'hoops' && !sprint && firstInSection && <p className="note">{COACHING_KEYS[sectionIdx % COACHING_KEYS.length]}</p>}
 
@@ -676,7 +689,7 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
                 type="number"
                 value={reps}
                 placeholder={timedEntry ? String(liveSec) : '0'}
-                onChange={(e) => setReps(e.target.value)}
+                onChange={(e) => setReps(caliReps && e.target.value !== '' ? String(Math.min(CALI_MAX_REPS, Math.max(0, Number(e.target.value)))) : e.target.value)}
                 aria-label={timedEntry ? 'Seconds' : 'Reps'}
               />
             </div>
@@ -690,6 +703,7 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
             {timedEntry && (goAt ? 'Timing… tap Log when you stop.' : 'Start the timer, or type the seconds.')}
             {item.tracking === 'reps' && `Target ${item.targetReps}${jumpInfo?.eachLeg ? ' per leg' : ''}`}
             {item.tracking === 'count' && 'How many went in'}
+            {caliReps && `1-${CALI_MAX_REPS} reps`}
           </div>
           {isStrength && item.tracking === 'bodyweight' && last && (
             <div className="tip done-text">{last.reps >= range.max ? 'Top of your range' : last.reps < range.min ? 'Under your range' : 'In your range'}</div>
@@ -700,7 +714,7 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
       <div className="wiz-actions">
         {!sprint && (
         <button className="primary big" disabled={!canLog} onClick={log}>
-          {warm ? 'Log warm-up' : item.tracking === 'check' ? (session.type === 'hoops' ? 'Done · next drill' : 'Done') : session.type === 'hoops' ? 'Log it' : 'Log set'}
+          {warm ? 'Log warm-up' : item.tracking === 'check' ? (session.type === 'hoops' ? 'Done · next drill' : 'Done') : session.type === 'hoops' ? 'Log it' : caliReps ? 'Log' : 'Log set'}
         </button>
         )}
         <div className="wiz-secondary">

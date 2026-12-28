@@ -6,7 +6,7 @@ import type { BodyWeight, JumpHeight, Session } from './types';
 import { breakMs, playMs } from './openplay';
 import { GOALS } from './weightEngine';
 
-const TYPE_LABEL = { strength: 'Strength', jump: 'Plyometrics', hoops: 'Basketball', run: 'Run' } as const;
+const TYPE_LABEL = { strength: 'Strength', jump: 'Plyometrics', hoops: 'Basketball', run: 'Run', calisthenics: 'Calisthenics' } as const;
 
 export const CSV_HEADER = [
   'date',

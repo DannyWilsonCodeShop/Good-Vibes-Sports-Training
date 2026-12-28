@@ -13,6 +13,7 @@ import { GOALS } from '../engine/weightEngine';
 import { fmtClock, fmtDate, fmtDayShort, fmtMinutes } from '../format';
 import type { AppData } from '../store';
 import { HeightForm, WeekStrip } from './JumpSetup';
+import { caliTotalReps } from '../engine/calisthenics';
 import { setText } from './Summary';
 import { RunSummary } from '../run/RunSummary';
 import { OpenPlayDetails } from '../components/OpenPlayDetails';
@@ -128,14 +129,14 @@ export function SessionDetail({ data, session, onBack }: { data: AppData; sessio
 
 // ---------------------------------------------------------------- tab
 
-function WorkoutLog({ sessions, onOpen }: { sessions: Session[]; onOpen: (s: Session) => void }) {
+function WorkoutLog({ sessions, onOpen, empty = 'No workouts yet.' }: { sessions: Session[]; onOpen: (s: Session) => void; empty?: string }) {
   const [all, setAll] = useState(false);
   const sorted = sessions.filter((s) => s.finishedAt).sort((a, b) => b.startedAt.localeCompare(a.startedAt));
   const shown = all ? sorted : sorted.slice(0, 6);
   return (
     <>
       <div className="caps section-title">Workouts</div>
-      {sorted.length === 0 && <p className="muted small">No workouts yet.</p>}
+      {sorted.length === 0 && <p className="muted small">{empty}</p>}
       {shown.map((s) => (
         <button key={s.id} className="ex-row" style={{ gridTemplateColumns: '1fr auto 12px' }} onClick={() => onOpen(s)}>
           <span>
@@ -145,7 +146,10 @@ function WorkoutLog({ sessions, onOpen }: { sessions: Session[]; onOpen: (s: Ses
               {s.goal ? ` · ${GOALS[s.goal].label}` : ''}
             </div>
           </span>
-          <span className="muted small">{fmtMinutes(s.durationSec ?? 0)}</span>
+          <span className="muted small">
+            {fmtMinutes(s.durationSec ?? 0)}
+            {s.type === 'calisthenics' ? ` · ${caliTotalReps(s)} reps` : ''}
+          </span>
           <span className="muted">›</span>
         </button>
       ))}
@@ -167,11 +171,11 @@ export function ProgressTab({
   onSession,
 }: {
   data: AppData;
-  initial?: 'strength' | 'jump' | 'hoops' | 'run';
+  initial?: 'strength' | 'jump' | 'hoops' | 'run' | 'calisthenics';
   onExercise: (key: string) => void;
   onSession: (s: Session) => void;
 }) {
-  const [seg, setSeg] = useState<'strength' | 'jump' | 'hoops' | 'run' | 'body'>(initial ?? 'strength');
+  const [seg, setSeg] = useState<'strength' | 'jump' | 'hoops' | 'run' | 'calisthenics' | 'body'>(initial ?? 'strength');
   const { sessions, settings } = data;
   const stats = weeklyStats(sessions, settings.weeklyGoal, new Date(), 12);
   const met = stats.filter((s) => s.met).length;
@@ -202,6 +206,7 @@ export function ProgressTab({
             ['jump', 'Plyo'],
             ['hoops', 'Hoops'],
             ['run', 'Run'],
+            ['calisthenics', 'Cali'],
             ['body', 'Body'],
           ] as const
         ).map(([id, label]) => (
@@ -253,6 +258,8 @@ export function ProgressTab({
           <WorkoutLog sessions={sessionsOf(sessions, 'run')} onOpen={onSession} />
         </>
       )}
+
+      {seg === 'calisthenics' && <WorkoutLog sessions={sessionsOf(sessions, 'calisthenics')} onOpen={onSession} empty="No calisthenics workouts yet." />}
 
       {seg === 'hoops' && (
         <>

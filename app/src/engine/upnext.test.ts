@@ -50,6 +50,10 @@ describe('upNext', () => {
     expect(upNext(s, NOW)).toBe('jump');
   });
 
+  it('suggests calisthenics when it is the most done type', () => {
+    const s = [sess('calisthenics', at(1)), sess('calisthenics', at(2)), sess('run', at(3))];
+    expect(upNext(s, NOW)).toBe('calisthenics');
+  });
   it('counts open play as hoops', () => {
     const s = [sess('run', at(1)), sess('strength', at(2), { mode: 'openplay' }), sess('strength', at(3), { mode: 'openplay' })];
     expect(upNext(s, NOW)).toBe('hoops');

@@ -20,6 +20,12 @@ describe('breakAfterLog', () => {
     expect(breakAfterLog(strength, 1, 2, 90).kind).toBe('none');
     expect(breakAfterLog(strength, 1, -1, 90).kind).toBe('none');
   });
+  it('calisthenics: no rest or setup pause between exercises', () => {
+    const cali = sess('calisthenics', [item('a', 'bodyweight'), item('b', 'bodyweight'), item('c', 'check')]);
+    expect(breakAfterLog(cali, 0, 1, 90).kind).toBe('none');
+    expect(breakAfterLog(cali, 0, 0, 90).kind).toBe('none');
+    expect(breakAfterLog(cali, 1, 2, 90).kind).toBe('none');
+  });
   it('plyometrics: same exercise -> program 120 s, new exercise -> none', () => {
     const jump = sess('jump', [item('a', 'reps'), item('b', 'reps')]);
     expect(breakAfterLog(jump, 0, 0, 90)).toEqual({ kind: 'program', sec: 120 });

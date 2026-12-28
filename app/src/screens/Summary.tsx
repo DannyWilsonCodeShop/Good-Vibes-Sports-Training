@@ -4,6 +4,7 @@ import { bestSet, startFor } from '../engine/session';
 import type { Session, SessionItem } from '../engine/types';
 import { weeklyStats } from '../engine/weekly';
 import { isPersonalRecord } from '../engine/weightEngine';
+import { caliDrillTotals, caliTotalReps } from '../engine/calisthenics';
 import { fmtClock, fmtDate, fmtMinutes } from '../format';
 import { RunSummary } from '../run/RunSummary';
 import { OpenPlayDetails } from '../components/OpenPlayDetails';
@@ -58,7 +59,28 @@ export function Summary({ session, before, weeklyGoal, newBadgeIds = [], onDone 
       )}
       {session.type === 'run' && <RunSummary session={session} />}
       <OpenPlayDetails session={session} />
-      {logged.map((it) => {
+      {session.type === 'calisthenics' && (
+        <>
+          <div className="entry">
+            <div className="row">
+              <strong>Total reps</strong>
+              <strong className="accent-text">{caliTotalReps(session)}</strong>
+            </div>
+          </div>
+          {caliDrillTotals(session).map((r) => (
+            <div key={r.group} className="entry">
+              <div className="row">
+                <strong>{r.group}</strong>
+                <span className="muted small">
+                  {r.done} {r.done === 1 ? 'exercise' : 'exercises'}
+                  {r.reps > 0 ? ` · ${r.reps} reps` : ''}
+                </span>
+              </div>
+            </div>
+          ))}
+        </>
+      )}
+      {(session.type === 'calisthenics' ? [] : logged).map((it) => {
         const weighted = session.type === 'strength' && it.tracking === 'weighted';
         const prev = weighted ? bestSet(before, it.key, session.unit ?? 'lb') : null;
         const pr = weighted && prev && it.sets.some((s) => isPersonalRecord(prev, s));

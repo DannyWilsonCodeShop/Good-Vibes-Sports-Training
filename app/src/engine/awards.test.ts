@@ -83,6 +83,25 @@ describe('badges', () => {
     expect(e.has('type-strength')).toBe(false);
     expect(e.has('type-all')).toBe(false);
   });
+  it('first calisthenics, all four types and all five types', () => {
+    const four = [
+      wk(at(2027, 1, 1), { type: 'strength' }),
+      wk(at(2027, 1, 2), { type: 'jump' }),
+      wk(at(2027, 1, 3), { type: 'hoops' }),
+      wk(at(2027, 1, 4), { type: 'run' }),
+    ];
+    const e4 = earned(four);
+    expect(e4.get('type-all')).toBe('2027-01-04');
+    expect(e4.has('type-five')).toBe(false);
+    expect(e4.has('type-calisthenics')).toBe(false);
+    const e5 = earned([...four, wk(at(2027, 1, 9), { type: 'calisthenics' })]);
+    expect(e5.get('type-calisthenics')).toBe('2027-01-09');
+    expect(e5.get('type-five')).toBe('2027-01-09');
+    expect(e5.get('type-all')).toBe('2027-01-04');
+    const cali = earned([wk(at(2027, 1, 1), { type: 'calisthenics' })]);
+    expect(cali.has('type-five')).toBe(false);
+    expect(cali.get('workouts-1')).toBe('2027-01-01');
+  });
   it('day and week streaks', () => {
     const e = earned(Array.from({ length: 7 }, (_, i) => wk(at(2027, 1, 4 + i))));
     expect(e.get('days-3')).toBe('2027-01-06');

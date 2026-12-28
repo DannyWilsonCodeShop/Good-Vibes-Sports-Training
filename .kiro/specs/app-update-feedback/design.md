@@ -210,6 +210,31 @@ The existing queue already moves skipped items to the end, and a second skip dro
   - The encouragement line and the three-chip streak row are removed from Home. The streaks stay on the Awards screen.
 - **Up next rule (`engine/upnext.ts`):** `upNext(sessions, now): TrainingType` returns the type with the most finished sessions in the last 28 days, ties broken by the most recent, defaulting to `strength`. `weekDays(sessions, now): boolean[7]` gives Monday–Sunday flags for the current week.
 
+### 19. Calisthenics and mobility (Req 21)
+- **Type:** `TrainingType` gains `'calisthenics'`. Every place that switches on the type (Home tiles, `TRAINING_ICON`, `upNext`, history titles, Progress, CSV, awards) gets a case. A new `CalisthenicsIcon` (outlined figure with raised arms) joins `components/Icons.tsx`.
+- **Data (`data/calisthenics.ts`):**
+  ```ts
+  type DrillId = 'prep' | 'cd1' | 'cd2' | 'cd3' | 'recovery'
+  interface CaliExercise { key: string; art: string; name: string; cadence: 'Slow' | 'Moderate'; focus: string[]; why: string; how: string[]; tips: string[] }
+  interface CaliDrill { id: DrillId; name: string; blurb: string; purpose: string; reps: string; exercises: CaliExercise[] }
+  CALI_DRILLS: CaliDrill[]  // order: prep, cd1, cd2, cd3, recovery
+  ```
+  - Content is written in our own words from FM 7-22 chapters 8 and 9 (purposes, counts, check points and the body-segment tables). It describes movement and form only.
+  - Recovery Drill exercises reuse `FULL_BODY_STRETCH` (same keys, same pictures, same guided timing).
+  - `art` is the picture key (`<art>-start.png` and `-end.png`), listed in `calisthenics-images.md`.
+- **Session builder (`engine/calisthenics.ts`):**
+  - `nextConditioning(sessions): 'cd1'|'cd2'|'cd3'` returns the drill after the one used in the latest finished Calisthenics workout (cd1 when none).
+  - `defaultDrills(sessions): DrillId[]` is `['prep', next, 'recovery']`.
+  - `buildCalisthenicsSession(drills: DrillId[], id, now)` orders the chosen drills canonically and creates one item per exercise: Preparation and Conditioning items are `bodyweight`-style reps items (default 5, range 1 to 10) with `key = <drill>:<art>`; Recovery items use the existing stretch check items. Title: "Calisthenics" plus the chosen drill names when fewer than all three groups are selected.
+- **Screens:**
+  - `screens/CalisthenicsSetup.tsx`: Back, title, five drill cards (name, "10 exercises", short blurb, "i" button, a checkmark toggle on the card), Start. Selection state follows `defaultDrills`. A drill card shows a gold-free accent border when selected.
+  - `components/InfoSheet.tsx`: bottom sheet with a title, sections and a Close button; scrolls inside itself; used by the drill info and the exercise info.
+  - In the Wizard, a small "i" button sits beside the exercise name. The step shows the cadence as a badge and a reps dial (existing bodyweight reps control, default 5, max 10). Missing pictures use the existing `ExerciseArt` failure fallback.
+- **Rep default:** 5 repetitions, matching the manual's first phase. The dial goes to 10, matching its second phase. No suggestions or level-ups apply (bodyweight, no weight).
+- **Progress:** a "Cali" segment lists finished Calisthenics workouts (date, drills, duration), reusing the existing workout log list.
+- **Awards:** `type-calisthenics` ("First calisthenics") and `type-five` ("All five types") are added. `type-all` keeps its meaning (strength, plyometrics, basketball, run), so earned badges stay earned.
+- **Export:** items write rows with the reps in the existing reps column, training "Calisthenics".
+
 ## Data Models
 
 ```ts
@@ -309,6 +334,10 @@ New DynamoDB sort key: `BODYWT#<YYYY-MM-DD>#<id>`, already allowed by the server
 ### Property 19: Up next suggestion
 *For any* history and date, `upNext` returns the type with the most finished sessions in the 28 days ending on that date (the most recent on a tie), and `strength` when there are none.
 **Validates: Requirements 18.10**
+
+### Property 20: Calisthenics session builder
+*For any* non-empty selection of drills in any order (with repeats removed), `buildCalisthenicsSession` returns items that are exactly the exercises of the selected drills, each once, ordered by Preparation, Conditioning 1, 2, 3, Recovery and then by each drill's own exercise order; Preparation and Conditioning items start at 5 repetitions; and `nextConditioning` always returns the drill after the latest finished one, cycling cd1, cd2, cd3.
+**Validates: Requirements 21.3, 21.4, 21.5**
 
 ## Error Handling
 

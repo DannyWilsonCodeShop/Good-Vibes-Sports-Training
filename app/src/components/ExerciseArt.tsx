@@ -7,6 +7,8 @@ import type { Session, SessionItem } from '../engine/types';
  */
 export function artKey(session: Session, item: SessionItem): string | null {
   // Warm-up / cool-down steps have a picture only when given an art key (e.g. warmup-run).
+  // Calisthenics keys: `<drill>:<art>` or `<art>~recovery`.
+  if (session.type === 'calisthenics') return item.key.includes('~') ? item.key.split('~')[0] : item.key.split(':').pop()!;
   if (item.tracking === 'check' && session.type !== 'hoops') return /^(warmup|cooldown)-\d+$/.test(item.key) ? null : item.key;
   // The calf-raises pair shows the machine version; the plyometric one is done on a step.
   if (item.key.includes('~')) return item.key.split('~')[0]; // cool-down copies of warm-up stretches
@@ -30,7 +32,12 @@ export function SingleArt({ artKey: key, name, className = '' }: { artKey: strin
 /** Start → end pictures for an exercise, on a light card (the art has light floor shadows). */
 export function ExerciseArt({ artKey: key, name }: { artKey: string; name: string }) {
   const [failed, setFailed] = useState(false);
-  if (failed) return null;
+  if (failed)
+    return (
+      <div className="art art-missing" role="img" aria-label={`${name}: picture not available`}>
+        Picture not available
+      </div>
+    );
   if (SINGLE_ART.has(key)) return <SingleArt artKey={key} name={name} />;
   return (
     <div className="art" role="img" aria-label={`${name}: start and end position`}>

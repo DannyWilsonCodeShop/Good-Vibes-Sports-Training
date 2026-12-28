@@ -9,6 +9,7 @@ import { elapsedSec, simplify } from './engine/run';
 import { RunScreen } from './run/RunScreen';
 import { RunSetup } from './run/RunSetup';
 import { AuthScreen } from './screens/AuthScreen';
+import { CalisthenicsSetup } from './screens/CalisthenicsSetup';
 import { HoopsSetup } from './screens/HoopsSetup';
 import { JumpSetup } from './screens/JumpSetup';
 import { ExerciseProgress, ProgressTab, SessionDetail } from './screens/Progress';
@@ -207,6 +208,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     else if (setup === 'jump' && !data.active) screen = <JumpSetup data={data} onBack={() => setSetup(null)} />;
     else if (setup === 'hoops' && !data.active) screen = <HoopsSetup data={data} onBack={() => setSetup(null)} />;
     else if (setup === 'run' && !data.active) screen = <RunSetup data={data} onBack={() => setSetup(null)} />;
+    else if (setup === 'calisthenics' && !data.active) screen = <CalisthenicsSetup data={data} onBack={() => setSetup(null)} />;
     else screen = <TrainHome
         data={data}
         onAwards={() => setAwardsOpen(true)}

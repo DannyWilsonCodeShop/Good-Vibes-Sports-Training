@@ -288,3 +288,25 @@ All new wording follows the app's existing rule: it is a progress-tracking tool,
 2. THE App SHALL show the basketball game picture (`.agents/mockups/basketball-game.png`) on the Open play focus question and playing screens.
 3. THE App SHALL show these single-scene pictures on their own, without Start and End captions or the arrow.
 4. THE screens with these pictures SHALL still fit on one phone screen at 390×844 and 375×667.
+
+### Requirement 21: Calisthenics and mobility training
+
+**User Story:** As an athlete, I want a fourth training category for bodyweight drills and mobility work, so that I can do the preparation, conditioning and recovery drills from the Army PRT manual (FM 7-22) in the App.
+
+#### Acceptance Criteria
+
+1. THE App SHALL offer "Calisthenics" (calisthenics and mobility) as a fourth training type, next to Strength, Plyometrics, Basketball and Run, on Home, in the Up next suggestion, in history, in Progress and in exports.
+2. WHEN the user taps Calisthenics, THE App SHALL show the drills as selectable cards: Preparation Drill (10 exercises), Conditioning Drill 1 (5), Conditioning Drill 2 (5), Conditioning Drill 3 (10) and Recovery Drill (5).
+3. THE Calisthenics screen SHALL start with Preparation Drill, the next Conditioning Drill in rotation (1, then 2, then 3, then 1) and Recovery Drill selected, and SHALL let the user select or deselect any drill, with at least one selected before Start is enabled.
+4. WHEN the user taps Start, THE App SHALL build one workout from the selected drills in the order Preparation, Conditioning 1, 2, 3, Recovery, with each exercise in the manual's order.
+5. FOR each Preparation and Conditioning exercise, THE Wizard SHALL show the start and end pictures, the name, the cadence (Slow or Moderate) and a repetition counter that starts at 5 and allows 1 to 10, and SHALL log the repetitions done.
+6. THE Wizard SHALL run the Recovery Drill with the existing guided stretch (Requirement 1), and SHALL log each stretch as done.
+7. THE App SHALL show an "i" button on every drill card and on every exercise in the Wizard, and WHEN tapped, THE App SHALL open an info pop-up.
+8. THE exercise info pop-up SHALL show the exercise name, its cadence, the body areas it focuses on, why it is used (its purpose), how it is done (the counts, in order) and form tips, and SHALL close with a Close button or by tapping outside it.
+9. THE drill info pop-up SHALL show what the drill is for, what it contains, how many repetitions to do, and a credit line that the drills are based on U.S. Army FM 7-22.
+10. THE info wording SHALL describe movement skills and form only, and SHALL contain no health claims, medical advice or promised results.
+11. IF an exercise picture is missing, THEN THE App SHALL show the exercise without the picture and SHALL keep the rest of the screen working.
+12. THE App SHALL count a finished Calisthenics workout toward the weekly goal, the day and week streaks and the workout-count badges, and SHALL add a "First calisthenics" badge and an "All five types" badge without changing the existing "All four types" badge or removing any earned badge.
+13. THE App SHALL list finished Calisthenics workouts on Progress, and SHALL write one export row per exercise with its repetitions.
+14. THE Calisthenics screens SHALL fit on one phone screen at 390×844 and 375×667 without scrolling, except for the info pop-up, which MAY scroll inside itself.
+15. THE spec folder SHALL include a list of the pictures to create (`calisthenics-images.md`), with file names, positions and manual pages.
