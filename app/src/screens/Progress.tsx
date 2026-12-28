@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { REST_WEEK, TOTAL_WEEKS, weekDays } from '../data/plyometrics';
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { LineChart, Sparkline, WeekBars } from '../components/Charts';
@@ -17,6 +17,8 @@ import { caliTotalReps } from '../engine/calisthenics';
 import { setText } from './Summary';
 import { RunSummary } from '../run/RunSummary';
 import { OpenPlayDetails } from '../components/OpenPlayDetails';
+import { YogaDetails } from '../components/YogaDetails';
+import { yogaPosesDone } from '../engine/yoga';
 import { distanceIn, paceSec } from '../engine/run';
 
 // ---------------------------------------------------------------- one exercise
@@ -98,7 +100,8 @@ export function SessionDetail({ data, session, onBack }: { data: AppData; sessio
       </p>
       {session.type === 'run' && <RunSummary session={session} />}
       <OpenPlayDetails session={session} />
-      {session.items
+      <YogaDetails session={session} />
+      {(session.type === 'yoga' ? [] : session.items)
         .filter((it) => it.sets.length > 0 || it.activeSec > 0)
         .map((it, i) => (
           <div key={i} className="entry">
@@ -149,6 +152,7 @@ function WorkoutLog({ sessions, onOpen, empty = 'No workouts yet.' }: { sessions
           <span className="muted small">
             {fmtMinutes(s.durationSec ?? 0)}
             {s.type === 'calisthenics' ? ` · ${caliTotalReps(s)} reps` : ''}
+            {s.type === 'yoga' ? ` · ${yogaPosesDone(s)} poses` : ''}
           </span>
           <span className="muted">›</span>
         </button>
@@ -175,7 +179,16 @@ export function ProgressTab({
   onExercise: (key: string) => void;
   onSession: (s: Session) => void;
 }) {
-  const [seg, setSeg] = useState<'strength' | 'jump' | 'hoops' | 'run' | 'calisthenics' | 'body'>(initial ?? 'strength');
+  const [seg, setSeg] = useState<'strength' | 'jump' | 'hoops' | 'run' | 'calisthenics' | 'yoga' | 'body'>(initial ?? 'strength');
+  const chipRow = useRef<HTMLDivElement>(null);
+  // Keep the active chip visible in the sideways-scrolling selector.
+  useEffect(() => {
+    const el = chipRow.current?.querySelector<HTMLElement>('button.active');
+    if (el && chipRow.current) {
+      const row = chipRow.current;
+      row.scrollLeft = Math.max(0, el.offsetLeft - (row.clientWidth - el.offsetWidth) / 2);
+    }
+  }, [seg]);
   const { sessions, settings } = data;
   const stats = weeklyStats(sessions, settings.weeklyGoal, new Date(), 12);
   const met = stats.filter((s) => s.met).length;
@@ -199,7 +212,7 @@ export function ProgressTab({
         </>
       )}
 
-      <div className="segmented" style={{ margin: '8px 0 6px' }}>
+      <div className="segmented chip-row" ref={chipRow} style={{ margin: '8px 0 6px' }}>
         {(
           [
             ['strength', 'Strength'],
@@ -207,6 +220,7 @@ export function ProgressTab({
             ['hoops', 'Hoops'],
             ['run', 'Run'],
             ['calisthenics', 'Cali'],
+            ['yoga', 'Yoga'],
             ['body', 'Body'],
           ] as const
         ).map(([id, label]) => (
@@ -260,6 +274,8 @@ export function ProgressTab({
       )}
 
       {seg === 'calisthenics' && <WorkoutLog sessions={sessionsOf(sessions, 'calisthenics')} onOpen={onSession} empty="No calisthenics workouts yet." />}
+
+      {seg === 'yoga' && <WorkoutLog sessions={sessionsOf(sessions, 'yoga')} onOpen={onSession} empty="No yoga sessions yet." />}
 
       {seg === 'hoops' && (
         <>

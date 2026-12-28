@@ -235,6 +235,57 @@ The existing queue already moves skipped items to the end, and a second skip dro
 - **Awards:** `type-calisthenics` ("First calisthenics") and `type-five` ("All five types") are added. `type-all` keeps its meaning (strength, plyometrics, basketball, run), so earned badges stay earned.
 - **Export:** items write rows with the reps in the existing reps column, training "Calisthenics".
 
+### 20. Yoga (Req 22)
+- **Source of the flows:** the Full flow follows the block order described in Req 22.16 (supplied by the user as a written outline). Pose names are the traditional ones; all text is our own wording, and the app does not use any program's name or branding. The outline gives hold times only for the three balance poses (about 30 seconds per side), so every other hold time is a typical class hold chosen to reach the target lengths. All holds live in one file so they can be changed in one place; a code comment says so.
+- **Type:** `TrainingType` gains `'yoga'`; `YogaIcon` joins `components/Icons.tsx` and `TRAINING_ICON`.
+- **Data (`data/yoga.ts`):**
+  ```ts
+  interface YogaPose { key: string; art: string; name: string; mirror: boolean; focus: string[]; why: string; how: string[]; tips: string[] }
+  interface YogaStep { pose: string; seconds: number; sides: 1 | 2 }   // seconds = hold per side
+  YOGA_POSES: YogaPose[]       // the 46 poses in calisthenics-images.md (art key = file name without .png)
+  FULL_FLOW: YogaStep[]        // 87 to 93 minutes
+  SHORT_FLOW: YogaStep[]       // 28 to 32 minutes, every pose also in FULL_FLOW
+  YOGA_MOVE_SEC = 4            // time to move into a pose
+  YOGA_SWITCH_SEC = 4          // time to switch sides
+  ```
+  Full flow blocks (target 87 to 93 minutes): warm-up and sun salutations (about 8 minutes); twelve standing sequences with a vinyasa between each (about 44 minutes: each pose 30 to 45 seconds per side, vinyasa poses 5 to 10 seconds each); three balance poses at 30 seconds per side (about 4 minutes with transitions); floor work (about 20 minutes); core circuit of seven moves at 30 to 45 seconds each (about 5 minutes); closing with happy baby, child's pose, a 5-minute corpse pose and three Oms (about 9 minutes). The subagent chooses the exact poses per sequence from the Req 22.16 list and tunes the holds to hit the target. Short flow blocks (target 28 to 32 minutes): warm-up (4 minutes), four standing sequences with vinyasas (12), two balance poses (2), floor section (5), three-move core circuit (2), closing with a 3-minute corpse pose and three Oms (4).
+- **Timeline (`engine/yoga.ts`, pure):**
+  - `stepSeconds(step)` = move + hold + (sides = 2 ? switch + hold : 0).
+  - `flowSeconds(flow)` = sum of `stepSeconds`.
+  - `yogaAt(flow, t)` returns `{ index, phase: 'move'|'hold1'|'switch'|'hold2'|'done', left, side: 1|2, remaining }`, where `left` is the whole seconds left in the phase (ceiling) and `remaining` the whole seconds left in the flow. `t` is the elapsed flow time in seconds.
+  - `buildYogaSession(kind: 'full'|'short', id, now)`: a `Session` with `type: 'yoga'`, `mode: 'yoga'`, `yoga: { kind, startedAt, pausedMs, pausedAt?, skippedMs }` and one check item per step (key `yoga:<index>:<pose>`).
+  - `elapsedMs(yoga, now)` = `(pausedAt ?? now) - startedAt - pausedMs + skippedMs`, so it survives reloads and backgrounding. `skipPose` adds the rest of the current step to `skippedMs`. `pause`/`resume` set `pausedAt` and add to `pausedMs`.
+  - On finish: `finishedAt`, `durationSec` (elapsed time), items before the current step are marked done.
+- **Screens:**
+  - `screens/YogaSetup.tsx`: two equal cards, "Full flow" and "Short flow" (pose count, length, `InfoButton` with what the flow contains), Start. No suggested option.
+  - `screens/YogaPlayer.tsx`: the pose picture (single picture, mirrored with CSS `scaleX(-1)` on the second side when `pose.mirror`), name, side label, large countdown, next pose, remaining time, Pause/Resume, Skip pose, `InfoButton`. Tick each second from the clock. Coach: name and side at `move`, "Switch sides." at `switch`, countdown beeps for the last 3 seconds of a hold when beeps are on, a closing line at the end. Lock Screen uses the Live Activity bridge with the pose name and hold countdown. Keeps the screen awake like Open play. Missing picture uses the single-picture fallback.
+  - Summary and Progress: Yoga session shows the flow, time and poses done. Progress gets a "Yoga" view; the view selector becomes a sideways-scrolling chip row for seven views (Req 23.7).
+- **Pictures:** `SingleArt` accepts any key starting with `yoga-` (file `public/exercises/<key>.png`).
+- **Awards:** `type-yoga` ("First yoga"), `yoga-full` ("Full flow", finish the Full flow once) and `type-six` ("All six types"). `type-all` and `type-five` keep their meaning.
+- **Export:** one row per Yoga session (training "Yoga", workout = flow name, workout minutes = time spent, focus = poses completed).
+
+### 21. Home with six equal types and the fixed Calisthenics workout (Req 23, 24)
+- **Home (`screens/TrainHome.tsx`), wheel layout (approved mock "B · Wheel"):** header (logo, greeting, trophy), the slim week card, then the wheel (`components/TypeWheel.tsx`). The fixed order is Strength, Plyometrics, Calisthenics, Yoga, Basketball, Run. `upNext` and its tests (Property 19) are removed because Home no longer suggests a workout; `weekDays` stays.
+- **Wheel math (`engine/wheel.ts`, pure):** `wheelStep(index, delta, n)` = `((index + delta) % n + n) % n`; `wheelOffset(i, center, n)` = the signed distance from the centre, in the range `-floor(n/2)` to `ceil(n/2) - 1` (for six types: -3 to 2); `wheelSlot(offset)` maps offsets -2 to 2 to a position on the arc (x, y, scale, opacity) and offset -3 to a hidden slot.
+- **`TypeWheel` behaviour:**
+  - **Photo cards (Req 23.9, 23.10):** each item is a rounded landscape card (16:9, radius 18 px) showing its photo from `public/categories/<file>.webp` with `object-fit: cover` and a per-type focal point (`object-position`) so the athlete stays in frame (the photos put the athlete right of centre: strength about 66% across, plyometrics 72%, calisthenics 75%, yoga 66%, basketball 68%, run 72%; verify in the browser and adjust). Photo files: strength → `strength-training.webp`, jump → `plyometrics.webp`, calisthenics → `calisthenics.webp`, yoga → `yoga.webp`, hoops → `basketball.webp`, run → `outdoor-run.webp`. The centre card is about 270×152 at 390 wide (about 220×124 at 375×667), the ±1 cards about 60% of that, the ±2 cards about 46%, with lower opacity farther out. Each card has a small round icon badge (outlined type icon on a dark translucent circle) in its top-left corner. The centre card shows the name (24 px, bold, white) and the status line (13 px) over a bottom gradient (`linear-gradient(transparent, rgba(0,0,0,.72))`). A failed photo (`onError`) renders the accent-tint card with the large outlined icon instead.
+  - Items sit on a shallow arc: centre scale 1, offset ±1 scale about 0.62, offset ±2 scale about 0.48, with lower opacity farther out. A dashed arc line is drawn behind them.
+  - Pointer events (touch and mouse) on the wheel area: dragging moves the items continuously; on release the wheel glides by the drag velocity and snaps to the nearest type (a CSS transition of about 250 ms; instant when `prefers-reduced-motion`). A drag of less than 6 px counts as a tap.
+  - Tapping a side item turns the wheel to it. Tapping the centre icon or the Open button calls `onOpen(type)`. Previous and Next are visually hidden buttons with aria-labels "Previous type" and "Next type", plus left and right arrow keys when the wheel has focus. The centre card has `aria-live="polite"` text so a screen reader announces the selected type.
+  - Dots below show the position (one per type, the selected one larger and lavender). The wheel's index is kept in a module-level variable so it survives leaving and returning to Home within a session, and starts at 0 on launch.
+- **Active workout:** the active card (Resume, Finish and save, Discard) replaces the week card. Opening a type from the wheel shows the existing sheet. The weigh-in row only shows in the week card.
+- **Status lines:** Strength "<day> next", Plyometrics "Week W, Day D" (or "15-week program complete"), Calisthenics "Conditioning N next", Yoga "Full or short flow", Basketball "Drills or open play", Run "GPS distance and pace".
+- **Fit:** the wheel area is about 300 px tall at 390×844 and about 250 px at 375×667 (centre icon 80 px and 56 px, status text one line); under `max-height: 700px` the week card and spacing shrink so everything fits without scrolling.
+- **Calisthenics (`screens/CalisthenicsSetup.tsx`):** becomes a "Today" screen: Back, title, subtitle "Today's workout", three fixed rows (Preparation Drill, Conditioning Drill N with "next in rotation", Recovery Drill), each with exercise count, one line on what it is for and an `InfoButton`, then Start, which calls `buildCalisthenicsSession(defaultDrills(sessions), ...)`. No selection state.
+
+### 22. Warm cream light theme (Req 25)
+- **Palette:** `theme.ts` `PALETTE` and the `:root` variables in `styles.css` change together. New values: `bg #fbf5ea`, `card #ffffff`, `line #eadfc9`, `text #241b3a`, `muted #6f6553`, `accent #7d27bd`, `accentText #6a1fa3`, `accentTint #f1e7fa`, `done #eb8121` (fills, dots), `doneText #a8530a`, `gold #d6b481` (fills, borders), `goldText #8a6414`, `goldTint #f5ead6`, `chip #241b3a`. `--gold` text uses are switched to `--gold-text`; `--done` text uses are switched to `--done-text`; text on `--accent` buttons stays white; text on an orange button is `--text`.
+- **Contrast:** Property 13 (palette text contrast) is updated to the new pairs: text, muted, accentText, doneText and goldText against bg, card and their tints, plus white on accent and text on done. Every pair must be at least 4.5.
+- **Logo chip:** the logo image sits in a `.logo-chip` (dark `--chip` background, rounded 10 px, 6 px by 10 px padding) on Home, sign-in, Setup_Wizard and Settings. The Intro animation lands on the `img` inside the chip. The launch screen storyboard and `.intro` background stay dark.
+- **Native and web shell:** `Info.plist` status bar style becomes dark content (`UIStatusBarStyleDarkContent`), `capacitor.config.ts` `backgroundColor` becomes `#fbf5ea`, `index.html` `theme-color` and the web manifest `theme_color` and `background_color` become `#fbf5ea`. The widget and Live Activity palette in Swift is unchanged.
+- **Charts, overlays and sheets:** chart lines and fills use variables; the dark translucent overlay behind sheets stays `rgba` black; the level-up banner and badge chips use `--gold-tint` with `--gold-text`; badge "locked" state uses `--muted` on `--card`; shadows are soft and use a purple-tinted `rgba`.
+- **Pictures:** exercise art already sits on a light `.art` card; yoga and open play pictures use the same card. Transparent pictures stay on white cards.
+
 ## Data Models
 
 ```ts
@@ -338,6 +389,14 @@ New DynamoDB sort key: `BODYWT#<YYYY-MM-DD>#<id>`, already allowed by the server
 ### Property 20: Calisthenics session builder
 *For any* non-empty selection of drills in any order (with repeats removed), `buildCalisthenicsSession` returns items that are exactly the exercises of the selected drills, each once, ordered by Preparation, Conditioning 1, 2, 3, Recovery and then by each drill's own exercise order; Preparation and Conditioning items start at 5 repetitions; and `nextConditioning` always returns the drill after the latest finished one, cycling cd1, cd2, cd3.
 **Validates: Requirements 21.3, 21.4, 21.5**
+
+### Property 21: Yoga timeline
+*For any* flow of steps (seconds ≥ 1, sides 1 or 2) and any elapsed time t ≥ 0, `yogaAt` returns an index that never decreases as t increases, returns `done` exactly when t ≥ `flowSeconds(flow)`, returns `left` equal to the ceiling of the seconds left in the current phase, and the sum of the phase lengths over all steps equals `flowSeconds(flow)`; and `elapsedMs` does not change while paused and never decreases over time.
+**Validates: Requirements 22.7, 22.10**
+
+### Property 22: Wheel position
+*For any* index i in 0..n-1 (n ≥ 2) and any whole number of steps k, `wheelStep` returns an index in 0..n-1, `wheelStep(wheelStep(i, k, n), -k, n)` equals i, `n` steps in either direction return to i, and for every centre c the offsets `wheelOffset(j, c, n)` over j = 0..n-1 are all different, include exactly one 0, and each lies between `-floor(n/2)` and `ceil(n/2) - 1`.
+**Validates: Requirements 23.1, 23.3**
 
 ## Error Handling
 

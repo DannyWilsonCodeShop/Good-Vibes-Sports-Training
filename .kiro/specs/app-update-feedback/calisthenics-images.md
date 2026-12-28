@@ -1,4 +1,8 @@
-# Calisthenics & Mobility: images to create
+# Images to create: Calisthenics & Mobility, and Yoga
+
+Both parts are finished: the 56 Calisthenics pictures and the 46 Yoga pictures were delivered (`VYBE_Army_Preparation_and_Conditioning_Drills.zip` and `VYBE_Yoga_Pose_Assets.zip`) and are installed in `app/public/exercises/`. The tables stay as the reference for what each picture should show.
+
+Note from the Yoga artwork README: the first side was drawn facing right where possible, but a few one-legged poses may show the raised leg or the standing leg as the "side" cue. Check the left and right cues on the device and tell me which poses need the side label swapped.
 
 Source: U.S. Army FM 7-22 (`FM 7-22.pdf`). The "Manual page" column is the page whose illustration shows the movement. Follow that illustration for the pose.
 
@@ -79,3 +83,93 @@ Optional: the Preparation Drill's rear lunge steps back and returns, while the e
 ## Total
 
 28 new exercises × 2 positions = **56 images**.
+
+---
+
+# Yoga: 46 pictures to create
+
+Yoga holds are static, so each pose is **one picture**, not a start and end pair.
+
+## Style
+
+- 320 × 320 px PNG, transparent background, same character and clothing as the other exercise art (dark-haired man, purple T-shirt, dark gray shorts). Bare feet are fine for floor and standing poses.
+- File name: `yoga-<name>.png` in `app/public/exercises/` (for example `yoga-warrior-2.png`).
+- Show the whole body, large, filling most of the frame, with a subtle floor shadow. Keep the ground line about the same height in every picture so they feel consistent when the app moves from pose to pose.
+- Choose the camera angle that shows the pose best (side, front or three-quarter). Keep it the same for poses that follow each other when possible.
+- **Mirror column:** `Yes` means the pose is done on both sides. Draw the **first side** (right leg forward, right arm up, or twisting to the right). The app flips the picture left to right for the second side, so please keep the picture free of text and logos.
+- Until a picture exists, the app shows the pose name and info without the picture.
+
+## Warm-up and sun salutation (12)
+
+| Key | Pose | What to show | Mirror |
+| --- | --- | --- | --- |
+| `yoga-easy-seat` | Easy Seat | Sitting cross-legged, tall spine, hands resting on the knees (also used for the closing Oms) | No |
+| `yoga-childs-pose` | Child's Pose | Kneeling, hips back toward the heels, forehead down, arms stretched forward | No |
+| `yoga-cat` | Cat | On hands and knees, back rounded up, chin toward the chest | No |
+| `yoga-cow` | Cow | On hands and knees, belly lowered, chest and gaze lifted | No |
+| `yoga-mountain` | Mountain | Standing tall, feet together, arms at the sides, palms forward | No |
+| `yoga-upward-salute` | Upward Salute | Standing, arms reaching overhead with palms together, gentle lift of the chest | No |
+| `yoga-forward-fold` | Standing Forward Fold | Standing, folded forward from the hips, hands toward the floor, head hanging | No |
+| `yoga-halfway-lift` | Halfway Lift | Standing, hands on shins, back flat, chest lifted, gaze forward | No |
+| `yoga-plank` | Plank | Straight line from head to heels, arms straight under the shoulders | No |
+| `yoga-low-plank` | Low Plank | Same line, elbows bent by the ribs, body hovering just above the floor | No |
+| `yoga-upward-dog` | Upward-Facing Dog | Chest lifted, arms straight, thighs off the floor, tops of the feet down | No |
+| `yoga-downward-dog` | Downward-Facing Dog | Inverted V, hips high, heels reaching down, head between the arms | No |
+
+## Standing sequences (14)
+
+| Key | Pose | What to show | Mirror |
+| --- | --- | --- | --- |
+| `yoga-low-lunge` | Runner's Pose (low lunge) | Front knee bent over the ankle, back knee off the floor, hands on the floor beside the front foot | Yes |
+| `yoga-high-lunge` | Crescent Pose (high lunge) | Front knee bent, back leg straight and strong, arms reaching overhead | Yes |
+| `yoga-warrior-1` | Warrior I | Front knee bent, back foot angled, hips facing forward, arms overhead | Yes |
+| `yoga-warrior-2` | Warrior II | Wide stance, front knee bent, arms out level to the sides, gaze over the front hand | Yes |
+| `yoga-reverse-warrior` | Reverse Warrior | From Warrior II, back arm slides down the back leg, front arm reaches up and back | Yes |
+| `yoga-triangle` | Triangle | Wide straight-leg stance, torso long over the front leg, lower hand down, upper arm reaching up | Yes |
+| `yoga-revolved-triangle` | Revolved Triangle | Narrower stance, torso folded over the front leg and twisted, opposite hand down, other arm up | Yes |
+| `yoga-chair` | Chair | Feet together, knees bent and hips back as if sitting, arms overhead | No |
+| `yoga-revolved-chair` | Chair with prayer twist | Chair pose, palms together at the chest, torso twisted so one elbow is outside the opposite knee | Yes |
+| `yoga-side-angle` | Extended Side Angle | Wide lunge, forearm or hand down inside the front foot, top arm reaching over the ear | Yes |
+| `yoga-side-plank` | Side Plank | Supported on one hand and the edge of one foot, body in a straight line, top arm reaching up | Yes |
+| `yoga-warrior-3` | Warrior III | Standing on one leg, torso and back leg in a straight line parallel to the floor, arms forward | Yes |
+| `yoga-standing-splits` | Standing Splits | Standing on one leg, folded forward with hands on the floor, other leg lifted high behind | Yes |
+| `yoga-half-moon` | Half Moon | Standing on one leg, one hand down, torso open to the side, top leg lifted level, top arm reaching up | Yes |
+
+## Balance (3)
+
+| Key | Pose | What to show | Mirror |
+| --- | --- | --- | --- |
+| `yoga-tree` | Tree | Standing on one leg, other foot on the inner thigh or calf, palms together at the chest | Yes |
+| `yoga-dancer` | Royal Dancer | Standing on one leg, other foot lifted behind and held with the same-side hand, other arm forward, leaning forward | Yes |
+| `yoga-standing-leg-extension` | Standing Leg Extension | Standing on one leg, other leg extended forward and held by the foot or big toe, back tall | Yes |
+
+## Floor work (9)
+
+| Key | Pose | What to show | Mirror |
+| --- | --- | --- | --- |
+| `yoga-crane` | Crane (crow) | Balancing on the hands, knees resting on the upper arms, feet off the floor | No |
+| `yoga-seated-twist` | Seated Twist | Sitting tall, one knee bent and crossed over the other leg, torso twisted toward the bent knee | Yes |
+| `yoga-frog` | Frog | On forearms or hands, knees wide apart, hips back, inner thighs stretching | No |
+| `yoga-bridge` | Bridge | Lying on the back, knees bent, hips lifted, arms along the floor | No |
+| `yoga-plow` | Plow | Lying on the back, legs lifted over the head, toes on the floor behind, arms along the floor | No |
+| `yoga-shoulder-stand` | Shoulder Stand | Lying on the back, legs straight up, hands supporting the lower back | No |
+| `yoga-table` | Table | Seated, hands behind, hips lifted so the torso and thighs are level, feet flat | No |
+| `yoga-bound-angle` | Cobbler (bound angle) | Sitting tall, soles of the feet together, knees dropped out to the sides | No |
+| `yoga-seated-forward-fold` | Seated Forward Fold | Sitting with legs straight forward, folded from the hips toward the feet | No |
+
+## Core circuit and closing (8)
+
+| Key | Pose | What to show | Mirror |
+| --- | --- | --- | --- |
+| `yoga-touch-the-sky` | Touch the Sky | Lying on the back, legs straight up, arms reaching toward the ceiling, shoulders lifted | No |
+| `yoga-boat` | Boat | Sitting, torso leaning back, legs lifted straight in a V, arms forward | No |
+| `yoga-half-boat` | Half Boat | Sitting, torso leaning back, knees bent with shins level, arms forward | No |
+| `yoga-scissor-legs` | Scissor Legs | Lying on the back, head and shoulders lifted, one leg low and one leg high | No |
+| `yoga-torso-twist-1` | Torso Twist Hold 1 | Half boat with the torso rotated to one side, hands together at the chest | Yes |
+| `yoga-torso-twist-2` | Torso Twist Hold 2 | Boat with the legs lifted and the torso rotated to one side, hands together at the chest | Yes |
+| `yoga-happy-baby` | Happy Baby | Lying on the back, knees bent toward the armpits, hands holding the feet | No |
+| `yoga-corpse` | Corpse Pose | Lying flat on the back, arms at the sides with palms up, relaxed | No |
+
+## Total
+
+12 + 14 + 3 + 9 + 8 = **46 pictures**. The Child's Pose, Easy Seat and other repeats are reused wherever the flow returns to them, so no extra pictures are needed.

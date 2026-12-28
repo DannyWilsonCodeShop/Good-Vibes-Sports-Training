@@ -3,7 +3,7 @@ import type { OpenPlay } from './openplay';
 import type { RunData } from './run';
 import type { GoalId, Unit } from './weightEngine';
 
-export type TrainingType = 'strength' | 'jump' | 'hoops' | 'run' | 'calisthenics';
+export type TrainingType = 'strength' | 'jump' | 'hoops' | 'run' | 'calisthenics' | 'yoga';
 
 /** How an item is entered in the wizard. */
 export type Tracking = 'weighted' | 'bodyweight' | 'timed' | 'reps' | 'check' | 'seconds' | 'count';
@@ -47,6 +47,19 @@ export interface SessionItem {
   levelUp?: { from: number; to: number };
 }
 
+/** Clock of a running yoga flow. Elapsed = (pausedAt ?? now) - startedAt - pausedMs + skippedMs. */
+export interface YogaState {
+  kind: 'full' | 'short';
+  /** Epoch ms. */
+  startedAt: number;
+  pausedMs: number;
+  /** Epoch ms while paused. */
+  pausedAt?: number;
+  /** Seconds skipped by "Skip pose", in ms. */
+  skippedMs: number;
+  /** Step indices skipped with "Skip pose" (missing on older sessions = none). */
+  skipped?: number[];
+}
 export interface Session {
   id: string;
   type: TrainingType;
@@ -75,8 +88,10 @@ export interface Session {
   /** A running break between sets/exercises: ends at `until` (epoch ms). */
   rest?: { until: number; total: number; program?: boolean; setup?: boolean };
   /** Basketball open play (no checklist): timer with breaks. */
-  mode?: 'openplay';
+  mode?: 'openplay' | 'yoga';
   openPlay?: OpenPlay;
+  /** Yoga flow clock (see engine/yoga.ts). */
+  yoga?: YogaState;
 }
 
 export interface BodyWeight {

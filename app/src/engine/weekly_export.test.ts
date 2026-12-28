@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CSV_HEADER, recordsCsv } from './export';
+import { buildYogaSession, finishYogaSession, flowFor, skipPose, yogaPosesDone } from './yoga';
 import type { Session } from './types';
 import { streak, weekStart, weeklyStats } from './weekly';
 
@@ -77,6 +78,27 @@ describe('recordsCsv', () => {
     expect(lines.some((l) => l.includes('"Dips, weighted ""x"""') && l.endsWith('skipped,,,,'))).toBe(true);
     expect(lines[4]).toContain('2027-01-19,,Plyometrics,Vertical jump');
     expect(lines[4]).toContain('24.5,inches');
+  });
+
+  it('writes one row per yoga session', () => {
+    const s = buildYogaSession('short', 'y1', new Date(2027, 0, 18, 10).getTime());
+    const done = { ...finishYogaSession({ ...s, yoga: { ...s.yoga!, skippedMs: 0 } }, new Date(2027, 0, 18, 10, 20).getTime()) };
+    const lines = recordsCsv([done], []).trim().split('\r\n');
+    expect(lines).toHaveLength(2);
+    const cols = lines[1].split(',');
+    expect(cols.slice(0, 4)).toEqual(['2027-01-18', '10:00', 'Yoga', 'Short flow']);
+    expect(cols[16]).toBe('20');
+    expect(cols[20]).toMatch(/^\d+ poses$/);
+  });
+  it('yoga row counts only completed poses and time spent', () => {
+    const t0 = new Date(2027, 0, 18, 10).getTime();
+    const s = buildYogaSession('short', 'y2', t0);
+    const y = skipPose(s.yoga!, flowFor('short'), t0 + 1000);
+    const done = finishYogaSession({ ...s, yoga: y }, t0 + 10 * 60000 - 0);
+    const cols = recordsCsv([done], []).trim().split('\r\n')[1].split(',');
+    expect(cols[16]).toBe('10'); // wall-clock minutes; the skipped jump is not added
+    expect(cols[20]).toBe(`${yogaPosesDone(done)} poses`);
+    expect(yogaPosesDone(done)).toBeLessThan(done.items.length);
   });
 
   const bench = (warmup?: { weight: number; reps: number; at: string }) => ({

@@ -64,6 +64,12 @@ export const CalisthenicsIcon = make(
     <path d="M12 7v7M4 4l5 4h6l5-4M9 21l3-7 3 7" />
   </>,
 );
+export const YogaIcon = make(
+  <>
+    <circle cx="12" cy="5" r="2" />
+    <path d="M12 7.5V13M7.5 11.5L12 10l4.5 1.5M4.5 19c2.5-3.5 12.5-3.5 15 0M4.5 19l7.5-5 7.5 5" />
+  </>,
+);
 export const FlameIcon = make(
   <path d="M12 3c1 4 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2.8 1.6-4 2.2-6 .9 1 1.8 1.8 2.8 2 .2-2-.6-4.4 0-6.5z" />,
 );
@@ -81,4 +87,5 @@ export const TRAINING_ICON: Record<TrainingType, Icon> = {
   hoops: BasketballIcon,
   run: RunIcon,
   calisthenics: CalisthenicsIcon,
+  yoga: YogaIcon,
 };

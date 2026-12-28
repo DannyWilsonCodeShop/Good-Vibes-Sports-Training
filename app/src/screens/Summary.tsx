@@ -8,6 +8,7 @@ import { caliDrillTotals, caliTotalReps } from '../engine/calisthenics';
 import { fmtClock, fmtDate, fmtMinutes } from '../format';
 import { RunSummary } from '../run/RunSummary';
 import { OpenPlayDetails } from '../components/OpenPlayDetails';
+import { YogaDetails } from '../components/YogaDetails';
 
 export function setText(s: Session, it: SessionItem): string {
   if (it.tracking === 'check') return it.sets.length ? 'Done' : '';
@@ -59,6 +60,7 @@ export function Summary({ session, before, weeklyGoal, newBadgeIds = [], onDone 
       )}
       {session.type === 'run' && <RunSummary session={session} />}
       <OpenPlayDetails session={session} />
+      <YogaDetails session={session} />
       {session.type === 'calisthenics' && (
         <>
           <div className="entry">
@@ -80,7 +82,7 @@ export function Summary({ session, before, weeklyGoal, newBadgeIds = [], onDone 
           ))}
         </>
       )}
-      {(session.type === 'calisthenics' ? [] : logged).map((it) => {
+      {(session.type === 'calisthenics' || session.type === 'yoga' ? [] : logged).map((it) => {
         const weighted = session.type === 'strength' && it.tracking === 'weighted';
         const prev = weighted ? bestSet(before, it.key, session.unit ?? 'lb') : null;
         const pr = weighted && prev && it.sets.some((s) => isPersonalRecord(prev, s));

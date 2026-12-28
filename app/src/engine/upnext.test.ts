@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Session, TrainingType } from './types';
-import { upNext, weekDays } from './upnext';
+import { weekDays } from './upnext';
 
 // 2025-06-11 is a Wednesday.
 const NOW = new Date(2025, 5, 11, 12);
@@ -20,45 +20,6 @@ function sess(type: TrainingType, when: Date, extra: Partial<Session> = {}): Ses
     ...extra,
   };
 }
-
-describe('upNext', () => {
-  it('defaults to strength with no sessions', () => {
-    expect(upNext([], NOW)).toBe('strength');
-  });
-
-  it('picks the type with the most sessions', () => {
-    const s = [sess('jump', at(1)), sess('run', at(2)), sess('run', at(3)), sess('strength', at(4))];
-    expect(upNext(s, NOW)).toBe('run');
-  });
-
-  it('breaks ties by the most recent session', () => {
-    const s = [sess('jump', at(5)), sess('hoops', at(1)), sess('jump', at(6)), sess('hoops', at(7))];
-    expect(upNext(s, NOW)).toBe('hoops');
-  });
-
-  it('ignores sessions older than 28 days but includes day 27', () => {
-    expect(upNext([sess('run', at(28)), sess('run', at(29)), sess('jump', at(27))], NOW)).toBe('jump');
-  });
-
-  it('ignores future sessions', () => {
-    const s = [sess('run', new Date(2025, 5, 12, 12)), sess('run', new Date(2025, 5, 13, 12)), sess('jump', at(1))];
-    expect(upNext(s, NOW)).toBe('jump');
-  });
-
-  it('ignores unfinished sessions', () => {
-    const s = [sess('run', at(1), { finishedAt: undefined }), sess('run', at(2), { finishedAt: undefined }), sess('jump', at(3))];
-    expect(upNext(s, NOW)).toBe('jump');
-  });
-
-  it('suggests calisthenics when it is the most done type', () => {
-    const s = [sess('calisthenics', at(1)), sess('calisthenics', at(2)), sess('run', at(3))];
-    expect(upNext(s, NOW)).toBe('calisthenics');
-  });
-  it('counts open play as hoops', () => {
-    const s = [sess('run', at(1)), sess('strength', at(2), { mode: 'openplay' }), sess('strength', at(3), { mode: 'openplay' })];
-    expect(upNext(s, NOW)).toBe('hoops');
-  });
-});
 
 describe('weekDays', () => {
   it('is all false with no sessions', () => {

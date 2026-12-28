@@ -6,7 +6,7 @@ import type { BodyWeight, JumpHeight, Session } from './types';
 import { breakMs, playMs } from './openplay';
 import { GOALS } from './weightEngine';
 
-const TYPE_LABEL = { strength: 'Strength', jump: 'Plyometrics', hoops: 'Basketball', run: 'Run', calisthenics: 'Calisthenics' } as const;
+const TYPE_LABEL = { strength: 'Strength', jump: 'Plyometrics', hoops: 'Basketball', run: 'Run', calisthenics: 'Calisthenics', yoga: 'Yoga' } as const;
 
 export const CSV_HEADER = [
   'date',
@@ -71,6 +71,13 @@ export function recordsCsv(sessions: Session[], heights: JumpHeight[], bodyWeigh
       rows.push(
         [date, time, 'Open play', s.title, '', '', '', '', '', '', '', '', '', '', s.startedAt, s.finishedAt ?? '', minutes, 'done', mins(playMs(op, stop)), mins(breakMs(op, stop)), op.focus ?? '', op.notes ?? ''].map(cell),
       );
+      continue;
+    }
+    if (s.type === 'yoga') {
+      const { date, time } = local(s.startedAt);
+      const flow = s.yoga?.kind === 'short' ? 'Short flow' : 'Full flow';
+      const poses = s.items.filter((it) => it.sets.length > 0).length;
+      rows.push([date, time, 'Yoga', flow, '', '', '', '', '', '', '', '', '', '', s.startedAt, s.finishedAt ?? '', minutes, 'done', '', '', `${poses} poses`, ''].map(cell));
       continue;
     }
     if (s.type === 'run' && s.runData) {

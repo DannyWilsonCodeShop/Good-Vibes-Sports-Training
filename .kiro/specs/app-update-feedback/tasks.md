@@ -194,6 +194,38 @@ Build the field-testing update list in small, testable steps. Pure engine and co
   - [x] 18.6 Check, deploy, sync iOS, commit and push
     - _Requirements: 21.14_
 
+- [x] 19. Yoga
+  - [x] 19.1 `data/yoga.ts` (46 poses with info, `FULL_FLOW` about 90 min, `SHORT_FLOW` about 30 min), the `yoga` training type and icon, `engine/yoga.ts` (`stepSeconds`, `flowSeconds`, `yogaAt`, `buildYogaSession`, pause, skip, `elapsedMs`), badges, export; unit tests
+    - _Requirements: 22.1, 22.3, 22.4, 22.5, 22.10, 22.11, 22.13, 22.14, 22.16, 22.17, 22.18_
+  - [x] 19.2 Write property test for the yoga timeline
+    - **Property 21: Yoga timeline**
+    - **Validates: Requirements 22.7, 22.10**
+  - [x] 19.3 `screens/YogaSetup.tsx` (Full flow and Short flow cards with "i"), `SingleArt` support for `yoga-` pictures, App routing
+    - _Requirements: 22.2, 22.12, 22.15_
+  - [x] 19.4 `screens/YogaPlayer.tsx` (picture, side, countdown, next pose, pause, skip, "i", coach cues, Lock Screen), Summary, Progress "Yoga" view with a scrolling view selector
+    - _Requirements: 22.6, 22.7, 22.8, 22.9, 22.10, 22.11, 22.12, 22.13, 23.7_
+  - [x] 19.5 Skipped poses: time spent excludes skipped time, and skipped poses are not counted as completed (Summary, Progress, export, badges)
+    - _Requirements: 22.13, 22.14_
+
+- [ ] 20. Home with six equal types, and fixed Calisthenics workout
+  - [x] 20.1 Calisthenics "Today" screen: Preparation, next Conditioning, Recovery, no selection, "i" on each row
+    - _Requirements: 24.1, 24.2, 24.3, 24.4, 24.5, 24.6_
+  - [x] 20.2 Home wheel with photo cards: `engine/wheel.ts`, `components/TypeWheel.tsx` (photo cards from `public/categories`, drag, glide and snap, tap, Previous and Next, keys, dots, reduced motion, photo fallback), slim week card, active workout card replaces the week card; remove `upNext` and its tests
+    - _Requirements: 23.1, 23.2, 23.3, 23.4, 23.5, 23.6, 23.8, 23.9, 23.10_
+  - [x] 20.3 Write property test for the wheel position
+    - **Property 22: Wheel position**
+    - **Validates: Requirements 23.1, 23.3**
+  - [-] 20.4 Check, deploy, sync iOS, commit and push
+    - _Requirements: 23.8, 24.6_
+
+- [ ] 21. Warm cream light theme
+  - [~] 21.1 New palette in `theme.ts` and `styles.css` variables, logo chip, status bar, web theme color, manifest and web view background; update the palette contrast test
+    - _Requirements: 25.1, 25.2, 25.3, 25.4, 25.5, 25.6, 25.7, 25.8_
+  - [~] 21.2 Visual pass on every screen at both phone sizes: fix text on gold and orange, badges, charts, overlays, sheets, tab bar, wizard, awards, yoga, calisthenics and open play; no layout changes
+    - _Requirements: 25.3, 25.8, 25.9_
+  - [~] 21.3 Check, deploy, sync iOS, commit and push
+    - _Requirements: 25.9_
+
 ## Notes
 
 - Property tests use fast-check with at least 100 runs, tagged `// Feature: app-update-feedback, Property N`.
@@ -226,7 +258,16 @@ Build the field-testing update list in small, testable steps. Pure engine and co
     { "id": 19, "tasks": ["18.1"] },
     { "id": 20, "tasks": ["18.2", "18.3", "18.5"] },
     { "id": 21, "tasks": ["18.4"] },
-    { "id": 22, "tasks": ["18.6"] }
+    { "id": 22, "tasks": ["18.6"] },
+    { "id": 23, "tasks": ["19.1"] },
+    { "id": 24, "tasks": ["19.2", "19.3", "20.1"] },
+    { "id": 25, "tasks": ["19.4"] },
+    { "id": 26, "tasks": ["20.2", "19.5"] },
+    { "id": 27, "tasks": ["20.3"] },
+    { "id": 28, "tasks": ["20.4"] },
+    { "id": 29, "tasks": ["21.1"] },
+    { "id": 30, "tasks": ["21.2"] },
+    { "id": 31, "tasks": ["21.3"] }
   ]
 }
 ```

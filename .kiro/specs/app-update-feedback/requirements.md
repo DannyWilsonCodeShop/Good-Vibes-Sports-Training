@@ -261,8 +261,8 @@ All new wording follows the app's existing rule: it is a progress-tracking tool,
 6. IF Tessa is not available on the device, THEN THE App SHALL use the first available voice from that list, and IF none of them is available, THEN THE App SHALL use the device default voice.
 7. THE Home screen SHALL show a streak only when it is above zero, with a clear label such as "5-day streak", and SHALL never show "0 days", "0 weeks" or "0 goals".
 8. WHEN the user taps Basketball, THE App SHALL show two equal choices: "Skill development drills" (the existing camp routine) and "Open play".
-9. THE Home screen SHALL use the "Up next" layout: a greeting, a large card for the suggested next workout with a Start button, three smaller tiles for the other training types, a week strip showing the days with a finished workout this week and the weekly goal count, and a trophy button that opens Awards.
-10. THE suggested next workout SHALL be the training type the user finished most often in the last 28 days (the most recent one on a tie), or Strength when there is none.
+9. (Superseded by Requirement 23.) THE Home screen SHALL show a greeting, a slim week strip with the weekly goal count, and a trophy button that opens Awards.
+10. (Removed by Requirement 23: the Home screen no longer suggests a workout.)
 11. WHILE a workout is unfinished, THE Home screen SHALL replace the Up next card with the unfinished workout's Resume, Finish and save, and Discard choices.
 12. THE Home screen SHALL fit on one phone screen at 390×844 and 375×667 in every state, including the weekly weigh-in reminder.
 
@@ -296,8 +296,8 @@ All new wording follows the app's existing rule: it is a progress-tracking tool,
 #### Acceptance Criteria
 
 1. THE App SHALL offer "Calisthenics" (calisthenics and mobility) as a fourth training type, next to Strength, Plyometrics, Basketball and Run, on Home, in the Up next suggestion, in history, in Progress and in exports.
-2. WHEN the user taps Calisthenics, THE App SHALL show the drills as selectable cards: Preparation Drill (10 exercises), Conditioning Drill 1 (5), Conditioning Drill 2 (5), Conditioning Drill 3 (10) and Recovery Drill (5).
-3. THE Calisthenics screen SHALL start with Preparation Drill, the next Conditioning Drill in rotation (1, then 2, then 3, then 1) and Recovery Drill selected, and SHALL let the user select or deselect any drill, with at least one selected before Start is enabled.
+2. (Superseded by Requirement 24.) WHEN the user taps Calisthenics, THE App SHALL show today's workout instead of a list of drills to choose from.
+3. (Superseded by Requirement 24.) THE Calisthenics workout SHALL always be Preparation Drill, the next Conditioning Drill in rotation (1, then 2, then 3, then 1) and Recovery Drill.
 4. WHEN the user taps Start, THE App SHALL build one workout from the selected drills in the order Preparation, Conditioning 1, 2, 3, Recovery, with each exercise in the manual's order.
 5. FOR each Preparation and Conditioning exercise, THE Wizard SHALL show the start and end pictures, the name, the cadence (Slow or Moderate) and a repetition counter that starts at 5 and allows 1 to 10, and SHALL log the repetitions done.
 6. THE Wizard SHALL run the Recovery Drill with the existing guided stretch (Requirement 1), and SHALL log each stretch as done.
@@ -310,3 +310,76 @@ All new wording follows the app's existing rule: it is a progress-tracking tool,
 13. THE App SHALL list finished Calisthenics workouts on Progress, and SHALL write one export row per exercise with its repetitions.
 14. THE Calisthenics screens SHALL fit on one phone screen at 390×844 and 375×667 without scrolling, except for the info pop-up, which MAY scroll inside itself.
 15. THE spec folder SHALL include a list of the pictures to create (`calisthenics-images.md`), with file names, positions and manual pages.
+
+### Requirement 22: Yoga
+
+**User Story:** As an athlete, I want a guided yoga flow, in a full-length and a short version, so that I can follow a timed sequence of poses without watching a video.
+
+#### Acceptance Criteria
+
+1. THE App SHALL offer "Yoga" as a sixth training type on Home, in history, in Progress and in exports.
+2. WHEN the user taps Yoga, THE App SHALL show two equal choices, "Full flow" (about 90 minutes) and "Short flow" (about 30 minutes), each with its pose count, its length and an "i" button that explains what the flow contains.
+3. THE Full flow SHALL last between 87 and 93 minutes, and THE Short flow SHALL last between 28 and 32 minutes, counting every hold, side switch and transition.
+4. THE flows SHALL be defined in one data file, with each step giving the pose, the hold time in seconds and whether the pose is done on one or two sides, so that the order and hold times can be edited in one place.
+5. EVERY pose in the Short flow SHALL also appear in the Full flow.
+6. WHILE a flow runs, THE App SHALL show the pose picture, the pose name, the side ("Right side", "Left side"), a countdown for the current hold, the next pose, the time remaining in the flow, a Pause or Resume button, a Skip pose button and an "i" button, on one phone screen without scrolling.
+7. WHEN a pose has two sides, THE App SHALL hold the first side, show a short switch cue, and hold the second side, showing the pose picture mirrored for the second side where the pose is asymmetric.
+8. THE Coach SHALL say the pose name and side when each pose starts, SHALL say "Switch sides" at a switch, and SHALL play the existing countdown beeps for the last 3 seconds of each hold when beeps are on.
+9. WHILE a flow runs and the App is in the background, THE App SHALL keep the flow's time running from the clock, and SHALL show the current pose and countdown on the Lock Screen.
+10. WHEN the user pauses, THE App SHALL freeze the flow clock until the user resumes, and THE flow SHALL survive an app reload and appear as the Active_Workout.
+11. THE App SHALL show an "i" pop-up for every pose with the pose name, the body areas it focuses on, why it is used, how it is done and form tips, using wording about movement and form only, with no health claims, medical advice or promised results.
+12. IF a pose picture is missing, THEN THE App SHALL show the pose without the picture and SHALL keep the flow running.
+13. WHEN the user finishes a flow, THE App SHALL save the session with its date, the flow chosen, the time spent (not counting paused time or the time of skipped poses) and the number of poses completed (not counting skipped poses), count it toward the weekly goal, the streaks and the workout-count badges, show it on Progress and write one export row for it.
+14. THE App SHALL add the badges "First yoga" and "Full flow" (finish the Full flow once) and "All six types", without changing the existing type badges or removing any earned badge.
+15. THE spec folder's image list SHALL include every yoga pose picture with its file name and what it shows.
+16. THE Full flow SHALL follow this order: (a) a short warm-up of standing stretches and sun salutations; (b) twelve standing sequences, each separated by a vinyasa (plank, low plank, upward-facing dog, downward-facing dog), covering the lunge and warrior series (runner's pose, crescent, Warrior I, Warrior II, reverse warrior), triangles and twists (triangle, revolved triangle, chair with a prayer twist, extended side angle), and the balance transitions (side plank, Warrior III into standing splits, half moon); (c) three single-leg balance poses held about 30 seconds per side (tree, dancer, standing leg extension); (d) floor work (crane, seated twist, cat, frog, bridge, plow, shoulder stand, table, cobbler, seated forward fold); (e) a seven-move core circuit (touch the sky, boat, half boat, scissor legs, and two torso twist holds); and (f) a closing of happy baby, child's pose, a corpse pose of about 5 minutes and three closing Oms.
+17. THE Short flow SHALL follow the same order with fewer sequences: the warm-up, four standing sequences with vinyasas, two balance poses, a shorter floor section, a three-move core circuit and the closing.
+18. THE Full flow's closing Oms SHALL be shown as a timed step with the text "Om, three times" over the easy seat picture, and THE Coach SHALL say "Three closing Oms" when it starts.
+
+### Requirement 23: Home with six equal workout types
+
+**User Story:** As a user, I want every workout type to get the same weight on Home, so that I choose what to do instead of being pushed to one.
+
+#### Acceptance Criteria
+
+1. THE Home screen SHALL show the six training types on a wheel: the selected type large in the centre and two types on each side along an arc, smaller, with the wheel looping endlessly in the fixed order Strength, Plyometrics, Calisthenics, Yoga, Basketball, Run.
+2. THE selected type SHALL show its outlined icon, its name, one short line of status (for example "Push Day next", "Week 3, Day 2", "Conditioning 2 next", "Full or short flow", "Drills or open play", "GPS distance and pace") and an Open button, and WHEN the user taps the Open button or the centre icon, THE App SHALL open that type's start screen.
+3. THE user SHALL be able to turn the wheel by dragging or swiping sideways (with a short glide that snaps to a type), by tapping a type on the arc, or by using Previous and Next buttons that have accessible labels, and THE Home screen SHALL show dots for the position.
+3a. THE wheel SHALL NOT highlight, enlarge or reorder any type based on the user's history, and SHALL start on Strength at each app launch and keep its position while the app stays open.
+3b. WHERE the device is set to reduce motion, THE wheel SHALL snap without animation.
+4. ABOVE the groups, THE Home screen SHALL show the logo, the greeting, the trophy button that opens Awards and one slim week card with the weekly goal count, a streak line when a streak is above zero, and the Monday-to-Sunday dots.
+5. WHILE a workout is unfinished, THE Home screen SHALL show the unfinished workout's card with Resume, Finish and save, and Discard in place of the week card, and opening any type from the wheel SHALL show the existing "Workout in progress" sheet.
+6. WHEN the weekly weigh-in is due and no workout is unfinished, THE week card SHALL include the weigh-in row.
+7. THE Progress screen SHALL show a view selector for all seven views (Strength, Plyometrics, Basketball, Run, Calisthenics, Yoga, Body) with no label cut off at 375 px wide, scrolling sideways inside the selector if needed.
+8. THE Home screen SHALL fit on one phone screen at 390×844 and 375×667 in every state.
+9. EACH type on the wheel SHALL be shown as a rounded landscape photo card using its picture from `public/categories` (`strength-training`, `plyometrics`, `calisthenics`, `yoga`, `basketball`, `outdoor-run`), cropped so the athlete stays in frame, with the outlined type icon as a small badge on the card; the selected card SHALL be the largest and SHALL show the type name and status line over a dark gradient at its bottom edge, and THE cards on the arc SHALL be smaller and dimmer.
+10. IF a type's photo fails to load, THEN THE wheel SHALL show that type's outlined icon on an accent-tint card in its place and SHALL keep working.
+
+### Requirement 24: Calisthenics as one fixed daily workout
+
+**User Story:** As an athlete, I want Calisthenics to give me today's workout without asking me to choose drills, so that I can start right away.
+
+#### Acceptance Criteria
+
+1. WHEN the user taps Calisthenics, THE App SHALL show today's workout as three fixed rows, Preparation Drill, the next Conditioning Drill and Recovery Drill, with a Start button, and SHALL NOT offer any way to select or deselect drills.
+2. THE next Conditioning Drill SHALL rotate Conditioning Drill 1, 2, 3, 1 and so on, advancing after each finished Calisthenics workout.
+3. EACH row SHALL show the drill name, its exercise count, a short line saying what it is for, and an "i" button that opens the drill info pop-up.
+4. THE Conditioning row SHALL say which drill is next in the rotation (for example "Conditioning Drill 2, next in rotation").
+5. WHEN the user taps Start, THE App SHALL build the workout in the order Preparation, Conditioning, Recovery, and THE rest of the workout SHALL work as in Requirement 21.
+6. THE Calisthenics screen SHALL fit on one phone screen at 390×844 and 375×667 without scrolling.
+
+### Requirement 25: Warm cream light theme
+
+**User Story:** As a user, I want a lighter, brighter look, so that the App feels fresh and is easy to read in daylight.
+
+#### Acceptance Criteria
+
+1. THE App SHALL use a light theme ("warm cream") on every screen, replacing the dark base colors of Requirement 14 while keeping the brand colors #7d27bd, #d2b7e6, #eb8121 and #d6b481.
+2. THE Palette SHALL be: background #fbf5ea, cards and the tab bar white, lines #eadfc9, main text #241b3a, muted text #6f6553, accent #7d27bd (buttons, white text on it), accent text #6a1fa3, accent tint #f1e7fa, orange #eb8121 for fills and dots with #a8530a for orange text, gold #d6b481 for fills and borders with #8a6414 for gold text and #f5ead6 as the gold tint.
+3. EVERY text and background pair in the Palette SHALL have a contrast ratio of at least 4.5:1 for normal text.
+4. THE App SHALL show the vintage varsity logo (which has cream strokes made for dark backgrounds) inside a dark chip (#241b3a) wherever it sits on a light surface (Home, sign-in, Setup_Wizard, Settings), so that it stays readable.
+5. THE launch screen and the intro animation SHALL stay dark, and THE intro logo SHALL land on the logo chip on the first screen after the intro.
+6. THE iPhone status bar style, the web theme color, the web manifest colors and the web view background SHALL match the light theme.
+7. THE Lock Screen timer and Live Activity colors SHALL stay as they are, because the system draws them on its own background.
+8. THE exercise, yoga and open play pictures SHALL stay readable on the new backgrounds, and THE App SHALL NOT use hard-coded hex colors in `.tsx` files.
+9. THE theme change SHALL NOT change any layout, so every screen that fit on one phone screen still fits at 390×844 and 375×667.

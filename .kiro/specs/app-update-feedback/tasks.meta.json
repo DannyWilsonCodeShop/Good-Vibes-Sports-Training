@@ -11,6 +11,14 @@
     "18.2 Write property test for the session builder": {
       "status": "passed",
       "lastRunTimestamp": 1798474547910
+    },
+    "19.2 Write property test for the yoga timeline": {
+      "status": "passed",
+      "lastRunTimestamp": 1798483349311
+    },
+    "20.3 Write property test for the wheel position": {
+      "status": "passed",
+      "lastRunTimestamp": 1798485522445
     }
   },
   "executionHistory": {
@@ -1240,6 +1248,358 @@
         "executionId": "05b94025-fb0f-43e1-bbe2-855accfcf12e",
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798476650649
+      }
+    ],
+    "19.1 `data/yoga.ts` (46 poses with info, `FULL_FLOW` about 90 min, `SHORT_FLOW` about 30 min), the `yoga` training type and icon, `engine/yoga.ts` (`stepSeconds`, `flowSeconds`, `yogaAt`, `buildYogaSession`, pause, skip, `elapsedMs`), badges, export; unit tests": [
+      {
+        "executionId": "0436357c-6e91-4160-b6fc-1b7ff6b79462",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798482663874
+      },
+      {
+        "executionId": "0436357c-6e91-4160-b6fc-1b7ff6b79462",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798482685383
+      },
+      {
+        "executionId": "e0fcefbe-35dc-450a-b63b-01f4f9752e0c",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798482782771
+      },
+      {
+        "executionId": "6648acd8-258d-4d2c-ad8f-bbc7d0aeca83",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798482856948
+      },
+      {
+        "executionId": "6648acd8-258d-4d2c-ad8f-bbc7d0aeca83",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798482871933
+      },
+      {
+        "executionId": "4bce22c6-86a1-40d0-b95b-71b2cc98ad50",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798482957523
+      },
+      {
+        "executionId": "34603889-04df-402b-af9e-dadfa12765f7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798483070398
+      },
+      {
+        "executionId": "34603889-04df-402b-af9e-dadfa12765f7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798483085833
+      },
+      {
+        "executionId": "34603889-04df-402b-af9e-dadfa12765f7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798483320467
+      }
+    ],
+    "19.2 Write property test for the yoga timeline": [
+      {
+        "executionId": "0436357c-6e91-4160-b6fc-1b7ff6b79462",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798482663933
+      },
+      {
+        "executionId": "6648acd8-258d-4d2c-ad8f-bbc7d0aeca83",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798482856995
+      },
+      {
+        "executionId": "34603889-04df-402b-af9e-dadfa12765f7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798483070457
+      },
+      {
+        "executionId": "34603889-04df-402b-af9e-dadfa12765f7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798483326710
+      },
+      {
+        "executionId": "34603889-04df-402b-af9e-dadfa12765f7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798483459839
+      }
+    ],
+    "19.3 `screens/YogaSetup.tsx` (Full flow and Short flow cards with \"i\"), `SingleArt` support for `yoga-` pictures, App routing": [
+      {
+        "executionId": "0436357c-6e91-4160-b6fc-1b7ff6b79462",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798482663962
+      },
+      {
+        "executionId": "6648acd8-258d-4d2c-ad8f-bbc7d0aeca83",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798482857045
+      },
+      {
+        "executionId": "34603889-04df-402b-af9e-dadfa12765f7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798483070574
+      },
+      {
+        "executionId": "34603889-04df-402b-af9e-dadfa12765f7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798483341068
+      },
+      {
+        "executionId": "34603889-04df-402b-af9e-dadfa12765f7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798483460724
+      }
+    ],
+    "19.4 `screens/YogaPlayer.tsx` (picture, side, countdown, next pose, pause, skip, \"i\", coach cues, Lock Screen), Summary, Progress \"Yoga\" view with a scrolling view selector": [
+      {
+        "executionId": "0436357c-6e91-4160-b6fc-1b7ff6b79462",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798482663995
+      },
+      {
+        "executionId": "6648acd8-258d-4d2c-ad8f-bbc7d0aeca83",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798482857078
+      },
+      {
+        "executionId": "34603889-04df-402b-af9e-dadfa12765f7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798483070623
+      },
+      {
+        "executionId": "34603889-04df-402b-af9e-dadfa12765f7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798483478856
+      },
+      {
+        "executionId": "e4b7040e-dbeb-4b6f-b804-e3cea26e00d7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798484099261
+      },
+      {
+        "executionId": "e4b7040e-dbeb-4b6f-b804-e3cea26e00d7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798484182505
+      }
+    ],
+    "20.1 Calisthenics \"Today\" screen: Preparation, next Conditioning, Recovery, no selection, \"i\" on each row": [
+      {
+        "executionId": "0436357c-6e91-4160-b6fc-1b7ff6b79462",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798482664031
+      },
+      {
+        "executionId": "6648acd8-258d-4d2c-ad8f-bbc7d0aeca83",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798482857107
+      },
+      {
+        "executionId": "34603889-04df-402b-af9e-dadfa12765f7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798483070672
+      },
+      {
+        "executionId": "34603889-04df-402b-af9e-dadfa12765f7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798483350700
+      },
+      {
+        "executionId": "34603889-04df-402b-af9e-dadfa12765f7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798483461743
+      }
+    ],
+    "20.2 Home layout C (six equal tiles in three groups, slim week card, active workout card replaces the week card); remove `upNext` and its tests": [
+      {
+        "executionId": "0436357c-6e91-4160-b6fc-1b7ff6b79462",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798482664074
+      }
+    ],
+    "20.3 Check, deploy, sync iOS, commit and push": [
+      {
+        "executionId": "0436357c-6e91-4160-b6fc-1b7ff6b79462",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798482664104
+      }
+    ],
+    "20.2 Home wheel: `engine/wheel.ts`, `components/TypeWheel.tsx` (drag, glide and snap, tap, Previous and Next, keys, dots, reduced motion), slim week card, active workout card replaces the week card; remove `upNext` and its tests": [
+      {
+        "executionId": "6648acd8-258d-4d2c-ad8f-bbc7d0aeca83",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798482857156
+      },
+      {
+        "executionId": "34603889-04df-402b-af9e-dadfa12765f7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798483070714
+      },
+      {
+        "executionId": "e4b7040e-dbeb-4b6f-b804-e3cea26e00d7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798484190781
+      },
+      {
+        "executionId": "e4b7040e-dbeb-4b6f-b804-e3cea26e00d7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798484211543
+      }
+    ],
+    "20.3 Write property test for the wheel position": [
+      {
+        "executionId": "6648acd8-258d-4d2c-ad8f-bbc7d0aeca83",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798482857186
+      },
+      {
+        "executionId": "34603889-04df-402b-af9e-dadfa12765f7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798483070758
+      },
+      {
+        "executionId": "e4b7040e-dbeb-4b6f-b804-e3cea26e00d7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798484190816
+      },
+      {
+        "executionId": "48c2a261-75bf-4ac3-8822-113f5516acfe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798484529397
+      },
+      {
+        "executionId": "48c2a261-75bf-4ac3-8822-113f5516acfe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798485502937
+      },
+      {
+        "executionId": "48c2a261-75bf-4ac3-8822-113f5516acfe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798485529742
+      }
+    ],
+    "20.4 Check, deploy, sync iOS, commit and push": [
+      {
+        "executionId": "6648acd8-258d-4d2c-ad8f-bbc7d0aeca83",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798482857219
+      },
+      {
+        "executionId": "34603889-04df-402b-af9e-dadfa12765f7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798483070797
+      },
+      {
+        "executionId": "e4b7040e-dbeb-4b6f-b804-e3cea26e00d7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798484190875
+      },
+      {
+        "executionId": "48c2a261-75bf-4ac3-8822-113f5516acfe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798484529440
+      },
+      {
+        "executionId": "48c2a261-75bf-4ac3-8822-113f5516acfe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798485540050
+      }
+    ],
+    "21.1 New palette in `theme.ts` and `styles.css` variables, logo chip, status bar, web theme color, manifest and web view background; update the palette contrast test": [
+      {
+        "executionId": "34603889-04df-402b-af9e-dadfa12765f7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798483070832
+      },
+      {
+        "executionId": "e4b7040e-dbeb-4b6f-b804-e3cea26e00d7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798484190919
+      },
+      {
+        "executionId": "48c2a261-75bf-4ac3-8822-113f5516acfe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798484529477
+      }
+    ],
+    "21.2 Visual pass on every screen at both phone sizes: fix text on gold and orange, badges, charts, overlays, sheets, tab bar, wizard, awards, yoga, calisthenics and open play; no layout changes": [
+      {
+        "executionId": "34603889-04df-402b-af9e-dadfa12765f7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798483070870
+      },
+      {
+        "executionId": "e4b7040e-dbeb-4b6f-b804-e3cea26e00d7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798484190962
+      },
+      {
+        "executionId": "48c2a261-75bf-4ac3-8822-113f5516acfe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798484529508
+      }
+    ],
+    "21.3 Check, deploy, sync iOS, commit and push": [
+      {
+        "executionId": "34603889-04df-402b-af9e-dadfa12765f7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798483070904
+      },
+      {
+        "executionId": "e4b7040e-dbeb-4b6f-b804-e3cea26e00d7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798484191007
+      },
+      {
+        "executionId": "48c2a261-75bf-4ac3-8822-113f5516acfe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798484529542
+      }
+    ],
+    "19. Yoga": [
+      {
+        "executionId": "e4b7040e-dbeb-4b6f-b804-e3cea26e00d7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798484182550
+      }
+    ],
+    "19.5 Skipped poses: time spent excludes skipped time, and skipped poses are not counted as completed (Summary, Progress, export, badges)": [
+      {
+        "executionId": "e4b7040e-dbeb-4b6f-b804-e3cea26e00d7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798484190745
+      },
+      {
+        "executionId": "e4b7040e-dbeb-4b6f-b804-e3cea26e00d7",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798484221968
+      },
+      {
+        "executionId": "48c2a261-75bf-4ac3-8822-113f5516acfe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798484529322
+      },
+      {
+        "executionId": "48c2a261-75bf-4ac3-8822-113f5516acfe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798484534235
+      }
+    ],
+    "20.2 Home wheel with photo cards: `engine/wheel.ts`, `components/TypeWheel.tsx` (photo cards from `public/categories`, drag, glide and snap, tap, Previous and Next, keys, dots, reduced motion, photo fallback), slim week card, active workout card replaces the week card; remove `upNext` and its tests": [
+      {
+        "executionId": "48c2a261-75bf-4ac3-8822-113f5516acfe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798484529360
+      },
+      {
+        "executionId": "48c2a261-75bf-4ac3-8822-113f5516acfe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798484552742
+      },
+      {
+        "executionId": "48c2a261-75bf-4ac3-8822-113f5516acfe",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798485498632
       }
     ]
   }

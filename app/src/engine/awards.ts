@@ -4,6 +4,10 @@
  */
 import type { BodyWeight, JumpHeight, Session } from './types';
 import type { Unit } from './weightEngine';
+import { FULL_FLOW } from '../data/yoga';
+import { flowSeconds } from './yoga';
+/** Flow position reached: time spent plus the time jumped over by skipping. */
+const flowPositionSec = (s: { durationSec?: number; yoga?: { skippedMs: number } }) => (s.durationSec ?? 0) + (s.yoga?.skippedMs ?? 0) / 1000;
 import { weekStart, weeklyStats, type WeekStat } from './weekly';
 
 export interface Streak {
@@ -106,8 +110,11 @@ export const BADGES: BadgeDef[] = [
   b('type-hoops', 'Training types', 'First basketball', 'Finish a basketball workout'),
   b('type-run', 'Training types', 'First run', 'Finish a run'),
   b('type-calisthenics', 'Training types', 'First calisthenics', 'Finish a calisthenics workout'),
+  b('type-yoga', 'Training types', 'First yoga', 'Finish a yoga flow'),
   b('type-all', 'Training types', 'All four types', 'Finish one of each of the four types'),
   b('type-five', 'Training types', 'All five types', 'Finish one of each of the five types'),
+  b('type-six', 'Training types', 'All six types', 'Finish one of each of the six types'),
+  b('yoga-full', 'Yoga', 'Full flow', 'Finish the full yoga flow once'),
   b('days-3', 'Day streak', '3 days', 'Work out 3 days in a row'),
   b('days-7', 'Day streak', '7 days', 'Work out 7 days in a row'),
   b('days-14', 'Day streak', '14 days', 'Work out 14 days in a row'),
@@ -181,13 +188,15 @@ export function earnedBadges(
     }
 
     const type = s.type as string;
-    const typeId: Record<string, string> = { strength: 'type-strength', jump: 'type-jump', hoops: 'type-hoops', run: 'type-run', calisthenics: 'type-calisthenics' };
-    if (typeId[type]) {
+    const typeId: Record<string, string> = { strength: 'type-strength', jump: 'type-jump', hoops: 'type-hoops', run: 'type-run', calisthenics: 'type-calisthenics', yoga: 'type-yoga' };
+    if (typeId[type] && !(type === 'yoga' && s.items.length > 0 && !s.items.some((it) => it.sets.length > 0))) {
       types.add(type);
       stamp(typeId[type], date);
     }
     if (['strength', 'jump', 'hoops', 'run'].every((t) => types.has(t))) stamp('type-all', date);
-    if (Object.keys(typeId).every((t) => types.has(t))) stamp('type-five', date);
+    if (['strength', 'jump', 'hoops', 'run', 'calisthenics'].every((t) => types.has(t))) stamp('type-five', date);
+    if (Object.keys(typeId).every((t) => types.has(t))) stamp('type-six', date);
+    if (type === 'yoga' && s.yoga?.kind === 'full' && flowPositionSec(s) >= 0.8 * flowSeconds(FULL_FLOW) && (s.yoga.skipped?.length ?? 0) <= 0.2 * FULL_FLOW.length) stamp('yoga-full', date);
 
     const di = dayIndex(start);
     const wi = weekIndex(start);

@@ -11,6 +11,9 @@ import { RunSetup } from './run/RunSetup';
 import { AuthScreen } from './screens/AuthScreen';
 import { CalisthenicsSetup } from './screens/CalisthenicsSetup';
 import { HoopsSetup } from './screens/HoopsSetup';
+import { YogaSetup } from './screens/YogaSetup';
+import { YogaPlayer } from './screens/YogaPlayer';
+import { finishYogaSession } from './engine/yoga';
 import { JumpSetup } from './screens/JumpSetup';
 import { ExerciseProgress, ProgressTab, SessionDetail } from './screens/Progress';
 import { SettingsScreen } from './screens/Settings';
@@ -118,6 +121,8 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     const done: Session =
       a.mode === 'openplay'
         ? { ...(a.finishedAt ? a : finishOpenPlaySession(a, new Date(t))), weeklyGoal: data.settings.weeklyGoal }
+        : a.mode === 'yoga' && a.yoga
+        ? { ...(a.finishedAt ? a : finishYogaSession(a, t)), weeklyGoal: data.settings.weeklyGoal }
         : a.type === 'run' && a.runData
         ? {
             ...a,
@@ -188,6 +193,9 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
           }}
         />
       );
+    } else if (data.active && !hidden && data.active.mode === 'yoga' && data.active.yoga) {
+      wizard = true;
+      screen = <YogaPlayer data={data} session={data.active} onFinish={() => finishActive()} onLeave={() => setHidden(true)} />;
     } else if (data.active && !hidden) {
       wizard = true;
       screen = (
@@ -209,6 +217,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     else if (setup === 'hoops' && !data.active) screen = <HoopsSetup data={data} onBack={() => setSetup(null)} />;
     else if (setup === 'run' && !data.active) screen = <RunSetup data={data} onBack={() => setSetup(null)} />;
     else if (setup === 'calisthenics' && !data.active) screen = <CalisthenicsSetup data={data} onBack={() => setSetup(null)} />;
+    else if (setup === 'yoga' && !data.active) screen = <YogaSetup data={data} onBack={() => setSetup(null)} />;
     else screen = <TrainHome
         data={data}
         onAwards={() => setAwardsOpen(true)}

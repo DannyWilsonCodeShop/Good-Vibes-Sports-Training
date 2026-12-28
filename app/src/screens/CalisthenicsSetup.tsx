@@ -1,20 +1,19 @@
 import { useState } from 'react';
 import { unlockAudio } from '../coach/audio';
 import { InfoButton, InfoSheet } from '../components/InfoSheet';
-import { CALI_DRILLS, DRILL_BY_ID, type DrillId } from '../data/calisthenics';
-import { buildCalisthenicsSession, defaultDrills } from '../engine/calisthenics';
+import { DRILL_BY_ID, type DrillId } from '../data/calisthenics';
+import { buildCalisthenicsSession, defaultDrills, nextConditioning } from '../engine/calisthenics';
 import { begin } from '../engine/wizard';
 import { newId, type AppData } from '../store';
 
 export function CalisthenicsSetup({ data, onBack }: { data: AppData; onBack: () => void }) {
-  const [selected, setSelected] = useState<DrillId[]>(() => defaultDrills(data.sessions));
   const [info, setInfo] = useState<DrillId | null>(null);
-  const toggle = (id: DrillId) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  const conditioning = nextConditioning(data.sessions);
+  const rows: DrillId[] = ['prep', conditioning, 'recovery'];
   function start() {
-    if (!selected.length) return;
     unlockAudio();
     const now = new Date();
-    data.setActive(begin(buildCalisthenicsSession(selected, newId(), now), now.getTime()));
+    data.setActive(begin(buildCalisthenicsSession(defaultDrills(data.sessions), newId(), now), now.getTime()));
   }
   const drill = info ? DRILL_BY_ID[info] : null;
   return (
@@ -23,41 +22,29 @@ export function CalisthenicsSetup({ data, onBack }: { data: AppData; onBack: () 
         ‹ Back
       </button>
       <h1>Calisthenics</h1>
-      <p className="muted cali-sub">Bodyweight drills and mobility</p>
+      <p className="muted cali-sub">Today's workout</p>
       <div className="cali-list">
-        {CALI_DRILLS.map((d) => {
-          const on = selected.includes(d.id);
+        {rows.map((id, i) => {
+          const d = DRILL_BY_ID[id];
           return (
-            <div
-              key={d.id}
-              role="checkbox"
-              aria-checked={on}
-              tabIndex={0}
-              className={`card cali-card ${on ? 'selected' : ''}`}
-              onClick={() => toggle(d.id)}
-              onKeyDown={(e) => {
-                if (e.target === e.currentTarget && (e.key === ' ' || e.key === 'Enter')) {
-                  e.preventDefault();
-                  toggle(d.id);
-                }
-              }}
-            >
+            <div key={id} className="card cali-card">
+              <span className="cali-num" aria-hidden="true">
+                {i + 1}
+              </span>
               <div className="cali-text">
-                <div className="cali-name">
-                  {d.name} <span className="muted small">· {d.exercises.length} exercises</span>
+                <div className="cali-name">{d.name}</div>
+                <div className="muted small">
+                  {d.exercises.length} exercises{id === conditioning ? ' · Next in rotation' : ''}
                 </div>
                 <div className="muted small cali-blurb">{d.blurb}</div>
               </div>
-              <InfoButton label={`About ${d.name}`} onClick={() => setInfo(d.id)} />
-              <span className={`cali-check ${on ? 'on' : ''}`} aria-hidden="true">
-                {on ? '✓' : ''}
-              </span>
+              <InfoButton label={`About ${d.name}`} onClick={() => setInfo(id)} />
             </div>
           );
         })}
       </div>
-      <button className="primary big cali-start" disabled={!selected.length} onClick={start}>
-        {selected.length ? `Start · ${selected.length} ${selected.length === 1 ? 'drill' : 'drills'}` : 'Start'}
+      <button className="primary big cali-start" onClick={start}>
+        Start
       </button>
       {drill && (
         <InfoSheet

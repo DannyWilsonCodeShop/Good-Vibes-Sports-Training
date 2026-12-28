@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BADGES, dayStreak, earnedBadges, goalStreak, newBadges, weekStreak } from './awards';
+import { FULL_FLOW } from '../data/yoga';
+import { flowSeconds } from './yoga';
 import type { BodyWeight, Session } from './types';
 import { weeklyStats } from './weekly';
 
@@ -101,6 +103,31 @@ describe('badges', () => {
     const cali = earned([wk(at(2027, 1, 1), { type: 'calisthenics' })]);
     expect(cali.has('type-five')).toBe(false);
     expect(cali.get('workouts-1')).toBe('2027-01-01');
+  });
+  it('first yoga, full flow (80% of the length) and all six types', () => {
+    const five = ['strength', 'jump', 'hoops', 'run', 'calisthenics'] as const;
+    const base = five.map((t, i) => wk(at(2027, 1, 1 + i), { type: t }));
+    expect(earned(base).has('type-six')).toBe(false);
+    const yogaShort = wk(at(2027, 1, 7), { type: 'yoga', yoga: { kind: 'short', startedAt: 0, pausedMs: 0, skippedMs: 0 } });
+    const e = earned([...base, yogaShort]);
+    expect(e.get('type-yoga')).toBe('2027-01-07');
+    expect(e.get('type-six')).toBe('2027-01-07');
+    expect(e.get('type-five')).toBe('2027-01-05');
+    expect(e.has('yoga-full')).toBe(false);
+    const full = (sec: number) => wk(at(2027, 1, 8), { type: 'yoga', durationSec: sec, yoga: { kind: 'full', startedAt: 0, pausedMs: 0, skippedMs: 0 } });
+    const need = 0.8 * flowSeconds(FULL_FLOW);
+    expect(earned([full(need - 1)]).has('yoga-full')).toBe(false);
+    expect(earned([full(need)]).get('yoga-full')).toBe('2027-01-08');
+    // flow position counts skipped time; too many skipped steps blocks the badge
+    const sk = (skippedMs: number, skipped: number[]) =>
+      wk(at(2027, 1, 9), { type: 'yoga', durationSec: need - skippedMs / 1000, yoga: { kind: 'full', startedAt: 0, pausedMs: 0, skippedMs, skipped } });
+    expect(earned([sk(60000, [0, 1])]).get('yoga-full')).toBe('2027-01-09');
+    const tooMany = Array.from({ length: Math.floor(0.2 * FULL_FLOW.length) + 1 }, (_, i) => i);
+    expect(earned([sk(60000, tooMany)]).has('yoga-full')).toBe(false);
+  });
+  it('counts yoga in workouts and streaks', () => {
+    const y = (d: number) => wk(at(2027, 1, d), { type: 'yoga' });
+    expect(earned([y(1), y(2), y(3)]).get('days-3')).toBe('2027-01-03');
   });
   it('day and week streaks', () => {
     const e = earned(Array.from({ length: 7 }, (_, i) => wk(at(2027, 1, 4 + i))));

@@ -14,25 +14,34 @@ import { greeting } from '../coach/greeting';
 import { needsWeighIn } from '../engine/body';
 import { weeklyStats } from '../engine/weekly';
 import { dayStreak, weekStreak } from '../engine/awards';
-import { upNext, weekDays } from '../engine/upnext';
-import { FlameIcon, TRAINING_ICON, TrophyIcon } from '../components/Icons';
+import { weekDays } from '../engine/upnext';
+import { nextConditioning } from '../engine/calisthenics';
+import { TypeWheel } from '../components/TypeWheel';
+import { FlameIcon, TrophyIcon } from '../components/Icons';
 
-const ORDER: TrainingType[] = ['strength', 'jump', 'hoops', 'run', 'calisthenics'];
-const TILE_NAME: Record<TrainingType, string> = { strength: 'Strength', jump: 'Plyometrics', hoops: 'Basketball', run: 'Run', calisthenics: 'Calisthenics' };
+const WHEEL_ORDER: { type: TrainingType; name: string }[] = [
+  { type: 'strength', name: 'Strength' },
+  { type: 'jump', name: 'Plyometrics' },
+  { type: 'calisthenics', name: 'Calisthenics' },
+  { type: 'yoga', name: 'Yoga' },
+  { type: 'hoops', name: 'Basketball' },
+  { type: 'run', name: 'Run' },
+];
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwards }: { data: AppData; onAwards: () => void; onSetup: (t: TrainingType) => void; onResume: () => void; onFinish: () => void; onDiscard: () => void }) {
   const { sessions, settings, plans, active } = data;
   const now = new Date();
   const slot = nextSlot(jumpProgress(sessions, settings.jumpRun));
-  const upType = upNext(sessions, now);
-  const upInfo: Record<TrainingType, { name: string; sub: string }> = {
-    strength: { name: nextDay(plans, sessions).name, sub: 'Strength' },
-    jump: { name: 'Plyometrics', sub: slot ? `Week ${slot.week}, Day ${slot.dayIndex + 1}` : '15-week program complete' },
-    hoops: { name: 'Basketball', sub: 'Drills or open play' },
-    run: { name: 'Run', sub: 'GPS distance and pace' },
-    calisthenics: { name: 'Calisthenics', sub: 'Bodyweight and mobility' },
+  const status: Record<TrainingType, string> = {
+    strength: `${nextDay(plans, sessions).name} next`,
+    jump: slot ? `Week ${slot.week}, Day ${slot.dayIndex + 1}` : '15-week program complete',
+    calisthenics: `Conditioning ${nextConditioning(sessions).slice(2)} next`,
+    yoga: 'Full or short flow',
+    hoops: 'Drills or open play',
+    run: 'GPS distance and pace',
   };
+  const wheelItems = WHEEL_ORDER.map((w) => ({ ...w, status: status[w.type] }));
   const [weighOpen, setWeighOpen] = useState(false);
   const [goalOpen, setGoalOpen] = useState(false);
   const stats = weeklyStats(sessions, settings.weeklyGoal, now, 12);
@@ -60,7 +69,9 @@ export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwar
       ? `Open play · ${fmtMinutes(Math.round(playMs(active.openPlay, Date.now()) / 1000))}`
       : active.type === 'run'
         ? 'Run in progress'
-        : `${done} of ${active.items.length} done`;
+        : active.mode === 'yoga'
+          ? 'Yoga in progress'
+          : `${done} of ${active.items.length} done`;
   const resume = () => {
     closeAll();
     unlockAudio();
@@ -84,7 +95,6 @@ export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwar
       onSetup(t);
     }
   };
-  const UpIcon = TRAINING_ICON[upType];
   return (
     <div className="home">
       <div className="home-head">
@@ -114,63 +124,37 @@ export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwar
           </div>
         </div>
       ) : (
-        <div className="card accent up-card" aria-label="Up next">
-          <div className="up-top">
-            <div className="up-text">
-              <div className="caps accent-text">Up next</div>
-              <div className="up-name">{upInfo[upType].name}</div>
-              <div className="muted small">{upInfo[upType].sub}</div>
-            </div>
-            <span className="up-icon">
-              <UpIcon size={80} strokeWidth={1.2} />
-            </span>
-          </div>
-          <button className="primary up-start" onClick={() => pick(upType)}>
-            Start
-          </button>
-        </div>
-      )}
-      <div className="caps train-label">Or train</div>
-      <div className="train-tiles">
-        {ORDER.filter((t) => t !== upType).map((t) => {
-          const I = TRAINING_ICON[t];
-          return (
-            <button key={t} className="card train-tile" onClick={() => pick(t)}>
-              <I size={46} strokeWidth={1.4} />
-              <span>{TILE_NAME[t]}</span>
+        <div className="card week-card">
+          <div className="row">
+            <button className="week-title" onClick={() => setGoalOpen(true)} aria-label="Change weekly goal">
+              This week · {week.count} of {week.goal}
             </button>
-          );
-        })}
-      </div>
-      <div className="card week-card">
-        <div className="row">
-          <button className="week-title" onClick={() => setGoalOpen(true)} aria-label="Change weekly goal">
-            This week · {week.count} of {week.goal}
-          </button>
-          {streakText && (
-            <span className="week-streak">
-              <FlameIcon size={16} />
-              {streakText}
-            </span>
+            {streakText && (
+              <span className="week-streak">
+                <FlameIcon size={16} />
+                {streakText}
+              </span>
+            )}
+          </div>
+          <div className="week-strip">
+            {flags.map((on, i) => (
+              <div key={i} className="week-day">
+                <span className={`wd-dot ${on ? 'on' : i === todayIdx ? 'today' : ''}`} />
+                <span className="tiny muted">{DAY_LETTERS[i]}</span>
+              </div>
+            ))}
+          </div>
+          {weighIn && (
+            <div className="weigh-row row">
+              <span className="small">Weekly weigh-in</span>
+              <button className="secondary" onClick={() => setWeighOpen(true)}>
+                Log weight
+              </button>
+            </div>
           )}
         </div>
-        <div className="week-strip">
-          {flags.map((on, i) => (
-            <div key={i} className="week-day">
-              <span className={`wd-dot ${on ? 'on' : i === todayIdx ? 'today' : ''}`} />
-              <span className="tiny muted">{DAY_LETTERS[i]}</span>
-            </div>
-          ))}
-        </div>
-        {weighIn && !active && (
-          <div className="weigh-row row">
-            <span className="small">Weekly weigh-in</span>
-            <button className="secondary" onClick={() => setWeighOpen(true)}>
-              Log weight
-            </button>
-          </div>
-        )}
-      </div>
+      )}
+      <TypeWheel items={wheelItems} onOpen={pick} />
       {goalOpen && <WeeklyGoalSheet data={data} onClose={() => setGoalOpen(false)} />}
       {weighOpen && <BodyWeightSheet data={data} onClose={() => setWeighOpen(false)} />}
       {active && sheet && !confirm && (
