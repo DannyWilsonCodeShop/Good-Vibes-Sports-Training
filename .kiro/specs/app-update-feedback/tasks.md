@@ -207,7 +207,7 @@ Build the field-testing update list in small, testable steps. Pure engine and co
   - [x] 19.5 Skipped poses: time spent excludes skipped time, and skipped poses are not counted as completed (Summary, Progress, export, badges)
     - _Requirements: 22.13, 22.14_
 
-- [ ] 20. Home with six equal types, and fixed Calisthenics workout
+- [x] 20. Home with six equal types, and fixed Calisthenics workout
   - [x] 20.1 Calisthenics "Today" screen: Preparation, next Conditioning, Recovery, no selection, "i" on each row
     - _Requirements: 24.1, 24.2, 24.3, 24.4, 24.5, 24.6_
   - [x] 20.2 Home wheel with photo cards: `engine/wheel.ts`, `components/TypeWheel.tsx` (photo cards from `public/categories`, drag, glide and snap, tap, Previous and Next, keys, dots, reduced motion, photo fallback), slim week card, active workout card replaces the week card; remove `upNext` and its tests
@@ -215,7 +215,7 @@ Build the field-testing update list in small, testable steps. Pure engine and co
   - [x] 20.3 Write property test for the wheel position
     - **Property 22: Wheel position**
     - **Validates: Requirements 23.1, 23.3**
-  - [-] 20.4 Check, deploy, sync iOS, commit and push
+  - [x] 20.4 Check, deploy, sync iOS, commit and push
     - _Requirements: 23.8, 24.6_
 
 - [ ] 21. Warm cream light theme
