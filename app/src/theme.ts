@@ -1,16 +1,19 @@
 /** The VYBE palette. Kept in sync with the CSS variables in styles.css (one name per color). */
 export const PALETTE = {
-  bg: '#0f172a',
-  card: '#1e293b',
-  line: '#334155',
-  text: '#f1f5f9',
-  muted: '#94a3b8',
-  accent: '#7d27bd', // purple: actions, current step
-  accentText: '#d2b7e6', // lavender: accent text on dark
-  accentTint: '#2a1340',
-  done: '#eb8121', // orange: done, gains, PR
-  gold: '#d6b481', // achievements: level-up, streak, goal met, greeting
-  goldTint: '#3a2f1d',
+  bg: '#fbf5ea', // warm cream
+  card: '#ffffff',
+  line: '#eadfc9',
+  text: '#241b3a',
+  muted: '#6f6553',
+  accent: '#7d27bd', // purple: actions, current step (white text on it)
+  accentText: '#6a1fa3', // purple used as text
+  accentTint: '#f1e7fa',
+  done: '#eb8121', // orange: fills and dots (done, gains, PR)
+  doneText: '#a8530a', // orange used as text
+  gold: '#d6b481', // fills and borders: level-up, streak, goal met
+  goldText: '#8a6414', // gold used as text
+  goldTint: '#f5ead6',
+  chip: '#241b3a', // dark chip behind the logo
 } as const;
 
 function lum(hex: string): number {

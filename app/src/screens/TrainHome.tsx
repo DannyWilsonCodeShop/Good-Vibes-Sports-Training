@@ -98,7 +98,9 @@ export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwar
   return (
     <div className="home">
       <div className="home-head">
-        <img className="logo" src="/logo-dark.png" alt="VYBE Sports" />
+        <span className="logo-chip">
+          <img className="logo" src="/logo-dark.png" alt="VYBE Sports" />
+        </span>
         <button className="home-trophy" aria-label="Awards" onClick={onAwards}>
           <TrophyIcon size={26} />
         </button>

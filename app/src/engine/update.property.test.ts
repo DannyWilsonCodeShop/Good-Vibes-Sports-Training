@@ -255,18 +255,22 @@ describe('Property 12: English voice filter', () => {
 // Feature: app-update-feedback, Property 13: Palette text contrast
 describe('Property 13: palette contrast', () => {
   it('every text color reads on the background and cards (WCAG AA)', () => {
-    for (const fg of ['text', 'muted', 'accentText', 'done', 'gold'] as const) {
+    for (const fg of ['text', 'muted', 'accentText', 'doneText', 'goldText'] as const) {
       for (const bg of ['bg', 'card'] as const) {
         expect(contrast(PALETTE[fg], PALETTE[bg])).toBeGreaterThanOrEqual(4.5);
       }
     }
     expect(contrast('#ffffff', PALETTE.accent)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(PALETTE.text, PALETTE.done)).toBeGreaterThanOrEqual(4.5); // text on the orange button
+    expect(contrast('#ffffff', PALETTE.chip)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('tinted backgrounds keep their paired text readable', () => {
     expect(contrast(PALETTE.accentText, PALETTE.accentTint)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(PALETTE.gold, PALETTE.goldTint)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(PALETTE.goldText, PALETTE.goldTint)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(PALETTE.text, PALETTE.accentTint)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(PALETTE.text, PALETTE.goldTint)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(PALETTE.doneText, PALETTE.bg)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('contrast() matches the WCAG formula: symmetric, within [1, 21], 21 for black/white', () => {

@@ -129,7 +129,7 @@ export function OpenPlay({ data, session, onFinish, onDiscard, onHide }: { data:
       <div className="wiz-body op-body">
         <div className="caps center">{paused ? 'Break' : 'Open play'}</div>
         <SingleArt artKey="open-play" name="Open play" />
-        <div className="big-clock huge center" aria-label="Play time" style={paused ? { opacity: 0.5 } : undefined}>
+        <div className="big-clock huge center" aria-label="Play time" style={paused ? { opacity: 0.65 } : undefined}>
           {fmtClock(play)}
         </div>
         {paused ? (

@@ -139,7 +139,7 @@ export function YogaPlayer({ data, session, onFinish, onLeave }: { data: AppData
         <h1 className="yoga-name">{poseName}</h1>
         <div className="yoga-note muted small">{step.note ?? '\u00a0'}</div>
         <div className="yoga-side">{sideLabel || '\u00a0'}</div>
-        <div className="yoga-clock" aria-label="Time left in this hold" style={paused ? { opacity: 0.5 } : undefined}>
+        <div className="yoga-clock" aria-label="Time left in this hold" style={paused ? { opacity: 0.65 } : undefined}>
           {fmtClock(left)}
         </div>
         <div className="stretch-bar yoga-bar">

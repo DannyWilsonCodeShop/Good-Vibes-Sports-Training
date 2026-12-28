@@ -95,7 +95,11 @@ export function AuthScreen({ onSignedIn }: { onSignedIn: (u: User) => void }) {
 
   return (
     <main>
-      <img className="logo" src="/logo-dark.png" alt="VYBE Sports" style={{ marginTop: 30, width: 240 }} />
+      <div style={{ display: 'flex', justifyContent: 'center', marginTop: 30, marginBottom: 6 }}>
+        <span className="logo-chip">
+          <img className="logo" src="/logo-dark.png" alt="VYBE Sports" style={{ width: 214, maxWidth: 'none', margin: 0 }} />
+        </span>
+      </div>
       <div className="head center" style={{ marginTop: 14 }}>
         <h1>{titles[mode]}</h1>
         <p className="muted">Strength, plyometrics, basketball and running. Your workouts sync to your account.</p>

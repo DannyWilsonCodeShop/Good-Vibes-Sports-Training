@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   ios: {
     contentInset: 'never',
-    backgroundColor: '#0f172a',
+    backgroundColor: '#fbf5ea',
   },
   plugins: {
     // Route fetch() through native HTTP on iOS: no browser CORS for the API and Cognito.

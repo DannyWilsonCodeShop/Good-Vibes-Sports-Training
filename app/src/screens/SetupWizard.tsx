@@ -138,7 +138,9 @@ export function SetupWizard({ data, onDone, steps }: { data: AppData; onDone: ()
   return (
     <div className="setup-wizard" style={{ height: '100dvh', display: 'flex', flexDirection: 'column', padding: 'max(16px, env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))', boxSizing: 'border-box', overflow: 'hidden' }}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, flex: '0 0 auto' }}>
-        <img className="logo" src="/logo-dark.png" alt="VYBE Sports" style={{ height: 48, width: 'auto', maxWidth: '60%', objectFit: 'contain', flex: '0 0 auto', margin: 0 }} />
+        <span className="logo-chip" style={{ flex: '0 0 auto' }}>
+          <img className="logo" src="/logo-dark.png" alt="VYBE Sports" style={{ height: 36, width: 'auto', maxWidth: 'none', objectFit: 'contain', margin: 0 }} />
+        </span>
         {list.length > 1 && (
           <div className="dots" style={{ margin: 0 }} role="progressbar" aria-valuemin={1} aria-valuemax={list.length} aria-valuenow={idx + 1} aria-label={`Step ${idx + 1} of ${list.length}`}>
             {list.map((s, i) => (

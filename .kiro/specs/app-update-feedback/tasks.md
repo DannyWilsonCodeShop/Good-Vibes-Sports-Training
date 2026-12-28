@@ -218,12 +218,12 @@ Build the field-testing update list in small, testable steps. Pure engine and co
   - [x] 20.4 Check, deploy, sync iOS, commit and push
     - _Requirements: 23.8, 24.6_
 
-- [ ] 21. Warm cream light theme
-  - [~] 21.1 New palette in `theme.ts` and `styles.css` variables, logo chip, status bar, web theme color, manifest and web view background; update the palette contrast test
+- [x] 21. Warm cream light theme
+  - [x] 21.1 New palette in `theme.ts` and `styles.css` variables, logo chip, status bar, web theme color, manifest and web view background; update the palette contrast test
     - _Requirements: 25.1, 25.2, 25.3, 25.4, 25.5, 25.6, 25.7, 25.8_
-  - [~] 21.2 Visual pass on every screen at both phone sizes: fix text on gold and orange, badges, charts, overlays, sheets, tab bar, wizard, awards, yoga, calisthenics and open play; no layout changes
+  - [x] 21.2 Visual pass on every screen at both phone sizes: fix text on gold and orange, badges, charts, overlays, sheets, tab bar, wizard, awards, yoga, calisthenics and open play; no layout changes
     - _Requirements: 25.3, 25.8, 25.9_
-  - [~] 21.3 Check, deploy, sync iOS, commit and push
+  - [x] 21.3 Check, deploy, sync iOS, commit and push
     - _Requirements: 25.9_
 
 ## Notes
