@@ -1228,6 +1228,18 @@
         "executionId": "05b94025-fb0f-43e1-bbe2-855accfcf12e",
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798476433472
+      },
+      {
+        "executionId": "05b94025-fb0f-43e1-bbe2-855accfcf12e",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798476650593
+      }
+    ],
+    "18. Calisthenics and mobility": [
+      {
+        "executionId": "05b94025-fb0f-43e1-bbe2-855accfcf12e",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798476650649
       }
     ]
   }
