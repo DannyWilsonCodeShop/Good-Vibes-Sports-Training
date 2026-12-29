@@ -5,7 +5,7 @@
  */
 import { FULL_BODY_STRETCH } from './exercises';
 
-export type DrillId = 'prep' | 'cd1' | 'cd2' | 'cd3' | 'recovery';
+export type DrillId = 'prep' | 'hsd' | 'mmd1' | 'mmd2' | 'cd1' | 'cd2' | 'cd3' | 'recovery';
 
 export interface CaliExercise {
   /** Session item key: `<drillId>:<art>`, or `<art>~recovery` for the Recovery Drill (guided stretch). */
@@ -20,6 +20,8 @@ export interface CaliExercise {
   /** The counts, in order. */
   how: string[];
   tips: string[];
+  /** Running drills (Military Movement Drills): distance and pace note shown on the Done step. */
+  cue?: string;
 }
 
 export interface CaliDrill {
@@ -478,6 +480,178 @@ const CD3: CaliExercise[] = inDrill('cd3', [
   },
 ]);
 
+/** Hip Stability Drill: five slow side-lying and floor moves, repetitions logged like the Preparation Drill. */
+const HSD: CaliExercise[] = inDrill('hsd', [
+  {
+    art: 'lateral-leg-raise',
+    name: 'Lateral Leg Raise',
+    cadence: 'Slow',
+    focus: ['Hips', 'Outer thighs', 'Core'],
+    why: 'Builds control of the outer hip and thigh while the trunk stays steady on the ground.',
+    how: [
+      '1. Lift the top leg a few inches off the other one.',
+      '2. Return to the starting position.',
+      '3. Repeat count 1.',
+      '4. Return to the starting position. Do 5 on one side, then switch sides.',
+    ],
+    tips: ['Lie on your side propped on one elbow, with the body in a straight line and the feet together.', 'Keep the knee straight and the toes pointing forward.', 'Rest the top hand on your stomach.', 'Lift only a few inches, about 6 to 8.'],
+  },
+  {
+    art: 'medial-leg-raise',
+    name: 'Medial Leg Raise',
+    cadence: 'Slow',
+    focus: ['Inner thighs', 'Hips', 'Core'],
+    why: 'Builds control of the inner thigh and hip with the top leg out of the way.',
+    how: [
+      '1. Lift the bottom leg a few inches off the ground.',
+      '2. Return to the starting position.',
+      '3. Repeat count 1.',
+      '4. Return to the starting position. Do 5 on one side, then switch sides.',
+    ],
+    tips: ['Bend the top knee to 90 degrees with the foot flat on the ground behind the straight leg.', 'Keep the hips facing forward and the body in a straight line.', 'Keep the toes of the bottom leg pointing forward.', 'Lift only a few inches, about 6 to 8.'],
+  },
+  {
+    art: 'bent-leg-lateral-raise',
+    name: 'Bent-Leg Lateral Raise',
+    cadence: 'Slow',
+    focus: ['Hips', 'Outer thighs'],
+    why: 'Builds control of the hip as it turns outward, with the knees bent and the feet together.',
+    how: [
+      '1. Lift the top knee about a foot off the bottom knee, keeping the feet together.',
+      '2. Return to the starting position.',
+      '3. Repeat count 1.',
+      '4. Return to the starting position. Do 5 on one side, then switch sides.',
+    ],
+    tips: ['Lie on your side propped on one elbow, hips and knees bent to 90 degrees.', 'Keep the feet touching the whole time.', 'Keep the body in a straight line from the knees to the shoulders.', 'Rest the top hand on your stomach.'],
+  },
+  {
+    art: 'single-leg-tuck',
+    name: 'Single-Leg Tuck',
+    cadence: 'Slow',
+    focus: ['Hips', 'Thighs', 'Core'],
+    why: 'Builds control of the front of the hip and the thigh while the other leg stays long and steady.',
+    how: [
+      '1. Bend the top knee to 90 degrees and bring the thigh toward the chest.',
+      '2. Return to the starting position.',
+      '3. Repeat count 1.',
+      '4. Return to the starting position. Do 5 on one side, then switch sides.',
+    ],
+    tips: ['Start with the legs straight and the top leg held a few inches above the ground.', 'Keep the top foot at that same low height the whole time.', 'Keep the body in a straight line.', 'Rest the top hand on your stomach.'],
+  },
+  {
+    art: 'single-leg-over',
+    name: 'Single-Leg Over',
+    cadence: 'Slow',
+    focus: ['Hips', 'Back', 'Core'],
+    why: 'Builds flexibility in the hips and low back with a slow turn and a short hold.',
+    how: [
+      '1. Lying on the back, turn right, bend the left knee to 90 degrees over the right leg and pull it toward the right with the right hand. Hold 20 to 30 seconds.',
+      '2. Return to the starting position.',
+      '3. Turn left, bend the right knee over the left leg and pull it toward the left. Hold 20 to 30 seconds.',
+      '4. Return to the starting position.',
+    ],
+    tips: ['Start with the arms straight out to the sides, palms down and head on the ground.', 'Keep the shoulder, arm and hand of the pulling side from lifting off the ground.', 'Keep the head on the ground.', 'Turn slowly and stay in control.'],
+  },
+]);
+
+/** Military Movement Drill 1: three 25-yard running skills, each done as one pass out and back. */
+const MMD1: CaliExercise[] = inDrill('mmd1', [
+  {
+    art: 'verticals',
+    name: 'Verticals',
+    cadence: 'Moderate',
+    focus: ['Thighs', 'Hips', 'Lower legs', 'Shoulders'],
+    why: 'Practices the knee lift and arm swing of running form with quick light steps.',
+    how: [
+      '1. Start in a staggered stance, right foot forward, with the right arm back and the left arm forward.',
+      '2. Run in quick steps, bringing each hip to 90 degrees.',
+      '3. Swing the arm opposite the forward leg to the front.',
+      '4. Cover 25 yards out and 25 yards back.',
+    ],
+    tips: ['Keep the knees no higher than waist level.', 'Touch down on the balls of the feet.', 'Swing the arms front to back, not side to side.', 'Stay tall with the back upright.'],
+    cue: '25 yards out and 25 yards back. Knees no higher than your waist, quick contact on the balls of your feet.',
+  },
+  {
+    art: 'laterals',
+    name: 'Laterals',
+    cadence: 'Moderate',
+    focus: ['Hips', 'Thighs', 'Lower legs'],
+    why: 'Practices moving sideways with quick, light steps while staying low.',
+    how: [
+      '1. Start in a straddle stance, slightly crouched, with the elbows bent 90 degrees and the palms forward.',
+      '2. Step out with the lead leg.',
+      '3. Bring the trail leg up toward the lead leg.',
+      '4. Go 25 yards to the left, then 25 yards to the right, facing the same way the whole time.',
+    ],
+    tips: ['Pick the feet up on each step.', 'Stay slightly crouched with a straight back.', 'Keep the feet and ankles from knocking together.', 'Face across the direction you are moving.'],
+    cue: '25 yards left, then 25 yards right. Pick your feet up and stay slightly crouched.',
+  },
+  {
+    art: 'shuttle-sprint',
+    name: 'Shuttle Sprint',
+    cadence: 'Moderate',
+    focus: ['Thighs', 'Hips', 'Lower legs'],
+    why: 'Practices fast running, planting, turning and touching the ground with control.',
+    how: [
+      '1. Run quickly to the 25-yard mark.',
+      '2. Plant the left foot, squat and touch the ground with the left hand as you turn clockwise.',
+      '3. Run back to the start line, plant the right foot, squat and touch the ground with the right hand as you turn counterclockwise.',
+      '4. Run back to the 25-yard mark, speeding up to close to top speed.',
+    ],
+    tips: ['Slow down before you plant your feet to turn.', 'Squat and bend the trunk to reach the ground.', 'Left hand on the first turn, right hand on the second.', 'Take extra care on wet ground.'],
+    cue: '25 yards out, back, and out again. Slow before you plant, left hand then right hand to the ground, and speed up over the last 25 yards.',
+  },
+]);
+
+/** Military Movement Drill 2: three 25-yard skills, done after Military Movement Drill 1 when both are used. */
+const MMD2: CaliExercise[] = inDrill('mmd2', [
+  {
+    art: 'power-skip',
+    name: 'Power Skip',
+    cadence: 'Moderate',
+    focus: ['Thighs', 'Hips', 'Lower legs', 'Shoulders'],
+    why: 'Builds the skill of springing off one leg at a time, with the ankle, knee and hip all extending.',
+    how: [
+      '1. Start in a staggered stance, right foot forward.',
+      '2. Step with the left foot, then hop and land on the left leg.',
+      '3. Repeat on the other leg, swinging the opposite arm forward each time.',
+      '4. Keep skipping for 25 yards out and 25 yards back.',
+    ],
+    tips: ['Start slowly and build the speed and height as you go.', 'Swing the arms bigger as you jump higher.', 'Swing the arms front to back, not side to side.', 'Keep the forward arm bent at 90 degrees.'],
+    cue: '25 yards out and 25 yards back. Start slow and build your height and speed.',
+  },
+  {
+    art: 'crossovers',
+    name: 'Crossovers',
+    cadence: 'Moderate',
+    focus: ['Hips', 'Thighs', 'Core'],
+    why: 'Practices coordinated sideways steps with the trail leg crossing in front and then behind.',
+    how: [
+      '1. Start in a straddle stance, slightly crouched, with the elbows bent 90 degrees.',
+      '2. Cross the trail leg in front of the lead leg, then step the lead leg out to the side.',
+      '3. Cross the trail leg behind the lead leg, then step the lead leg out to the side.',
+      '4. Repeat for 25 yards to the left, then 25 yards to the right, facing the same way the whole time.',
+    ],
+    tips: ['Pick the feet up on each step.', 'Stay slightly crouched with a straight back.', 'Keep the trunk square across the direction of travel.', 'Let the hips turn naturally.'],
+    cue: '25 yards left, then 25 yards right. Cross the trail leg in front, then behind.',
+  },
+  {
+    art: 'crouch-run',
+    name: 'Crouch Run',
+    cadence: 'Moderate',
+    focus: ['Thighs', 'Hips', 'Core', 'Shoulders'],
+    why: 'Practices running fast from a low position, then rising into a sprint.',
+    how: [
+      '1. Start in the mountain climber starting position and do one repetition.',
+      '2. Run forward low in a crouch to the 25-yard mark.',
+      '3. Plant, squat and touch the ground with the left hand, then run back low and touch with the right hand.',
+      '4. Rise up and sprint to the 25-yard mark, speeding up to close to top speed.',
+    ],
+    tips: ['Stay low with little arm swing.', 'Slow down before you plant your feet to turn.', 'Left hand on the first turn, right hand on the second.', 'Take extra care on wet ground.'],
+    cue: 'Start from the mountain climber position and stay low. Sprint on the last 25 yards.',
+  },
+]);
+
 /** Extra info for the five Recovery Drill stretches (the steps themselves come from FULL_BODY_STRETCH). */
 const RECOVERY_INFO: Record<string, Pick<CaliExercise, 'focus' | 'why' | 'how' | 'tips'>> = {
   'overhead-arm-pull': {
@@ -556,6 +730,33 @@ export const CALI_DRILLS: CaliDrill[] = [
     exercises: PREP,
   },
   {
+    id: 'hsd',
+    name: 'Hip Stability Drill',
+    blurb: 'Five slow side-lying and floor moves for the hips',
+    purpose:
+      'Five slow moves on the ground that work the hips and upper legs in different directions. Do the first four on each side, then finish with a held turn. If you want more, repeat the whole drill.',
+    reps: '5 repetitions of each exercise to start, up to 10',
+    exercises: HSD,
+  },
+  {
+    id: 'mmd1',
+    name: 'Military Movement Drill 1',
+    blurb: 'Verticals, laterals and a shuttle sprint',
+    purpose:
+      'Three running skills done over 25-yard stretches: verticals, laterals and the shuttle sprint. Use a flat, clear area and take care on wet ground. Do each exercise as its own pass and do not mix them with Military Movement Drill 2.',
+    reps: 'One pass of 25 yards out and back per exercise',
+    exercises: MMD1,
+  },
+  {
+    id: 'mmd2',
+    name: 'Military Movement Drill 2',
+    blurb: 'Power skip, crossovers and crouch run',
+    purpose:
+      'Three springy, quick-footed skills done over 25-yard stretches: power skip, crossovers and crouch run. When you do both drills, do Military Movement Drill 1 first and keep the exercises of each drill together.',
+    reps: 'One pass of 25 yards out and back per exercise',
+    exercises: MMD2,
+  },
+  {
     id: 'cd1',
     name: 'Conditioning Drill 1',
     blurb: 'Jumps, V-ups and push-up variations',
@@ -592,6 +793,9 @@ export const CALI_DRILLS: CaliDrill[] = [
     exercises: RECOVERY,
   },
 ];
+
+/** Short description of the combined Hip Stability Drill + Military Movement Drills 1 and 2 workout. */
+export const RUNNING_DRILLS_BLURB = 'Hip drill on the ground, then two sets of 25-yard running skills';
 
 export const DRILL_BY_ID: Record<DrillId, CaliDrill> = Object.fromEntries(CALI_DRILLS.map((d) => [d.id, d])) as Record<DrillId, CaliDrill>;
 

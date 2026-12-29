@@ -297,6 +297,13 @@ The existing queue already moves skipped items to the end, and a second skip dro
 - **Components:** `components/HomeDashboard.tsx` renders the three blocks from the engine results; `screens/TrainHome.tsx` composes header, `TypeWheel` and `HomeDashboard`.
 - **Fit:** the three blocks use fixed compact heights (Last workout about 72 px, tiles about 76 px, dots 36 px, badge strip 34 px). Under `max-height: 700px` the badge strip is hidden, tiles shrink to about 58 px, and the wheel card shrinks as before.
 
+### 24. Running and movement drills (Req 27)
+- **Data:** `DrillId` gains `'hsd' | 'mmd1' | 'mmd2'`; `CALI_DRILLS` order becomes prep, hsd, mmd1, mmd2, cd1, cd2, cd3, recovery (the canonical order used by `orderDrills`). Content comes from FM 7-22 chapter 6 (Hip Stability Drill, from about line 8100 of the extracted text under "HIP STABILITY DRILL"), chapter 10 (Military Movement Drills 1 and 2), written in new wording.
+- **Exercise keys and pictures:** `lateral-leg-raise`, `medial-leg-raise`, `bent-leg-lateral-raise`, `single-leg-tuck` (new), `single-leg-over` (existing picture), `verticals`, `laterals`, `shuttle-sprint`, `power-skip`, `crossovers`, `crouch-run` (new). Each new one has `<key>-start.png` and `<key>-end.png`.
+- **Logging:** hsd exercises are reps items (like Preparation). mmd1/mmd2 exercises are `check` items with a `cue` ("25 yards out, 25 yards back", plus the manual's pace cue, such as "accelerate to near top speed on the last 25 yards" for the shuttle sprint and crouch run) and a Done button; no rep dial and no timer.
+- **Builder:** `buildCalisthenicsSession(drills, ...)` already orders by canonical order; the title is "Running drills" when the drills are exactly hsd + mmd1 + mmd2. `defaultDrills` is unchanged (prep, next conditioning, recovery).
+- **Screens:** `RunSetup` gets a "Running drills" card above Start (icon `RunIcon`, text "Warm up before your run", an `InfoButton` listing the three drills, and a Start button for the drills workout). `CalisthenicsSetup` gets an "Add running drills" switch row below the three fixed rows (off by default, not remembered); when on, the Start button builds `[prep, hsd, mmd1, mmd2, next-cd, recovery]`.
+
 ## Data Models
 
 ```ts

@@ -6,14 +6,17 @@ import { buildCalisthenicsSession, defaultDrills, nextConditioning } from '../en
 import { begin } from '../engine/wizard';
 import { newId, type AppData } from '../store';
 
+const RUNNING: DrillId[] = ['hsd', 'mmd1', 'mmd2'];
 export function CalisthenicsSetup({ data, onBack }: { data: AppData; onBack: () => void }) {
   const [info, setInfo] = useState<DrillId | null>(null);
+  const [addRunning, setAddRunning] = useState(false);
+  const [runInfo, setRunInfo] = useState(false);
   const conditioning = nextConditioning(data.sessions);
   const rows: DrillId[] = ['prep', conditioning, 'recovery'];
   function start() {
     unlockAudio();
     const now = new Date();
-    data.setActive(begin(buildCalisthenicsSession(defaultDrills(data.sessions), newId(), now), now.getTime()));
+    data.setActive(begin(buildCalisthenicsSession(addRunning ? [...defaultDrills(data.sessions), ...RUNNING] : defaultDrills(data.sessions), newId(), now), now.getTime()));
   }
   const drill = info ? DRILL_BY_ID[info] : null;
   return (
@@ -43,9 +46,32 @@ export function CalisthenicsSetup({ data, onBack }: { data: AppData; onBack: () 
           );
         })}
       </div>
+      <div className="switch-row cali-add">
+        <span className="cali-add-text">Add running drills</span>
+        <InfoButton label="About Add running drills" onClick={() => setRunInfo(true)} />
+        <button
+          type="button"
+          role="switch"
+          aria-checked={addRunning}
+          aria-label="Add running drills"
+          className={`switch ${addRunning ? 'on' : ''}`}
+          onClick={() => setAddRunning(!addRunning)}
+        />
+      </div>
       <button className="primary big cali-start" onClick={start}>
         Start
       </button>
+      {runInfo && (
+        <InfoSheet
+          title="Add running drills"
+          sections={[
+            { heading: "What's in it", items: RUNNING.map((id) => DRILL_BY_ID[id].name) },
+            { heading: 'When', body: 'Done right after the Preparation Drill, before the Conditioning Drill.' },
+          ]}
+          footer="Based on U.S. Army Field Manual FM 7-22."
+          onClose={() => setRunInfo(false)}
+        />
+      )}
       {drill && (
         <InfoSheet
           title={drill.name}

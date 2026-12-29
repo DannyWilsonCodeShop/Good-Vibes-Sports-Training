@@ -9,6 +9,9 @@ type ConditioningId = 'cd1' | 'cd2' | 'cd3';
 const CONDITIONING: ConditioningId[] = ['cd1', 'cd2', 'cd3'];
 const SHORT_NAME: Record<DrillId, string> = {
   prep: 'Preparation',
+  hsd: 'Hip Stability',
+  mmd1: 'Movement Drill 1',
+  mmd2: 'Movement Drill 2',
   cd1: 'Conditioning 1',
   cd2: 'Conditioning 2',
   cd3: 'Conditioning 3',
@@ -40,15 +43,19 @@ export function defaultDrills(sessions: Session[]): DrillId[] {
   return ['prep', nextConditioning(sessions), 'recovery'];
 }
 
-/** Chosen drills in canonical order (Preparation, Conditioning 1 to 3, Recovery), repeats removed. */
+/** Chosen drills in canonical order (Preparation, Hip Stability, Movement 1 and 2, Conditioning 1 to 3, Recovery), repeats removed. */
 export function orderDrills(drills: DrillId[]): DrillId[] {
   const chosen = new Set(drills);
   return CALI_DRILLS.filter((d) => chosen.has(d.id)).map((d) => d.id);
 }
 
+const RUNNING: DrillId[] = ['hsd', 'mmd1', 'mmd2'];
+
 function titleFor(ids: DrillId[]): string {
   const hasCd = ids.some((id) => id.startsWith('cd'));
-  if (ids.includes('prep') && hasCd && ids.includes('recovery')) return 'Calisthenics';
+  if (ids.length === RUNNING.length && RUNNING.every((id) => ids.includes(id))) return 'Running drills';
+  const hasRunning = ids.some((id) => RUNNING.includes(id));
+  if (ids.includes('prep') && hasCd && ids.includes('recovery')) return hasRunning ? 'Calisthenics + running drills' : 'Calisthenics';
   return `Calisthenics · ${ids.map((id) => SHORT_NAME[id]).join(' + ')}`;
 }
 
@@ -75,6 +82,9 @@ export function buildCalisthenicsSession(drills: DrillId[], id: string, now: Dat
       if (drill.id === 'recovery') {
         const stretch = FULL_BODY_STRETCH.find((s) => s.art === ex.art);
         return { key: ex.key, name: ex.name, group: drill.name, detail: stretch?.detail, tracking: 'check', targetSets: 1, sets: [], activeSec: 0 };
+      }
+      if (drill.id === 'mmd1' || drill.id === 'mmd2') {
+        return { key: ex.key, name: ex.name, group: drill.name, detail: ex.cue, tracking: 'check', targetSets: 1, sets: [], activeSec: 0 };
       }
       return { key: ex.key, name: ex.name, group: drill.name, detail: `${ex.cadence} cadence`, tracking: 'bodyweight', targetSets: 1, sets: [], activeSec: 0 };
     }),

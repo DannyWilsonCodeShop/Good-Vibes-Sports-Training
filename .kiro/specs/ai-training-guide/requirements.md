@@ -1,0 +1,202 @@
+# Requirements Document
+
+## Introduction
+
+The AI Training Guide is a coach that runs a user's whole program. It greets the user at the start of the App, walks them through gathering their information and starting stats, builds a 3-month or 6-month plan from the App's existing workouts, and opens the next workout automatically each day. The program starts with a fitness test (the Army Physical Fitness Test in FM 7-22, Appendix A: push-ups, sit-ups and a 2-mile run), keeps weekly weigh-ins and weekly progress photos, and ends with the same test, so the user can compare the start and the end. Everything is recorded.
+
+A rules engine (the Planner) builds and adjusts every plan, so the same answers always give the same plan and the plan works offline. An AI model on Amazon Bedrock, behind the App's own AWS API, only turns free-text answers into structured answers and writes short explanations. Photos are stored in a private bucket in the user's own area on AWS and are never sent to the AI.
+
+The App is a progress-tracking tool. All guide wording is about scheduling, movement and recorded numbers only, with no health, medical or fitness advice, no body commentary and no promised results.
+
+## Glossary
+
+- **App**: The VYBE Sports app (iPhone via Capacitor, and mobile web).
+- **Coach**: The conversational start of the App, in which the Guide asks questions one at a time.
+- **Guide**: The AI Training Guide feature as a whole.
+- **Coach_Profile**: The user's saved answers and starting stats.
+- **Program**: A 12-week (3 month) or 26-week (6 month) schedule of weekly Plans with a start date, a pre-test and a post-test.
+- **Plan**: One week (Monday to Sunday) of Planned_Workouts inside a Program.
+- **Planner**: The deterministic rules engine in the App that builds and adjusts Programs and Plans.
+- **Planned_Workout**: One workout slot: a training type, an intensity and an estimated length.
+- **Weekly_Goal**: The number of workouts per week (1 to 7).
+- **Fitness_Test**: The APFT as written in FM 7-22, Appendix A: push-ups in 2 minutes, sit-ups in 2 minutes and a 2-mile run, in that order.
+- **Scoring_Table**: The point table for each event by age group and sex (the APFT standards, as on DA Form 705).
+- **Check_In**: A weekly record of a weigh-in and up to three photos (front, side, back).
+- **AI_Service**: The AWS Lambda function behind the App's API that calls Amazon Bedrock.
+- **Photo_Service**: The AWS Lambda function and private S3 bucket that store progress photos.
+- **Hard_Type**: Strength, Plyometrics and Basketball.
+- **Guardrail**: The check that rejects AI text containing health claims, advice, promises or unsupported numbers, and replaces it with fixed template text.
+
+## Requirements
+
+### Requirement 1: The Coach start
+
+**User Story:** As a new user, I want a friendly guide to walk me through getting set up, so that the App is ready with my goals and stats.
+
+#### Acceptance Criteria
+
+1. WHEN a new user signs in for the first time, THE App SHALL start the Coach before Home, in place of the Setup_Wizard, and SHALL show it as a conversation: a coach message at the top of each screen and one question below it, with quick-answer buttons where the answers are choices.
+2. THE Coach SHALL gather, in this order: first name, units, body weight (optional), age group and sex for test scoring (optional, with a one-line reason), goals and the Requirement 2 questions, the Weekly_Goal, the Program length (3 months or 6 months) and start date, scheduling of the pre-test, starting photos (optional), and then the remaining settings the Setup_Wizard covered (coach voice, beeps, Apple Health, Spotify).
+3. THE Coach SHALL ask for age group and sex only to pick the Scoring_Table, SHALL say so, SHALL offer "Skip scoring" (the test then records raw results without points), and SHALL store only the age group and the sex used for scoring, not a birth date.
+4. THE Coach SHALL NOT ask for medical conditions or injuries.
+5. THE Coach SHALL save each answer when it is given, so closing the App mid-way resumes at the first unanswered question.
+6. THE Coach SHALL end with a summary of the user's answers and their Program, and a "Start my program" button.
+7. EXISTING users SHALL NOT be forced through the Coach; THE App SHALL offer "Meet your coach" on Home and in Settings, and THE existing data SHALL be kept.
+8. EACH Coach screen SHALL fit on one phone screen at 390×844 and 375×667 without scrolling, with Back and Skip.
+
+### Requirement 2: Intake questions
+
+**User Story:** As a user, I want to answer a few simple questions about my goals and situation, so that the plan fits me.
+
+#### Acceptance Criteria
+
+1. THE Coach SHALL ask: up to two goals (get stronger, build muscle, run farther or faster, jump higher or play basketball, general fitness, mobility and balance, build a consistent habit); experience for lifting, running and yoga (new, some, experienced); which days of the week are available and whether back-to-back days are fine; session length (30, 45, 60 or 90 minutes); equipment and places available (gym with a barbell, dumbbells, bodyweight only, a basketball court, a running route, a yoga mat); basketball or another sport and whether it is in season; types to never suggest; movements to skip (jumping, floor work, running, lifting); whether the user can run 20 minutes without stopping; whether to include a weekly yoga or stretch day; and whether the plan should adjust when days are missed.
+2. THE Coach SHALL offer one optional free-text box, "Anything else we should know?", of up to 500 characters.
+3. WHEN a question is skipped, THE Coach SHALL use a documented default for it.
+4. THE user SHALL be able to review and change any answer later from Settings, and WHEN an answer changes, THE Planner SHALL rebuild the weeks that have not started.
+5. THE Coach SHALL save the Coach_Profile with the user's other data so that it syncs across devices, and THE user SHALL be able to delete it.
+
+### Requirement 3: Plan rules for a week
+
+**User Story:** As a user, I want a sensible mix of workouts across each week, so that I train what I want and still recover.
+
+#### Acceptance Criteria
+
+1. THE Planner SHALL schedule exactly as many Planned_Workouts in a week as the Weekly_Goal, at most one per day, only on available days, except in the cases of Criteria 2 and 8.
+2. IF the Weekly_Goal is larger than the number of available days, THEN THE Planner SHALL schedule one per available day and SHALL tell the user how many were scheduled and why.
+3. THE Planner SHALL NOT schedule a type the user chose to never suggest, a type excluded by a skipped movement, or a type that needs equipment or a place the user does not have (Strength needs a gym or dumbbells, Basketball needs a court, Run needs a running route, Yoga needs a mat), and WHEN Strength is not possible, SHALL use Calisthenics in its place.
+4. THE Planner SHALL NOT schedule Strength on consecutive days, Plyometrics on consecutive days, or Plyometrics next to Basketball.
+5. THE Planner SHALL NOT schedule more than two Hard_Types on consecutive days, and WHEN the Weekly_Goal is 5 or more, SHALL include at least one easy session (the short Yoga flow or a Recovery-style Calisthenics day).
+6. WHEN the Weekly_Goal is 4 or more and no types are excluded, THE Planner SHALL schedule at least two strength-and-mobility workouts (Strength or Calisthenics) and at least two endurance-and-mobility workouts (Run, Calisthenics, Basketball or Yoga).
+7. THE Planner SHALL weight the mix toward the user's goals: strength and muscle goals add Strength; a run goal adds Run; a jump or basketball goal adds Plyometrics and Basketball; mobility adds Yoga and Calisthenics; general fitness balances all types; a habit goal prefers shorter sessions and easy types.
+8. WHEN a week contains a Fitness_Test, THE Planner SHALL schedule the test on its own day and SHALL NOT schedule a Hard_Type on the day before it or on the same day.
+9. THE Planner SHALL choose session lengths that fit the user's chosen session length.
+10. FOR the same Coach_Profile, history and week, THE Planner SHALL always return the same Plan, and SHALL work without a network connection.
+11. THE Planner SHALL NOT change any workout's content, exercises, weights or timing; it only chooses the type, the variant and the day.
+
+### Requirement 4: The 3-month and 6-month Program
+
+**User Story:** As a user, I want a full program laid out week by week, so that I can see where I'm headed.
+
+#### Acceptance Criteria
+
+1. THE Planner SHALL build a Program of exactly 12 weeks (3 months) or 26 weeks (6 months) from the chosen start date, where week 1 starts on the Monday on or after the start date.
+2. THE Program SHALL have a pre-test in the week before week 1 or in week 1 (the user's choice in the Coach), a post-test in the last week, and for a 26-week Program an optional mid-test in week 13.
+3. THE Program SHALL have three phases with names and focus lines: Foundation (about the first third), Build (about the middle third) and Peak (the rest before the last week), and the week before the post-test SHALL be a lighter week (at most half the Weekly_Goal rounded up, with no Hard_Type on its last two days).
+4. THE phases SHALL change the weekly mix as follows: Foundation favors movement preparation, Calisthenics drills at 5 repetitions and easy running; Build adds Strength days, running drills and one speed-running day a week; Peak keeps the Build mix with higher repetitions in Calisthenics (up to 10) and the user's goal types weighted more.
+5. EVERY week of the Program SHALL satisfy Requirement 3.
+6. THE Program SHALL show each week's number, dates, phase, focus line and Planned_Workouts.
+7. THE Planner SHALL build all weeks when the Program starts and SHALL store each week as its own record.
+8. THE user SHALL be able to pause the Program (for travel or illness) and resume it, and WHEN resumed, THE Planner SHALL shift the remaining weeks and the post-test date.
+9. WHEN the Program ends, THE App SHALL show a "Program complete" summary with the pre-test and post-test results side by side, the weigh-ins, the start and end photos, and the number of workouts finished, and SHALL offer to build a new Program.
+
+### Requirement 5: Today's workout opens automatically
+
+**User Story:** As a user, I want the App to open to today's workout, so that I don't have to decide what to do.
+
+#### Acceptance Criteria
+
+1. WHEN the user opens the App or signs in on a day with an active Program for the first time that day, THE App SHALL show a "Today" screen with a greeting, the week and phase, today's Planned_Workout (type, name, estimated minutes) and a Start button that opens that type's start screen.
+2. THE Today screen SHALL offer "Not today" (the user goes to Home and the Planned_Workout stays on the Plan) and "Choose something else" (the user goes to Home).
+3. WHEN today has no Planned_Workout, THE Today screen SHALL say it is a rest day and offer an optional easy workout (short Yoga flow), the weekly Check_In when it is due, or Home.
+4. WHEN a Fitness_Test or a Check_In is due today, THE Today screen SHALL show it first.
+5. WHEN today's Planned_Workout was already finished, THE Today screen SHALL be skipped and Home SHALL show tomorrow's.
+6. WHEN a Program exists, THE Home wheel SHALL start on today's planned type, THE dashboard SHALL show a "Today's plan" card in place of the "Last workout" card while today's Planned_Workout is not done, and THE card SHALL fit on one phone screen at 390×844 and 375×667.
+7. WHEN the user finishes a workout of the planned type on a planned day, THE App SHALL mark that Planned_Workout done, and WHEN the user finishes an unplanned workout, THE App SHALL count it toward the week without marking any Planned_Workout done.
+8. THE user SHALL be able to move a Planned_Workout to another available day or mark a day as rest, and THE Planner SHALL reject moves that break Requirement 3 and say which rule.
+
+### Requirement 6: Adjusting the Program
+
+**User Story:** As a user, I want the plan to adjust when I miss a day, so that I don't have to rebuild it.
+
+#### Acceptance Criteria
+
+1. WHEN adjusting is on and a Planned_Workout's day has passed undone, THE Planner SHALL move it to the next day in the same week that satisfies Requirement 3, or drop it if none does, and SHALL tell the user what changed.
+2. THE adjusting SHALL never schedule a workout in the past, never exceed the Weekly_Goal for the week (counting finished workouts), and never move or drop a Fitness_Test (a missed test SHALL be offered again on the next available day).
+3. WHEN adjusting is off, THE Planner SHALL leave the Plan as built and SHALL show missed days as missed.
+4. WHEN the user's answers or Weekly_Goal change, THE Planner SHALL rebuild the weeks that have not started and keep the finished weeks.
+
+### Requirement 7: The Fitness_Test
+
+**User Story:** As a user, I want to take the Army fitness test at the start and the end, so that I can see how I changed.
+
+#### Acceptance Criteria
+
+1. THE App SHALL run the Fitness_Test as in FM 7-22, Appendix A, in this order: push-ups (2 minutes), sit-ups (2 minutes), 2-mile run.
+2. THE push-up and sit-up events SHALL each show the manual's event rules and key checkpoints in an info pop-up, a 10-second get-ready countdown, a 2-minute countdown with a large tap counter (one tap per correct repetition, with an undo), spoken time calls at 1 minute, 30 seconds and the last 10 seconds, and a final screen to confirm or correct the count.
+3. BETWEEN events THE App SHALL show a rest timer of 10 minutes that the user can end early.
+4. THE 2-mile run event SHALL offer GPS recording that stops automatically at 2 miles (reusing the Run feature) or a manual time entry (minutes and seconds), and SHALL show the manual's run rules.
+5. THE App SHALL convert each result to points with the Scoring_Table for the user's age group and sex, show points per event and the total, and say whether each event is at or above 60 points and whether the total is at least 180, using only those facts.
+6. IF the user skipped scoring, THEN THE App SHALL record and show raw results without points.
+7. THE App SHALL record each test with its date, kind (pre-test, mid-test, post-test or practice), raw results, the age group and sex used, points and total, and SHALL keep every test.
+8. THE user SHALL be able to take a practice test at any time, and THE App SHALL remind the user about a scheduled test the day before and on the day.
+9. THE post-test and the pre-test SHALL use the same events and Scoring_Table for the same age group, and WHEN the age group changes during the Program, THE App SHALL use the age group chosen at the pre-test for both.
+10. THE test screens SHALL fit on one phone screen at 390×844 and 375×667 without scrolling.
+11. THE scoring SHALL be tested against known values from the published standards.
+
+### Requirement 8: Weekly Check_In: weigh-in and photos
+
+**User Story:** As a user, I want to record my weight and photos every week, so that I can see my progress over the Program.
+
+#### Acceptance Criteria
+
+1. WHEN a Program is active, THE App SHALL show a weekly Check_In on the first day of each Program week (and keep it due until done or skipped), with a weigh-in (the existing body weight entry) and optional front, side and back photos.
+2. THE Check_In at the pre-test SHALL be marked "Start" and the Check_In in the post-test week SHALL be marked "End", and THE other Check_Ins SHALL be marked "Weekly".
+3. THE App SHALL take photos with the camera or choose them from the photo library, show guidance text for each angle ("Stand tall, arms relaxed, whole body in frame"), and let the user retake before saving.
+4. THE App SHALL resize each photo on the device to a maximum of 1280 pixels on the long side and JPEG-compress it before upload.
+5. THE App SHALL save a photo locally when offline and upload it when the connection returns.
+6. THE Photo_Service SHALL store each photo in a private S3 bucket under the signed-in user's own prefix, encrypted at rest, with no public access, and SHALL give out only short-lived upload and download links for that user's own photos.
+7. THE App SHALL show the photos in a timeline by week, a compare view that shows any two photos of the same angle side by side (default: Start and latest, or Start and End), and a full-screen view.
+8. THE user SHALL be able to delete any photo, and WHEN a photo is deleted, THE Photo_Service SHALL delete the stored file.
+9. THE App SHALL NOT send photos or body measurements to the AI_Service, SHALL NOT analyze, score or comment on photos or weight, and SHALL show weight only as numbers.
+10. THE camera and photo library permission requests SHALL explain why access is needed, and THE App SHALL work fully if permission is denied.
+
+### Requirement 9: My Program and records
+
+**User Story:** As a user, I want everything about my program in one place, so that I can look back at the whole journey.
+
+#### Acceptance Criteria
+
+1. THE App SHALL have a "My Program" screen, opened from Home and Settings, showing: the Program's weeks and phases with the current week marked and each week's finished and planned workouts; the Fitness_Tests with points and a start-versus-latest comparison; the weigh-in graph; the photo timeline and compare view; the Coach_Profile answers; and the Today and next Check_In dates.
+2. THE App SHALL keep a record of every Program, Plan, test, Check_In, weigh-in, photo and answer, and SHALL NOT delete any of them unless the user deletes them.
+3. THE CSV export SHALL add the Fitness_Test results (date, kind, raw results, points, total) and the Check_In weigh-ins, and THE photos SHALL be viewable and shareable one at a time from the full-screen view.
+4. WHEN the user deletes their account, THE App SHALL delete the Coach_Profile, Programs, tests, Check_Ins and all photo files in the bucket along with all other data.
+5. THE My Program screen MAY scroll.
+
+### Requirement 10: AI assistance on AWS
+
+**User Story:** As a user, I want to type in my own words and get short explanations, so that the Coach feels personal.
+
+#### Acceptance Criteria
+
+1. THE App SHALL call the AI_Service through its existing signed-in API, and THE AI_Service SHALL call Amazon Bedrock in the same AWS account and region, using a model chosen by configuration.
+2. WHEN the user types text in the Coach's free-text box, THE App SHALL send it to the AI_Service, which SHALL return structured answers that the App validates against the allowed values before use, and THE App SHALL show them and require the user to confirm them before they change the Coach_Profile.
+3. WHEN a Program is built, THE App SHALL ask the AI_Service for a "Why this program" explanation, and at the start of each week for a "This week" note, each of at most 80 words that uses only facts from the Plan (types, days, counts, phase and the user's own goals).
+4. THE AI_Service SHALL pass every AI text through the Guardrail, and IF the text contains a health claim, medical advice, a promised result, body or weight commentary, a number the Plan does not contain, or more than 80 words, THEN THE AI_Service SHALL replace it with the fixed template text.
+5. IF the AI_Service is slow (more than 8 seconds), unavailable, over its daily limit or returns invalid output, THEN THE App SHALL use the fixed template text and the manual answers, and SHALL NOT block the Coach.
+6. THE AI_Service SHALL limit each user to 20 AI calls per day, SHALL require a valid sign-in, SHALL send only the user's answers and the Plan's facts to Bedrock (no name, email, identifiers, photos, weights or test results), and SHALL NOT store the user's text.
+7. THE AI_Service SHALL have permission to call only the configured Bedrock model.
+8. THE App SHALL work fully without the AI_Service, with only the Planner and the templates.
+
+### Requirement 11: Wording and safety
+
+**User Story:** As the brand owner, I want the Guide to stay a scheduling and recording helper, so that the App never gives health advice.
+
+#### Acceptance Criteria
+
+1. THE Coach, the Plan, the Today screen, the Fitness_Test and the Check_In screens SHALL show a short line where the user first meets them: "VYBE is a tracking tool and doesn't give medical advice."
+2. THE Guide's questions, templates and AI prompts SHALL be limited to scheduling, movement and form, with no health claims, no medical advice, no diet or weight advice, no body commentary and no promised results.
+3. THE template texts and the Guardrail's banned list SHALL be covered by automated tests.
+4. THE Guide SHALL treat a "lose weight" or similar answer in free text as the general fitness goal, without mentioning weight in any output.
+5. THE Fitness_Test text SHALL describe the test and the scoring as the Army Physical Fitness Test standards from FM 7-22, and SHALL NOT claim a rank, fitness level or readiness for any job.
+
+### Requirement 12: Data and sync
+
+**User Story:** As a user, I want my answers, program, tests and photos saved with my account, so that they are there on any device.
+
+#### Acceptance Criteria
+
+1. THE App SHALL store the Coach_Profile, the Program, each week's Plan, each test, each Check_In and each photo's details with the user's other data using the same local-first sync, under their own keys.
+2. THE server validation SHALL accept the new keys and reject malformed values and oversize items.
+3. THE photo files SHALL live only in the private bucket, and THE synced photo record SHALL hold only the file's key, angle, kind, date and size.
+4. THE new data SHALL be included in the existing account deletion.

@@ -515,6 +515,8 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
   const cali = session.type === 'calisthenics' ? caliExerciseForKey(item.key) : undefined;
   const caliReps = session.type === 'calisthenics' && item.tracking === 'bodyweight';
   const [info, setInfo] = useState(false);
+  // Military Movement Drill steps: the distance and pace cue, a Done button, no clock.
+  const moveCue = session.type === 'calisthenics' && item.tracking === 'check' && /^mmd[12]:/.test(item.key);
 
   // The coach introduces the warm-up set when its step appears (not while a break is running).
   useEffect(() => {
@@ -621,7 +623,7 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
         const k = artKey(session, item);
         return k && !resting ? <ExerciseArt key={`art-${k}`} artKey={k} name={item.name} /> : null;
       })()}
-      {item.detail && !caliReps && <p className="note">{item.detail}</p>}
+      {item.detail && !caliReps && (moveCue ? <p className="move-cue">{item.detail}</p> : <p className="note">{item.detail}</p>)}
       {session.type === 'hoops' && !sprint && firstInSection && section?.details && <p className="note accent-text">{section.details.join(' ')}</p>}
       {session.type === 'hoops' && !sprint && firstInSection && <p className="note">{COACHING_KEYS[sectionIdx % COACHING_KEYS.length]}</p>}
 
@@ -658,7 +660,7 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
       )}
 
       {stretch && <StretchGuide key={`guide-${item.key}`} stretch={stretch} coach={coach} onDone={() => onLog({ weight: 0, reps: 1 })} />}
-      {item.tracking === 'check' && !stretch && <div className="big-clock huge">{fmtClock(liveActiveSec(session, idx, now))}</div>}
+      {item.tracking === 'check' && !stretch && !moveCue && <div className="big-clock huge">{fmtClock(liveActiveSec(session, idx, now))}</div>}
 
       {sprint && <SprintTimer item={item} coach={coach} onDone={(sec) => onLog({ weight: 0, reps: sec })} />}
 

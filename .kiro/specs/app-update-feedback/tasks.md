@@ -237,6 +237,14 @@ Build the field-testing update list in small, testable steps. Pure engine and co
   - [x] 22.4 Check, deploy, sync iOS, commit and push
     - _Requirements: 26.9_
 
+- [x] 23. Running and movement drills
+  - [x] 23.1 Data and engine: Hip Stability Drill, Military Movement Drills 1 and 2 in `data/calisthenics.ts` with info text, builder order with the new drills, picture list update, unit tests
+    - _Requirements: 27.1, 27.4, 27.5, 27.6, 27.7_
+  - [x] 23.2 Screens: Run start "Running drills" card, Calisthenics Today "Add running drills" switch, Wizard support for Done-with-distance steps, Summary and Progress; update the Property 20 test for the new drills
+    - _Requirements: 27.2, 27.3, 27.4, 27.5, 27.6, 27.8_
+  - [x] 23.3 Check, deploy, sync iOS, commit and push
+    - _Requirements: 27.8_
+
 ## Notes
 
 - Property tests use fast-check with at least 100 runs, tagged `// Feature: app-update-feedback, Property N`.
@@ -281,7 +289,10 @@ Build the field-testing update list in small, testable steps. Pure engine and co
     { "id": 31, "tasks": ["21.3"] },
     { "id": 32, "tasks": ["22.1"] },
     { "id": 33, "tasks": ["22.2", "22.3"] },
-    { "id": 34, "tasks": ["22.4"] }
+    { "id": 34, "tasks": ["22.4"] },
+    { "id": 35, "tasks": ["23.1"] },
+    { "id": 36, "tasks": ["23.2"] },
+    { "id": 37, "tasks": ["23.3"] }
   ]
 }
 ```

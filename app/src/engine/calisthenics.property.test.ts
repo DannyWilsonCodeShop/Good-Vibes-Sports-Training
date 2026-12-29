@@ -7,7 +7,7 @@ import type { Session } from './types';
 // Feature: app-update-feedback, Property 20: Calisthenics session builder
 // **Validates: Requirements 21.3, 21.4, 21.5**
 
-const ALL: DrillId[] = ['prep', 'cd1', 'cd2', 'cd3', 'recovery'];
+const ALL: DrillId[] = ['prep', 'hsd', 'mmd1', 'mmd2', 'cd1', 'cd2', 'cd3', 'recovery'];
 const CD: DrillId[] = ['cd1', 'cd2', 'cd3'];
 
 /** Non-empty selections: permutations of subsets, and arrays with duplicates. */
@@ -29,8 +29,8 @@ describe('Property 20: Calisthenics session builder', () => {
         expect(s.type).toBe('calisthenics');
         expect(CALI_DEFAULT_REPS).toBe(5);
         for (const it of s.items) {
-          const recovery = it.key.endsWith('~recovery');
-          expect(it.tracking).toBe(recovery ? 'check' : 'bodyweight');
+          const check = it.key.endsWith('~recovery') || it.key.startsWith('mmd');
+          expect(it.tracking).toBe(check ? 'check' : 'bodyweight');
           expect(it.sets).toEqual([]);
         }
       }),

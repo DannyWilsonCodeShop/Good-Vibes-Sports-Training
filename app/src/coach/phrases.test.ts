@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PLANS } from '../data/exercises';
+import { buildCalisthenicsSession } from '../engine/calisthenics';
 import { buildHoops, buildJump, buildStrength } from '../engine/session';
 import { finishPhrase, introPhrase, restPhrase, spokenDuration, startPhrase } from './phrases';
 
@@ -40,5 +41,11 @@ describe('phrases', () => {
     expect(restPhrase(120, true)).toBe('Rest. Up to 2 minutes.');
     expect(restPhrase(90, false)).toBe('Rest. 1 minute 30 seconds.');
     expect(finishPhrase(5, 5)).toContain('Weekly goal met');
+  });
+  it('introduces a movement drill with its name and distance only', () => {
+    const c = buildCalisthenicsSession(['hsd', 'mmd1', 'mmd2'], 'r', now);
+    const i = c.items.findIndex((x) => x.key === 'mmd1:verticals');
+    expect(introPhrase(c, i, null)).toBe('Verticals. 25 yards out and 25 yards back.');
+    expect(introPhrase(c, 0, null)).toMatch(/Slow|Moderate/);
   });
 });

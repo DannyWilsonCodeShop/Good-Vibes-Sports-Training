@@ -36,6 +36,8 @@ export function introPhrase(session: Session, idx: number, weight: number | null
     return `${head}${it.name}.`;
   }
 
+  // Military Movement Drills: the name and the distance sentence of the cue; the rest is on screen.
+  if (it.tracking === 'check' && session.type === 'calisthenics' && /^mmd[12]:/.test(it.key) && it.detail) return `${it.name}. ${it.detail.split(/(?<=\.)\s/)[0]}`;
   if (it.tracking === 'check') return it.detail ? `${it.name}. ${it.detail.replace(/\.$/, "")}.` : `${it.name}.`;
 
   if (session.type === 'calisthenics') {

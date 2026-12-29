@@ -173,3 +173,40 @@ Yoga holds are static, so each pose is **one picture**, not a start and end pair
 ## Total
 
 12 + 14 + 3 + 9 + 8 = **46 pictures**. The Child's Pose, Easy Seat and other repeats are reused wherever the flow returns to them, so no extra pictures are needed.
+
+---
+
+# Running and movement drills: 20 pictures to create
+
+Source: FM 7-22 chapter 6 (Hip Stability Drill) and chapter 10 (Military Movement Drills 1 and 2). Same style as the Calisthenics pictures: 320 × 320 px transparent PNG, same athlete (purple T-shirt, dark gray shorts, white shoes with orange accents), `<key>-start.png` and `<key>-end.png` in `app/public/exercises/`, same framing and ground line in both. Until they exist the app shows "Picture not available" and keeps working.
+
+The Hip Stability Drill's fifth exercise, Single-Leg Over, reuses the existing `single-leg-over` pictures.
+
+## Hip Stability Drill (4 new)
+
+| Key | Exercise | Start | End |
+| --- | --- | --- | --- |
+| `lateral-leg-raise` | Lateral Leg Raise | Lying on one side, body in a straight line, upper body propped on the lower elbow (elbow bent 90°, fist vertical), legs straight and together, toes forward, top hand on the stomach | Top leg raised a few inches (6 to 8) with the knee straight and toes forward, hips still stacked, top hand still on the stomach |
+| `medial-leg-raise` | Medial Leg Raise | Lying on one side, upper body propped on the lower elbow, lower leg straight, top leg bent 90° with the foot flat on the floor behind the lower leg, top hand on the stomach | Lower leg raised a few inches (6 to 8) off the floor, toes forward, hips facing forward |
+| `bent-leg-lateral-raise` | Bent-Leg Lateral Raise | Lying on one side, upper body propped on the lower elbow, hips and knees bent about 90°, feet together, top hand on the stomach | Top knee raised about 12 inches away from the bottom knee while the feet stay touching |
+| `single-leg-tuck` | Single-Leg Tuck | Lying on one side, upper body propped on the lower elbow, legs straight, top leg held a few inches (6 to 8) above the floor, top hand on the stomach | Thigh of the top leg brought toward the chest with the knee bent 90°, the foot still low, body in a straight line |
+
+## Military Movement Drill 1 (3 new)
+
+| Key | Exercise | Start | End |
+| --- | --- | --- | --- |
+| `verticals` | Verticals (high-knee running form) | Staggered stance, right foot forward with its heel level with the back foot's toes, right arm back with a slight elbow bend, left arm forward, knees slightly bent, head up | Quick high-knee stride: hip bent to 90° and the knee no higher than the waist, opposite arm forward with the elbow at 90° and the rear arm nearly straight, tall upright trunk, on the balls of the feet |
+| `laterals` | Laterals (side shuffle) | Straddle stance, slightly crouched, back straight, elbows bent 90°, palms forward, side view | Lead foot stepped out to the side, trail foot just closing in, still crouched |
+| `shuttle-sprint` | Shuttle Sprint | Staggered stance at the start line, right foot forward, right arm back, left arm forward, head up, knees slightly bent | Planted turn: left foot planted, body squatting and bending the trunk, left hand touching the ground, turning back toward the line |
+
+## Military Movement Drill 2 (3 new)
+
+| Key | Exercise | Start | End |
+| --- | --- | --- | --- |
+| `power-skip` | Power Skip | Staggered stance, right foot forward | Mid-skip: driving knee up, opposite arm forward with the elbow at 90° and the other arm back, the support leg extended and off the ground |
+| `crossovers` | Crossovers (karaoke) | Straddle stance, slightly crouched, elbows bent 90°, side view | Trail leg crossed in front of the lead leg, trunk kept square to the direction of travel (side view), hips turning naturally |
+| `crouch-run` | Crouch Run | Front leaning rest position as in the mountain climber (one foot between the hands) | Running low in a crouch, minimal arm swing |
+
+## Total
+
+10 exercises × 2 positions = **20 pictures**.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CALI_DRILLS } from '../data/calisthenics';
-import { buildCalisthenicsSession, defaultDrills, nextConditioning } from './calisthenics';
+import { CALI_DRILLS, caliExerciseForKey } from '../data/calisthenics';
+import { buildCalisthenicsSession, defaultDrills, nextConditioning, orderDrills } from './calisthenics';
 import { recordsCsv } from './export';
 import type { Session } from './types';
 
@@ -13,7 +13,7 @@ const done = (drills: Parameters<typeof buildCalisthenicsSession>[0], day: numbe
 describe('buildCalisthenicsSession', () => {
   it('orders selected drills canonically, exercise by exercise', () => {
     const s = buildCalisthenicsSession(['recovery', 'cd2', 'prep'], 'x', NOW);
-    const expected = [0, 2, 4].flatMap((i) => CALI_DRILLS[i].exercises.map((e) => e.key));
+    const expected = [0, 5, 7].flatMap((i) => CALI_DRILLS[i].exercises.map((e) => e.key));
     expect(s.items.map((i) => i.key)).toEqual(expected);
     expect(s.type).toBe('calisthenics');
   });
@@ -25,7 +25,22 @@ describe('buildCalisthenicsSession', () => {
     expect(s.items).toHaveLength(15);
   });
 
+  it('orders the running drills canonically and builds their items', () => {
+    const s = buildCalisthenicsSession(['cd1', 'mmd2', 'recovery', 'mmd1', 'hsd', 'prep'], 'x', NOW);
+    expect(orderDrills(['cd1', 'mmd2', 'recovery', 'mmd1', 'hsd', 'prep'])).toEqual(['prep', 'hsd', 'mmd1', 'mmd2', 'cd1', 'recovery']);
+    const groups = s.items.map((i) => i.group).filter((g, i, a) => a.indexOf(g) === i);
+    expect(groups).toEqual(['Preparation Drill', 'Hip Stability Drill', 'Military Movement Drill 1', 'Military Movement Drill 2', 'Conditioning Drill 1', 'Recovery Drill']);
+    const hsd = s.items.filter((i) => i.key.startsWith('hsd:'));
+    expect(hsd).toHaveLength(5);
+    expect(hsd.every((i) => i.tracking === 'bodyweight')).toBe(true);
+    const mmd = s.items.filter((i) => i.key.startsWith('mmd'));
+    expect(mmd).toHaveLength(6);
+    expect(mmd.every((i) => i.tracking === 'check' && !!i.detail && i.detail === caliExerciseForKey(i.key)?.cue)).toBe(true);
+  });
   it('titles the workout', () => {
+    expect(buildCalisthenicsSession(['mmd2', 'hsd', 'mmd1'], 'x', NOW).title).toBe('Running drills');
+    expect(buildCalisthenicsSession(['hsd', 'mmd1'], 'x', NOW).title).toBe('Calisthenics · Hip Stability + Movement Drill 1');
+    expect(buildCalisthenicsSession(['prep', 'hsd', 'cd1', 'recovery'], 'x', NOW).title).toBe('Calisthenics + running drills');
     expect(buildCalisthenicsSession(['prep', 'cd1', 'recovery'], 'x', NOW).title).toBe('Calisthenics');
     expect(buildCalisthenicsSession(['prep', 'recovery'], 'x', NOW).title).toBe('Calisthenics · Preparation + Recovery');
     expect(buildCalisthenicsSession(['cd3', 'cd1'], 'x', NOW).title).toBe('Calisthenics · Conditioning 1 + Conditioning 3');
@@ -48,6 +63,11 @@ describe('rotation', () => {
   it('defaults to Preparation, next Conditioning, Recovery', () => {
     expect(defaultDrills([])).toEqual(['prep', 'cd1', 'recovery']);
     expect(defaultDrills([done(['cd3'], 1)])).toEqual(['prep', 'cd1', 'recovery']);
+    expect(defaultDrills([done(['hsd', 'mmd1', 'mmd2'], 2)])).toEqual(['prep', 'cd1', 'recovery']);
+  });
+  it('ignores the running drills when picking the next conditioning drill', () => {
+    expect(nextConditioning([done(['hsd', 'mmd1', 'mmd2'], 5), done(['cd2'], 2)])).toBe('cd3');
+    expect(nextConditioning([done(['prep', 'hsd', 'cd1', 'mmd2'], 6)])).toBe('cd2');
   });
 });
 

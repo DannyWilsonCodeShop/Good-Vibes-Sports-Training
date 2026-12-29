@@ -470,6 +470,21 @@ button.info-btn { flex: none; width: 28px; height: 28px; min-height: 0; padding:
 .cali-blurb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cali-num { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; font-weight: 800; color: var(--accent-ink); }
 .cali-start { margin-top: 6px; }
+.cali-add { margin: 2px 0 0; padding: 8px 0; border-bottom: 0; gap: 10px; }
+.cali-add .cali-add-text { flex: 1; min-width: 0; font-weight: 800; font-size: 0.98rem; }
+.cali-add .info-btn { flex: none; }
+.move-cue { text-align: center; font-weight: 700; font-size: clamp(0.95rem, 2.3vh, 1.15rem); line-height: 1.3; margin: 6px 4px 0; color: var(--text); }
+.run-drills { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-top: 12px; margin-bottom: 0; }
+.run-drills-icon { flex: none; color: var(--accent-text); display: grid; place-items: center; }
+.run-drills-text { flex: 1; min-width: 0; }
+.run-drills-title { font-weight: 800; font-size: 1rem; }
+.run-drills button.run-drills-go { width: auto; flex: none; padding: 9px 12px; font-size: 0.9rem; white-space: nowrap; }
+.run-drills .run-drills-title { white-space: nowrap; }
+@media (max-height: 700px) {
+  .cali-add { padding: 4px 0; }
+  .run-setup .art { max-height: 96px; }
+  .run-drills { margin-top: 6px; padding: 7px 10px; }
+}
 
 /* ---------- progress view selector: one scrolling row of chips ---------- */
 .segmented.chip-row { position: relative; display: flex; gap: 6px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch; }

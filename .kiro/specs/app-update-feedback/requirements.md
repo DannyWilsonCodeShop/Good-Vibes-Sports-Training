@@ -400,3 +400,18 @@ All new wording follows the app's existing rule: it is a progress-tracking tool,
 8. WHILE a workout is unfinished, THE Home screen SHALL show the unfinished workout's card (Resume, Finish and save, Discard) in place of the Last workout card, and SHALL keep Your week.
 9. THE Home screen SHALL fit on one phone screen at 390×844 and 375×667 in every state, and at heights of 700 px or less THE Home screen SHALL hide the Next badge strip and make the tiles smaller.
 10. THE Home dashboard SHALL show numbers and names only, with no health claims, targets or advice.
+
+### Requirement 27: Running and movement drills
+
+**User Story:** As an athlete, I want the Army running-form and hip drills (like high-knee running, karaoke and side shuffles) in the App, so that I can warm up for runs and add them to calisthenics days.
+
+#### Acceptance Criteria
+
+1. THE App SHALL add three drills built from FM 7-22: Hip Stability Drill (5 exercises: lateral leg raise, medial leg raise, bent-leg lateral raise, single-leg tuck, single-leg over), Military Movement Drill 1 (3 exercises: verticals, laterals, shuttle sprint) and Military Movement Drill 2 (3 exercises: power skip, crossovers, crouch run).
+2. THE Run start screen SHALL offer a "Running drills" card ("Warm up before your run") that starts a workout of the Hip Stability Drill, Military Movement Drill 1 and Military Movement Drill 2, in that order.
+3. THE Calisthenics Today screen SHALL offer an optional "Add running drills" switch, off by default, and WHEN it is on, THE workout SHALL run in the order Preparation Drill, Hip Stability Drill, Military Movement Drill 1, Military Movement Drill 2, the next Conditioning Drill, Recovery Drill.
+4. THE Hip Stability Drill exercises SHALL use the repetition counter (starting at 5, range 1 to 10), and THE Military Movement exercises SHALL be logged with a Done button and show the distance cue ("25 yards out, 25 yards back") and the cadence or pace cue from the manual.
+5. EVERY new exercise SHALL have the same info pop-up as the other calisthenics exercises (focus, why it is used, how it is done, form tips), written in new wording about movement and form only, and SHALL have start and end pictures, with a missing picture shown as the "Picture not available" card.
+6. THE Running drills workout SHALL be saved as a Calisthenics session titled "Running drills", count toward the weekly goal, streaks and badges, and show on Progress under Calisthenics.
+7. THE image list SHALL include the 10 new exercise picture pairs (20 images), reusing the existing single-leg over picture.
+8. THE new screens SHALL fit on one phone screen at 390×844 and 375×667.

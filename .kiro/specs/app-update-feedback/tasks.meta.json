@@ -1719,6 +1719,59 @@
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798503623099
       }
+    ],
+    "23.1 Data and engine: Hip Stability Drill, Military Movement Drills 1 and 2 in `data/calisthenics.ts` with info text, builder order with the new drills, picture list update, unit tests": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798577794118
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798577815436
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798578217353
+      }
+    ],
+    "23.2 Screens: Run start \"Running drills\" card, Calisthenics Today \"Add running drills\" switch, Wizard support for Done-with-distance steps, Summary and Progress; update the Property 20 test for the new drills": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798577794173
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798578231268
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587308816
+      }
+    ],
+    "23.3 Check, deploy, sync iOS, commit and push": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798577794223
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587412935
+      }
+    ],
+    "23. Running and movement drills": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587413080
+      }
     ]
   }
 }
