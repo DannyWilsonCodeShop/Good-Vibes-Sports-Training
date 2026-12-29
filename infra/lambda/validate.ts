@@ -9,6 +9,11 @@
  *                                     sets, start/end times and active seconds
  *   JUMPHT#<date>#<id>                one vertical-jump measurement
  *   BODYWT#<date>#<id>                one body-weight entry
+ *   COACH#PROFILE, COACH#PROGRAM      coach answers, training program (4 KB each)
+ *   COACH#WEEK#<programId>#<NN>       one program week (4 KB)
+ *   PTTEST#<date>#<id>                one fitness test (2 KB)
+ *   CHECKIN#<weekStart>               one weekly check-in (2 KB)
+ *   PHOTO#<date>#<id>                 one progress-photo record (2 KB)
  */
 
 export interface IncomingItem {
@@ -21,11 +26,29 @@ export interface IncomingItem {
 export const MAX_ITEMS_PER_REQUEST = 25;
 export const MAX_ITEM_BYTES = 100_000;
 
-const SK_PATTERN = /^(SETTINGS|PLANS|SESSION#[0-9TZ:.\-]{10,30}#[A-Za-z0-9\-]{1,64}|(JUMPHT|BODYWT)#\d{4}-\d{2}-\d{2}#[A-Za-z0-9\-]{1,64})$/;
+export const MAX_COACH_ITEM_BYTES = 4_000;
+export const MAX_SMALL_ITEM_BYTES = 2_000;
+
+const DATE = '\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])';
+const SK_PATTERN = new RegExp(
+  '^(SETTINGS|PLANS|SESSION#[0-9TZ:.\\-]{10,30}#[A-Za-z0-9\\-]{1,64}|(JUMPHT|BODYWT)#\\d{4}-\\d{2}-\\d{2}#[A-Za-z0-9\\-]{1,64}' +
+    '|COACH#(PROFILE|PROGRAM)|COACH#WEEK#[A-Za-z0-9\\-]{1,64}#\\d{2}' +
+    `|(PTTEST|PHOTO)#${DATE}#[A-Za-z0-9\\-]{1,64}|CHECKIN#${DATE})$`,
+);
 
 export function isValidSk(sk: unknown): sk is string {
   return typeof sk === 'string' && sk.length <= 200 && SK_PATTERN.test(sk);
 }
+
+/** Size limit for an item, by sort-key prefix. */
+export function maxItemBytes(sk: string): number {
+  if (sk.startsWith('COACH#')) return MAX_COACH_ITEM_BYTES;
+  if (/^(PTTEST|CHECKIN|PHOTO)#/.test(sk)) return MAX_SMALL_ITEM_BYTES;
+  return MAX_ITEM_BYTES;
+}
+
+/** Items that must hold a plain object (not an array). */
+const OBJECT_ONLY = /^(COACH|PTTEST|CHECKIN|PHOTO)#/;
 
 export type ValidationResult = { ok: true; items: IncomingItem[] } | { ok: false; error: string };
 
@@ -52,12 +75,13 @@ export function validateWrite(body: unknown): ValidationResult {
     if (!deleted && (data === undefined || data === null || typeof data !== 'object')) {
       return { ok: false, error: `Missing data for ${sk}` };
     }
-    if (JSON.stringify(data ?? null).length > MAX_ITEM_BYTES) return { ok: false, error: `Item too large: ${sk}` };
+    if (!deleted && OBJECT_ONLY.test(sk) && Array.isArray(data)) return { ok: false, error: `Data must be an object for ${sk}` };
+    if (JSON.stringify(data ?? null).length > maxItemBytes(sk)) return { ok: false, error: `Item too large: ${sk}` };
     items.push({ sk, updatedAt, deleted: deleted === true, data: deleted ? undefined : data });
   }
   return { ok: true, items };
 }
 
 export function isValidPrefix(prefix: unknown): prefix is string {
-  return typeof prefix === 'string' && /^(SETTINGS|PLANS|SESSION#?|JUMPHT#?|BODYWT#?)[0-9A-Za-z#:.\-]{0,60}$/.test(prefix);
+  return typeof prefix === 'string' && /^(SETTINGS|PLANS|SESSION#?|JUMPHT#?|BODYWT#?|COACH#?|PTTEST#?|CHECKIN#?|PHOTO#?)[0-9A-Za-z#:.\-]{0,60}$/.test(prefix);
 }

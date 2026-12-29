@@ -37,6 +37,10 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>VYBE uses the camera to take your weekly progress photos.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>VYBE lets you choose progress photos from your library.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>VYBE Sports saves your finished workouts (type, start and end time) to Apple Health when you turn this on in Settings.</string>
 	<key>CFBundleURLTypes</key>

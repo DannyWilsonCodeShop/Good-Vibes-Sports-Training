@@ -40,6 +40,55 @@ describe('validateWrite', () => {
   });
 });
 
+describe('coach, test, check-in and photo items', () => {
+  it('accepts the new sort keys', () => {
+    for (const sk of [
+      'COACH#PROFILE',
+      'COACH#PROGRAM',
+      'COACH#WEEK#3f2a-11#01',
+      'PTTEST#2027-01-20#abc-1',
+      'CHECKIN#2027-01-18',
+      'PHOTO#2027-01-20#abc-1',
+    ]) {
+      expect(isValidSk(sk)).toBe(true);
+    }
+  });
+  it('rejects malformed new keys', () => {
+    for (const sk of [
+      'COACH#',
+      'COACH#OTHER',
+      'COACH#WEEK#p1#1',
+      'COACH#WEEK#p1',
+      'COACH#WEEK##01',
+      'PTTEST#2027-13-20#a',
+      'PTTEST#2027-01-32#a',
+      'PTTEST#2027-01-20',
+      'CHECKIN#2027-01',
+      'CHECKIN#2027-01-18#x',
+      'PHOTO#2027-01-20#bad id',
+    ]) {
+      expect(isValidSk(sk)).toBe(false);
+    }
+  });
+  it('requires object data', () => {
+    expect(validateWrite({ items: [{ sk: 'COACH#PROFILE', updatedAt: 1, data: [1] }] }).ok).toBe(false);
+    expect(validateWrite({ items: [{ sk: 'CHECKIN#2027-01-18', updatedAt: 1, data: 'x' }] }).ok).toBe(false);
+    expect(validateWrite({ items: [{ sk: 'COACH#PROFILE', updatedAt: 1, data: { v: 1 } }] }).ok).toBe(true);
+  });
+  it('enforces 4 KB for COACH# and 2 KB for the others', () => {
+    const big = (n: number) => ({ s: 'x'.repeat(n) });
+    expect(validateWrite({ items: [{ sk: 'COACH#PROGRAM', updatedAt: 1, data: big(3_900) }] }).ok).toBe(true);
+    expect(validateWrite({ items: [{ sk: 'COACH#PROGRAM', updatedAt: 1, data: big(4_100) }] }).ok).toBe(false);
+    expect(validateWrite({ items: [{ sk: 'PTTEST#2027-01-20#a', updatedAt: 1, data: big(1_900) }] }).ok).toBe(true);
+    expect(validateWrite({ items: [{ sk: 'PHOTO#2027-01-20#a', updatedAt: 1, data: big(2_100) }] }).ok).toBe(false);
+    expect(validateWrite({ items: [{ sk: 'CHECKIN#2027-01-18', updatedAt: 1, data: big(2_100) }] }).ok).toBe(false);
+  });
+  it('accepts tombstones and read prefixes', () => {
+    expect(validateWrite({ items: [{ sk: 'PHOTO#2027-01-20#a', updatedAt: 5, deleted: true }] }).ok).toBe(true);
+    for (const p of ['COACH#', 'COACH#WEEK#p1#', 'PTTEST#', 'CHECKIN#', 'PHOTO#']) expect(isValidPrefix(p)).toBe(true);
+  });
+});
+
 describe('isValidPrefix', () => {
   it('allows item-type prefixes only', () => {
     expect(isValidPrefix('SESSION#')).toBe(true);

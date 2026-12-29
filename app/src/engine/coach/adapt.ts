@@ -1,0 +1,333 @@
+/**
+ * Adapting the plan to what really happened (Requirements 5 and 6). Pure and deterministic: no clock, no randomness.
+ * Dates are YYYY-MM-DD strings in local time. Nothing here mutates its arguments.
+ */
+import type { Session } from '../types';
+import { addDays } from './program';
+import { canMove, violations } from './rules';
+import type {
+  CheckInRecord,
+  CoachProfile,
+  FitnessTestRecord,
+  PlannedWorkout,
+  PlanType,
+  Program,
+  ProgramWeek,
+  Weekday,
+} from './types';
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Dates
+// ---------------------------------------------------------------------------------------------------------------------
+
+function parts(s: string): [number, number, number] {
+  const [y, m, d] = s.split('-').map(Number);
+  return [y, m || 1, d || 1];
+}
+
+/** The date (YYYY-MM-DD) of a weekday in the week that starts on `weekStart`. */
+export function dateOf(weekStart: string, day: number): string {
+  return addDays(weekStart, day);
+}
+
+/** Whole days from `weekStart` to `date` (0 = the first day; negative before; 7+ after the week). */
+export function dayIndex(weekStart: string, date: string): number {
+  const [y1, m1, d1] = parts(weekStart);
+  const [y2, m2, d2] = parts(date);
+  return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
+}
+
+/** The week that contains the date, if any. */
+export function weekFor(weeks: ProgramWeek[], date: string): ProgramWeek | undefined {
+  return weeks.find((w) => {
+    const i = dayIndex(w.weekStart, date);
+    return i >= 0 && i <= 6;
+  });
+}
+
+function localDate(iso: string): string {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** Local date a finished session counts for; undefined when it is not finished. */
+function sessionDate(s: Session): string | undefined {
+  return s.finishedAt ? localDate(s.finishedAt) : undefined;
+}
+
+function sessionType(s: Session): PlanType {
+  if (s.mode === 'openplay') return 'hoops';
+  if (s.mode === 'yoga') return 'yoga';
+  return s.type;
+}
+
+const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const TYPE_NAMES: Record<PlanType, string> = {
+  strength: 'Strength',
+  jump: 'Plyometrics',
+  hoops: 'Basketball',
+  run: 'Run',
+  calisthenics: 'Calisthenics',
+  yoga: 'Yoga',
+};
+function label(it: PlannedWorkout): string {
+  if (it.kind === 'test') return 'Fitness test';
+  if (it.kind === 'checkin') return 'Check-in';
+  return it.type ? TYPE_NAMES[it.type] : 'Workout';
+}
+
+function withItems(week: ProgramWeek, items: PlannedWorkout[]): ProgramWeek {
+  return { ...week, items: items.slice().sort((a, b) => a.day - b.day) };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Marking things done
+// ---------------------------------------------------------------------------------------------------------------------
+
+/**
+ * A finished session counts for the same-type workout on its day, or else for the closest earlier missed one in the
+ * same week. Tests and check-ins are never marked by sessions.
+ */
+export function markDone(week: ProgramWeek, session: Session): ProgramWeek {
+  const date = sessionDate(session);
+  if (!date) return week;
+  if (week.items.some((i) => i.done === session.id)) return week;
+  const day = dayIndex(week.weekStart, date);
+  if (day < 0 || day > 6) return week;
+  const type = sessionType(session);
+  const same = (i: PlannedWorkout) => i.kind === 'workout' && !i.done && i.type === type;
+  let target = week.items.find((i) => same(i) && i.day === day);
+  if (!target) {
+    for (const i of week.items) if (same(i) && i.day < day && (!target || i.day > target.day)) target = i;
+  }
+  if (!target) return week;
+  const id = target.id;
+  return { ...week, items: week.items.map((i) => (i.id === id ? { ...i, done: session.id } : i)) };
+}
+
+/** Apply every finished session to the week, oldest first. */
+function applySessions(week: ProgramWeek, sessions: Session[]): ProgramWeek {
+  const list = sessions
+    .filter((s) => s.finishedAt)
+    .slice()
+    .sort((a, b) => (a.finishedAt as string).localeCompare(b.finishedAt as string) || a.id.localeCompare(b.id));
+  return list.reduce((w, s) => markDone(w, s), week);
+}
+
+export function markTestDone(week: ProgramWeek, test: FitnessTestRecord): ProgramWeek {
+  if (test.kind === 'practice') return week;
+  const day = dayIndex(week.weekStart, test.date);
+  if (day < 0 || day > 6) return week;
+  const target = week.items.find((i) => i.kind === 'test' && !i.done && i.day <= day && (!i.variant || i.variant === test.kind));
+  if (!target) return week;
+  return { ...week, items: week.items.map((i) => (i.id === target.id ? { ...i, done: test.id } : i)) };
+}
+
+export function markCheckInDone(week: ProgramWeek, checkIn: CheckInRecord): ProgramWeek {
+  // A check-in belongs to its own week and stays due until done.
+  if (checkIn.weekStart !== week.weekStart) return week;
+  const target = week.items.find((i) => i.kind === 'checkin' && !i.done);
+  if (!target) return week;
+  return { ...week, items: week.items.map((i) => (i.id === target.id ? { ...i, done: `${checkIn.weekStart}:${checkIn.kind}` } : i)) };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Today / next
+// ---------------------------------------------------------------------------------------------------------------------
+
+const PRIORITY: Record<PlannedWorkout['kind'], number> = { test: 0, checkin: 1, workout: 2 };
+
+function byPriority(a: PlannedWorkout, b: PlannedWorkout): number {
+  return PRIORITY[a.kind] - PRIORITY[b.kind] || a.day - b.day;
+}
+
+/** What to do today: test, then check-in, then workout. Null when nothing is left or the program is not active. */
+export function todayItem(
+  program: Program,
+  weeks: ProgramWeek[],
+  sessions: Session[],
+  today: string,
+): { week: ProgramWeek; item: PlannedWorkout } | null {
+  if (program.status !== 'active') return null;
+  const raw = weekFor(weeks, today);
+  if (!raw) return null;
+  const week = applySessions(raw, sessions);
+  const day = dayIndex(week.weekStart, today);
+  const item = week.items.filter((i) => i.day === day && !i.done).sort(byPriority)[0];
+  return item ? { week, item } : null;
+}
+
+/** The next undone item on or after today. */
+export function nextItem(
+  program: Program,
+  weeks: ProgramWeek[],
+  today: string,
+): { week: ProgramWeek; item: PlannedWorkout; date: string } | null {
+  if (program.status !== 'active') return null;
+  let best: { week: ProgramWeek; item: PlannedWorkout; date: string } | null = null;
+  for (const week of weeks) {
+    for (const item of week.items) {
+      if (item.done) continue;
+      const date = dateOf(week.weekStart, item.day);
+      if (date < today) continue;
+      if (!best || date < best.date || (date === best.date && byPriority(item, best.item) < 0)) best = { week, item, date };
+    }
+  }
+  return best;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Moving items
+// ---------------------------------------------------------------------------------------------------------------------
+
+export function moveItem(
+  week: ProgramWeek,
+  itemId: string,
+  toDay: Weekday,
+  profile: CoachProfile,
+): { ok: true; week: ProgramWeek } | { ok: false; rule: string } {
+  const r = canMove(week, itemId, toDay, profile);
+  if (!r.ok) return r;
+  return {
+    ok: true,
+    week: withItems(
+      week,
+      week.items.map((i) => (i.id === itemId ? { ...i, day: toDay, moved: true } : i)),
+    ),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Adjusting the current week (Requirement 6)
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** True when the candidate week has no broken rule that the original week did not already have. */
+function noNewViolations(before: ProgramWeek, after: ProgramWeek): boolean {
+  const old = new Set(violations(before));
+  return violations(after).every((v) => old.has(v));
+}
+
+function moveTest(week: ProgramWeek, test: PlannedWorkout, todayIdx: number, profile: CoachProfile): { week: ProgramWeek; msg: string } {
+  const stay = { week, msg: `${label(test)} is still waiting. Do it when you can.` };
+  const rest = week.items.filter((i) => i.id !== test.id);
+  for (let d = Math.max(0, todayIdx); d <= 6; d++) {
+    if (rest.some((i) => i.day === d && i.kind === 'test')) continue;
+    const there = rest.filter((i) => i.day === d && i.kind === 'workout');
+    const placed = { ...test, day: d as Weekday, moved: true };
+    if (there.length === 0) {
+      const cand = withItems(week, [...rest, placed]);
+      if (noNewViolations(week, cand)) return { week: cand, msg: `Moved ${label(test)} from ${DAY_NAMES[test.day]} to ${DAY_NAMES[d]}.` };
+      continue;
+    }
+    // A hard workout is in the way: swap by sending it to the next free day.
+    if (there.length === 1 && there[0].intensity === 'hard' && !there[0].done) {
+      const w = there[0];
+      for (let e = d + 1; e <= 6; e++) {
+        if (!profile.days.includes(e as Weekday)) continue;
+        if (rest.some((i) => i.id !== w.id && i.day === e && i.kind !== 'checkin')) continue;
+        const cand = withItems(week, [...rest.filter((i) => i.id !== w.id), placed, { ...w, day: e as Weekday, moved: true }]);
+        if (noNewViolations(week, cand)) {
+          return {
+            week: cand,
+            msg: `Moved ${label(test)} from ${DAY_NAMES[test.day]} to ${DAY_NAMES[d]} and ${label(w)} to ${DAY_NAMES[e]}.`,
+          };
+        }
+      }
+    }
+  }
+  return stay;
+}
+
+/**
+ * Re-plan the missed workouts of the current week. Only the week that contains today changes. With `profile.adjust`
+ * off nothing changes (the UI shows missed items as missed).
+ */
+export function adjustProgram(
+  program: Program,
+  weeks: ProgramWeek[],
+  profile: CoachProfile,
+  sessions: Session[],
+  today: string,
+): { weeks: ProgramWeek[]; changes: string[] } {
+  const none = { weeks, changes: [] as string[] };
+  if (!profile.adjust || program.status !== 'active') return none;
+  const cur = weekFor(weeks, today);
+  if (!cur) return none;
+  const todayIdx = dayIndex(cur.weekStart, today);
+  let week = applySessions(cur, sessions);
+  const changes: string[] = [];
+
+  const finished = sessions.filter((s) => {
+    const d = sessionDate(s);
+    if (!d) return false;
+    const i = dayIndex(cur.weekStart, d);
+    return i >= 0 && i <= 6;
+  }).length;
+  const isMissed = (i: PlannedWorkout) => !i.done && i.day < todayIdx;
+
+  // Tests first: they are never dropped.
+  for (const t of week.items.filter((i) => i.kind === 'test' && isMissed(i)).sort((a, b) => a.day - b.day)) {
+    const r = moveTest(week, t, todayIdx, profile);
+    week = r.week;
+    if (r.msg.startsWith('Moved')) changes.push(r.msg);
+  }
+
+  const missed = week.items.filter((i) => i.kind === 'workout' && isMissed(i)).sort((a, b) => a.day - b.day);
+  for (const m of missed) {
+    const planned = week.items.filter((i) => i.kind === 'workout' && !i.done && i.day >= todayIdx).length;
+    let result: string | undefined;
+    if (finished + planned < profile.perWeek) {
+      for (let d = todayIdx; d <= 6; d++) {
+        if (!profile.days.includes(d as Weekday)) continue;
+        if (week.items.some((i) => i.id !== m.id && i.kind !== 'checkin' && i.day === d)) continue;
+        if (!canMove(week, m.id, d as Weekday, profile).ok) continue;
+        week = withItems(
+          week,
+          week.items.map((i) => (i.id === m.id ? { ...i, day: d as Weekday, moved: true } : i)),
+        );
+        result = `Moved ${label(m)} from ${DAY_NAMES[m.day]} to ${DAY_NAMES[d]}.`;
+        break;
+      }
+    }
+    if (!result) {
+      week = withItems(
+        week,
+        week.items.filter((i) => i.id !== m.id),
+      );
+      result =
+        finished + planned >= profile.perWeek
+          ? `Dropped ${label(m)} (you are already at your weekly goal).`
+          : `Dropped ${label(m)} (no day left this week).`;
+    }
+    changes.push(result);
+  }
+
+  if (changes.length === 0) return none;
+  return { weeks: weeks.map((w) => (w === cur ? week : w)), changes };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Progress
+// ---------------------------------------------------------------------------------------------------------------------
+
+export function weekProgress(
+  week: ProgramWeek,
+  sessions: Session[],
+  today: string,
+): { planned: number; done: number; missed: number; extra: number } {
+  const workouts = week.items.filter((i) => i.kind === 'workout');
+  const matched = new Set(week.items.map((i) => i.done).filter(Boolean));
+  const extra = sessions.filter((s) => {
+    const d = sessionDate(s);
+    if (!d) return false;
+    const i = dayIndex(week.weekStart, d);
+    return i >= 0 && i <= 6 && !matched.has(s.id);
+  }).length;
+  const todayIdx = dayIndex(week.weekStart, today);
+  return {
+    planned: workouts.length,
+    done: workouts.filter((i) => i.done).length,
+    missed: workouts.filter((i) => !i.done && i.day < todayIdx).length,
+    extra,
+  };
+}

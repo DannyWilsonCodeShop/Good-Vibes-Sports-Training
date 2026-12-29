@@ -6,71 +6,71 @@ Build the Guide in layers: shared types and sync first, then the pure engines (A
 
 ## Tasks
 
-- [ ] 1. Foundations
-  - [ ] 1.1 Types in `engine/coach/types.ts`, defaults, store fields and sync for `COACH#`, `PTTEST#`, `CHECKIN#` and `PHOTO#` records, server validation for the new keys, unit tests
+- [x] 1. Foundations
+  - [x] 1.1 Types in `engine/coach/types.ts`, defaults, store fields and sync for `COACH#`, `PTTEST#`, `CHECKIN#` and `PHOTO#` records, server validation for the new keys, unit tests
     - _Requirements: 2.5, 12.1, 12.2, 12.3_
 
-- [ ] 2. Fitness test scoring
-  - [ ] 2.1 `data/apft.ts` Scoring_Tables for all age groups and both sexes (built from the published APFT standards and checked against the manual's DA Form 705 scans) and `engine/apft.ts` (`pushupPoints`, `situpPoints`, `runPoints`, `scoreTest`, run time helpers) with anchor-value unit tests
+- [x] 2. Fitness test scoring
+  - [x] 2.1 `data/apft.ts` Scoring_Tables for all age groups and both sexes (built from the published APFT standards and checked against the manual's DA Form 705 scans) and `engine/apft.ts` (`pushupPoints`, `situpPoints`, `runPoints`, `scoreTest`, run time helpers) with anchor-value unit tests
     - _Requirements: 7.5, 7.6, 7.11_
-  - [ ] 2.2 Write property test for APFT scoring
+  - [x] 2.2 Write property test for APFT scoring
     - **Property 8: APFT scoring**
     - **Validates: Requirements 7.5, 7.6**
 
-- [ ] 3. Planner and Program
-  - [ ] 3.1 `engine/coach/rules.ts`: `allowedTypes`, `planWeek`, `violations`, `canMove`, with unit tests for each weekly count, exclusions and equipment swaps
+- [x] 3. Planner and Program
+  - [x] 3.1 `engine/coach/rules.ts`: `allowedTypes`, `planWeek`, `violations`, `canMove`, with unit tests for each weekly count, exclusions and equipment swaps
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11_
-  - [ ] 3.2 Write property tests for the weekly Planner
+  - [x] 3.2 Write property tests for the weekly Planner
     - **Property 1: Week size and days**
     - **Property 2: Spacing rules always hold**
     - **Property 3: Exclusions and equipment are respected**
     - **Property 4: Deterministic and balanced**
     - **Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.8, 3.10, 3.11**
-  - [ ] 3.3 `engine/coach/program.ts`: `buildProgram` for 12 and 26 weeks with phases, test placement, taper week, pause and resume, focus lines, with unit tests
+  - [x] 3.3 `engine/coach/program.ts`: `buildProgram` for 12 and 26 weeks with phases, test placement, taper week, pause and resume, focus lines, with unit tests
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9_
-  - [ ] 3.4 Write property test for the Program shape
+  - [x] 3.4 Write property test for the Program shape
     - **Property 5: Program shape**
     - **Validates: Requirements 4.1, 4.2, 4.3, 4.5**
-  - [ ] 3.5 `engine/coach/adapt.ts`: `adjustProgram`, `todayItem`, `markDone`, `weekProgress`, `canMove`-based move, with unit tests
+  - [x] 3.5 `engine/coach/adapt.ts`: `adjustProgram`, `todayItem`, `markDone`, `weekProgress`, `canMove`-based move, with unit tests
     - _Requirements: 5.1, 5.3, 5.5, 5.7, 5.8, 6.1, 6.2, 6.3, 6.4_
-  - [ ] 3.6 Write property tests for adjusting and today resolution
+  - [x] 3.6 Write property tests for adjusting and today resolution
     - **Property 6: Adjusting is safe**
     - **Property 7: Today resolution**
     - **Validates: Requirements 5.1, 5.3, 5.5, 6.1, 6.2, 6.3**
 
-- [ ] 4. AWS services and client
-  - [ ] 4.1 CDK: `coach` Lambda, `POST /coach` route on the existing API with the Cognito authorizer, environment `COACH_MODEL_ID`, least-privilege Bedrock invoke permission, table access for the daily counter, 10-second timeout
+- [x] 4. AWS services and client
+  - [x] 4.1 CDK: `coach` Lambda, `POST /coach` route on the existing API with the Cognito authorizer, environment `COACH_MODEL_ID`, least-privilege Bedrock invoke permission, table access for the daily counter, 10-second timeout
     - _Requirements: 10.1, 10.7_
-  - [ ] 4.2 `infra/lambda/coach.ts`: `parse` and `explain` with the Bedrock Converse API, `validateIntake`, `guardExplanation`, the 20-per-day counter, 503 and 429 handling, no body logging; unit tests with mocked clients
+  - [x] 4.2 `infra/lambda/coach.ts`: `parse` and `explain` with the Bedrock Converse API, `validateIntake`, `guardExplanation`, the 20-per-day counter, 503 and 429 handling, no body logging; unit tests with mocked clients
     - _Requirements: 10.2, 10.3, 10.4, 10.5, 10.6_
-  - [ ] 4.3 CDK: private encrypted S3 photo bucket (block all public access, SSL only, CORS for the site, retain), `photos` Lambda and routes `POST /photos/upload-url`, `POST /photos/download-url`, `DELETE /photos` with the Cognito authorizer, bucket permissions limited to the `photos/` prefix, and the account deletion route also removing the user's prefix
+  - [x] 4.3 CDK: private encrypted S3 photo bucket (block all public access, SSL only, CORS for the site, retain), `photos` Lambda and routes `POST /photos/upload-url`, `POST /photos/download-url`, `DELETE /photos` with the Cognito authorizer, bucket permissions limited to the `photos/` prefix, and the account deletion route also removing the user's prefix
     - _Requirements: 8.6, 8.8, 9.4_
-  - [ ] 4.4 `infra/lambda/photos.ts`: key rules, presigned URLs (5 and 15 minutes, content type and length limits), delete; unit tests including wrong prefix, `..`, wrong extension and oversize
+  - [x] 4.4 `infra/lambda/photos.ts`: key rules, presigned URLs (5 and 15 minutes, content type and length limits), delete; unit tests including wrong prefix, `..`, wrong extension and oversize
     - _Requirements: 8.6, 8.8_
-  - [ ] 4.5 Client: `engine/coach/templates.ts` (explanations, `BANNED`, `guardExplanation`, `validateIntake`), `aws/coach.ts` (8-second timeout, fallback), `aws/photos.ts` and `engine/photos.ts` (resize, upload outbox, cached download links); unit tests
+  - [x] 4.5 Client: `engine/coach/templates.ts` (explanations, `BANNED`, `guardExplanation`, `validateIntake`), `aws/coach.ts` (8-second timeout, fallback), `aws/photos.ts` and `engine/photos.ts` (resize, upload outbox, cached download links); unit tests
     - _Requirements: 8.4, 8.5, 10.2, 10.3, 10.5, 10.8, 11.2, 11.3_
-  - [ ] 4.6 Write property tests for the Guardrail, intake validation and photo keys
+  - [x] 4.6 Write property tests for the Guardrail, intake validation and photo keys
     - **Property 9: Guardrail output is always safe**
     - **Property 10: Parsed answers are always valid**
     - **Property 11: Photo links stay inside the caller's area**
     - **Validates: Requirements 10.4, 10.2, 2.2, 8.6, 8.8, 11.2, 11.3**
 
 - [ ] 5. Screens
-  - [ ] 5.1 Capacitor camera plugin (`@capacitor/camera`), `Info.plist` usage descriptions, web file-input fallback, sync to iOS
+  - [x] 5.1 Capacitor camera plugin (`@capacitor/camera`), `Info.plist` usage descriptions, web file-input fallback, sync to iOS
     - _Requirements: 8.3, 8.10_
-  - [ ] 5.2 `screens/CoachGuide.tsx`: the conversation for new users (all questions in order, quick answers, free text with AI parse and confirmation, resume, summary, "Start my program"), "Meet your coach" entries for existing users, reuse of the remaining Setup_Wizard steps, fit at both phone sizes
+  - [~] 5.2 `screens/CoachGuide.tsx`: the conversation for new users (all questions in order, quick answers, free text with AI parse and confirmation, resume, summary, "Start my program"), "Meet your coach" entries for existing users, reuse of the remaining Setup_Wizard steps, fit at both phone sizes
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 2.1, 2.2, 2.3, 2.4, 10.2, 11.1_
-  - [ ] 5.3 `screens/FitnessTest.tsx`: intro, push-up and sit-up events with tap counter and countdowns, rest timers, 2-mile run (GPS auto-stop or manual time), results with points, save the record, scheduling reminders, Lock Screen timer, info pop-ups with the manual's rules; practice tests from My Program
+  - [~] 5.3 `screens/FitnessTest.tsx`: intro, push-up and sit-up events with tap counter and countdowns, rest timers, 2-mile run (GPS auto-stop or manual time), results with points, save the record, scheduling reminders, Lock Screen timer, info pop-ups with the manual's rules; practice tests from My Program
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 11.1, 11.5_
-  - [ ] 5.4 `screens/CheckIn.tsx` and `components/PhotoCompare.tsx`: weekly weigh-in, three photo slots with guidance, retake, offline queue, timeline and compare views, full-screen view with share, delete
+  - [~] 5.4 `screens/CheckIn.tsx` and `components/PhotoCompare.tsx`: weekly weigh-in, three photo slots with guidance, retake, offline queue, timeline and compare views, full-screen view with share, delete
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.7, 8.8, 8.9, 8.10, 11.1_
-  - [ ] 5.5 `screens/MyProgram.tsx`: weeks and phases, tests with comparison, weigh-in graph, photos, answers, pause and resume, move sheet, "Program complete" summary, CSV additions for tests and check-in weigh-ins
+  - [~] 5.5 `screens/MyProgram.tsx`: weeks and phases, tests with comparison, weigh-in graph, photos, answers, pause and resume, move sheet, "Program complete" summary, CSV additions for tests and check-in weigh-ins
     - _Requirements: 4.6, 4.8, 4.9, 5.8, 9.1, 9.2, 9.3, 9.5_
-  - [ ] 5.6 `screens/Today.tsx` once per day on open, Home "Today's plan" card and "Meet your coach" card, wheel start at today's type, mark done on finish, due test and check-in banners, "This week" note; fit at both phone sizes
+  - [~] 5.6 `screens/Today.tsx` once per day on open, Home "Today's plan" card and "Meet your coach" card, wheel start at today's type, mark done on finish, due test and check-in banners, "This week" note; fit at both phone sizes
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 10.3_
 
 - [ ] 6. Final checkpoint
-  - [ ] 6.1 Type check, all tests, browser runs at 390×844 and 375×667, iOS build, deploy infra and web app, verify the AI_Service and Photo_Service on AWS, sync iOS, commit and push
+  - [~] 6.1 Type check, all tests, browser runs at 390×844 and 375×667, iOS build, deploy infra and web app, verify the AI_Service and Photo_Service on AWS, sync iOS, commit and push
     - _Requirements: 1.8, 5.6, 7.10, 12.4_
 
 ## Notes

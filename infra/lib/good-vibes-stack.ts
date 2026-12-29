@@ -6,10 +6,11 @@ import { Distribution, ViewerProtocolPolicy } from 'aws-cdk-lib/aws-cloudfront';
 import { S3BucketOrigin } from 'aws-cdk-lib/aws-cloudfront-origins';
 import { AccountRecovery, UserPool, UserPoolClient } from 'aws-cdk-lib/aws-cognito';
 import { AttributeType, BillingMode, Table } from 'aws-cdk-lib/aws-dynamodb';
+import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
 import { Architecture, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { NodejsFunction } from 'aws-cdk-lib/aws-lambda-nodejs';
 import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
-import { BlockPublicAccess, Bucket, BucketEncryption } from 'aws-cdk-lib/aws-s3';
+import { BlockPublicAccess, Bucket, BucketEncryption, HttpMethods } from 'aws-cdk-lib/aws-s3';
 import { BucketDeployment, Source } from 'aws-cdk-lib/aws-s3-deployment';
 import type { Construct } from 'constructs';
 import { existsSync } from 'node:fs';
@@ -29,6 +30,8 @@ export class GoodVibesStack extends Stack {
       sortKey: { name: 'sk', type: AttributeType.STRING },
       billingMode: BillingMode.PAY_PER_REQUEST,
       pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
+      // Expires the coach's daily usage counters (COACHUSE# items); no other item sets `ttl`.
+      timeToLiveAttribute: 'ttl',
       removalPolicy: RemovalPolicy.RETAIN,
     });
 
@@ -105,6 +108,100 @@ export class GoodVibesStack extends Stack {
     // The app then deletes the Cognito user itself with its access token.
     api.addRoutes({ path: '/account', methods: [HttpMethod.DELETE], integration, authorizer });
 
+    // ---------- AI coach: POST /coach -> Bedrock (Claude Haiku via US inference profile) ----------
+    const coachModelId = 'us.anthropic.claude-haiku-5-5';
+    const coachFoundationModelId = coachModelId.replace(/^us\./, '');
+    const coachFn = new NodejsFunction(this, 'CoachFn', {
+      entry: join(here, '../lambda/coach.ts'),
+      runtime: Runtime.NODEJS_22_X,
+      architecture: Architecture.ARM_64,
+      memorySize: 256,
+      timeout: Duration.seconds(10),
+      logGroup: new LogGroup(this, 'CoachLogs', {
+        retention: RetentionDays.ONE_MONTH,
+        removalPolicy: RemovalPolicy.DESTROY,
+      }),
+      environment: { TABLE_NAME: table.tableName, COACH_MODEL_ID: coachModelId },
+      bundling: { minify: true, sourceMap: false },
+    });
+    // Converse uses the bedrock:InvokeModel action. The profile routes to us-east-1/us-east-2/us-west-2.
+    coachFn.addToRolePolicy(
+      new PolicyStatement({
+        actions: ['bedrock:InvokeModel'],
+        resources: [
+          `arn:aws:bedrock:${this.region}:${this.account}:inference-profile/${coachModelId}`,
+          ...['us-east-1', 'us-east-2', 'us-west-2'].map(
+            (r) => `arn:aws:bedrock:${r}::foundation-model/${coachFoundationModelId}`,
+          ),
+        ],
+      }),
+    );
+    // Daily request counter (UpdateItem only).
+    coachFn.addToRolePolicy(
+      new PolicyStatement({ actions: ['dynamodb:UpdateItem'], resources: [table.tableArn] }),
+    );
+    api.addRoutes({
+      path: '/coach',
+      methods: [HttpMethod.POST],
+      integration: new HttpLambdaIntegration('CoachIntegration', coachFn),
+      authorizer,
+    });
+
+    // ---- Photos (ai-training-guide 4.3) ----
+    const photoBucket = new Bucket(this, 'PhotoBucket', {
+      blockPublicAccess: BlockPublicAccess.BLOCK_ALL,
+      encryption: BucketEncryption.S3_MANAGED,
+      enforceSSL: true,
+      versioned: false,
+      removalPolicy: RemovalPolicy.RETAIN,
+      autoDeleteObjects: false,
+      cors: [
+        {
+          allowedMethods: [HttpMethods.PUT, HttpMethods.GET],
+          allowedOrigins: [siteUrl, 'capacitor://localhost', 'http://localhost', 'http://localhost:5173', 'http://localhost:5199'],
+          allowedHeaders: ['Content-Type'],
+          maxAge: 3000,
+        },
+      ],
+    });
+    const photosFn = new NodejsFunction(this, 'PhotosFn', {
+      entry: join(here, '../lambda/photos.ts'),
+      runtime: Runtime.NODEJS_22_X,
+      architecture: Architecture.ARM_64,
+      memorySize: 256,
+      timeout: Duration.seconds(10),
+      logGroup: new LogGroup(this, 'PhotosLogs', {
+        retention: RetentionDays.ONE_MONTH,
+        removalPolicy: RemovalPolicy.DESTROY,
+      }),
+      environment: { PHOTO_BUCKET: photoBucket.bucketName },
+      bundling: { minify: true, sourceMap: false },
+    });
+    photosFn.addToRolePolicy(
+      new PolicyStatement({
+        actions: ['s3:PutObject', 's3:GetObject', 's3:DeleteObject'],
+        resources: [photoBucket.arnForObjects('photos/*')],
+      }),
+    );
+    const photosIntegration = new HttpLambdaIntegration('PhotosIntegration', photosFn);
+    api.addRoutes({ path: '/photos/upload-url', methods: [HttpMethod.POST], integration: photosIntegration, authorizer });
+    api.addRoutes({ path: '/photos/download-url', methods: [HttpMethod.POST], integration: photosIntegration, authorizer });
+    api.addRoutes({ path: '/photos', methods: [HttpMethod.DELETE], integration: photosIntegration, authorizer });
+    // Account deletion also removes the caller's photos/<sub>/ prefix.
+    fn.addEnvironment('PHOTO_BUCKET', photoBucket.bucketName);
+    fn.addToRolePolicy(
+      new PolicyStatement({
+        actions: ['s3:ListBucket'],
+        resources: [photoBucket.bucketArn],
+        conditions: { StringLike: { 's3:prefix': 'photos/*' } },
+      }),
+    );
+    fn.addToRolePolicy(
+      new PolicyStatement({ actions: ['s3:DeleteObject'], resources: [photoBucket.arnForObjects('photos/*')] }),
+    );
+    new CfnOutput(this, 'PhotoBucketName', { value: photoBucket.bucketName });
+    // ---- end Photos ----
+
     // ---------- Deploy the built web app + runtime config ----------
     const config = {
       region: this.region,
@@ -126,5 +223,6 @@ export class GoodVibesStack extends Stack {
     new CfnOutput(this, 'UserPoolId', { value: userPool.userPoolId });
     new CfnOutput(this, 'UserPoolClientId', { value: client.userPoolClientId });
     new CfnOutput(this, 'TableName', { value: table.tableName });
+    new CfnOutput(this, 'CoachRoute', { value: `POST ${api.apiEndpoint}/coach` });
   }
 }

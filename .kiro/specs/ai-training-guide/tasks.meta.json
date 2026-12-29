@@ -1,0 +1,352 @@
+{
+  "pbtResults": {
+    "3.4 Write property test for the Program shape": {
+      "status": "passed",
+      "lastRunTimestamp": 1798588204463
+    }
+  },
+  "executionHistory": {
+    "1.1 Types in `engine/coach/types.ts`, defaults, store fields and sync for `COACH#`, `PTTEST#`, `CHECKIN#` and `PHOTO#` records, server validation for the new keys, unit tests": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587423139
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587444878
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587649866
+      }
+    ],
+    "2.1 `data/apft.ts` Scoring_Tables for all age groups and both sexes (built from the published APFT standards and checked against the manual's DA Form 705 scans) and `engine/apft.ts` (`pushupPoints`, `situpPoints`, `runPoints`, `scoreTest`, run time helpers) with anchor-value unit tests": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587423203
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587669794
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587928142
+      }
+    ],
+    "2.2 Write property test for APFT scoring": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587423260
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587943877
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588121625
+      }
+    ],
+    "3.1 `engine/coach/rules.ts`: `allowedTypes`, `planWeek`, `violations`, `canMove`, with unit tests for each weekly count, exclusions and equipment swaps": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587423360
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587687804
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587929078
+      }
+    ],
+    "3.2 Write property tests for the weekly Planner": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587423460
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587954844
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588122524
+      }
+    ],
+    "3.3 `engine/coach/program.ts`: `buildProgram` for 12 and 26 weeks with phases, test placement, taper week, pause and resume, focus lines, with unit tests": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587423523
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587973924
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588120125
+      }
+    ],
+    "3.4 Write property test for the Program shape": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587423609
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588173763
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588395835
+      }
+    ],
+    "3.5 `engine/coach/adapt.ts`: `adjustProgram`, `todayItem`, `markDone`, `weekProgress`, `canMove`-based move, with unit tests": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587423682
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588190811
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588395710
+      }
+    ],
+    "3.6 Write property tests for adjusting and today resolution": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587423758
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588423521
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588530622
+      }
+    ],
+    "4.1 CDK: `coach` Lambda, `POST /coach` route on the existing API with the Cognito authorizer, environment `COACH_MODEL_ID`, least-privilege Bedrock invoke permission, table access for the daily counter, 10-second timeout": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587423807
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587702266
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587930664
+      }
+    ],
+    "4.2 `infra/lambda/coach.ts`: `parse` and `explain` with the Bedrock Converse API, `validateIntake`, `guardExplanation`, the 20-per-day counter, 503 and 429 handling, no body logging; unit tests with mocked clients": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587423874
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587993790
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588123371
+      }
+    ],
+    "4.3 CDK: private encrypted S3 photo bucket (block all public access, SSL only, CORS for the site, retain), `photos` Lambda and routes `POST /photos/upload-url`, `POST /photos/download-url`, `DELETE /photos` with the Cognito authorizer, bucket permissions limited to the `photos/` prefix, and the account deletion route also removing the user's prefix": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587423951
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587716886
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587931993
+      }
+    ],
+    "4.4 `infra/lambda/photos.ts`: key rules, presigned URLs (5 and 15 minutes, content type and length limits), delete; unit tests including wrong prefix, `..`, wrong extension and oversize": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587424074
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588006541
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588119039
+      }
+    ],
+    "4.5 Client: `engine/coach/templates.ts` (explanations, `BANNED`, `guardExplanation`, `validateIntake`), `aws/coach.ts` (8-second timeout, fallback), `aws/photos.ts` and `engine/photos.ts` (resize, upload outbox, cached download links); unit tests": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587424183
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588210354
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588395896
+      }
+    ],
+    "4.6 Write property tests for the Guardrail, intake validation and photo keys": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587424256
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588412988
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588531644
+      }
+    ],
+    "5.1 Capacitor camera plugin (`@capacitor/camera`), `Info.plist` usage descriptions, web file-input fallback, sync to iOS": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587424358
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588436180
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588533135
+      }
+    ],
+    "5.2 `screens/CoachGuide.tsx`: the conversation for new users (all questions in order, quick answers, free text with AI parse and confirmation, resume, summary, \"Start my program\"), \"Meet your coach\" entries for existing users, reuse of the remaining Setup_Wizard steps, fit at both phone sizes": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587424460
+      }
+    ],
+    "5.3 `screens/FitnessTest.tsx`: intro, push-up and sit-up events with tap counter and countdowns, rest timers, 2-mile run (GPS auto-stop or manual time), results with points, save the record, scheduling reminders, Lock Screen timer, info pop-ups with the manual's rules; practice tests from My Program": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587424531
+      }
+    ],
+    "5.4 `screens/CheckIn.tsx` and `components/PhotoCompare.tsx`: weekly weigh-in, three photo slots with guidance, retake, offline queue, timeline and compare views, full-screen view with share, delete": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587424598
+      }
+    ],
+    "5.5 `screens/MyProgram.tsx`: weeks and phases, tests with comparison, weigh-in graph, photos, answers, pause and resume, move sheet, \"Program complete\" summary, CSV additions for tests and check-in weigh-ins": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587424657
+      }
+    ],
+    "5.6 `screens/Today.tsx` once per day on open, Home \"Today's plan\" card and \"Meet your coach\" card, wheel start at today's type, mark done on finish, due test and check-in banners, \"This week\" note; fit at both phone sizes": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587424725
+      }
+    ],
+    "6.1 Type check, all tests, browser runs at 390×844 and 375×667, iOS build, deploy infra and web app, verify the AI_Service and Photo_Service on AWS, sync iOS, commit and push": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587424772
+      }
+    ],
+    "1. Foundations": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798587649938
+      }
+    ],
+    "2. Fitness test scoring": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588121724
+      }
+    ],
+    "3. Planner and Program": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588530678
+      }
+    ],
+    "4. AWS services and client": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588531727
+      }
+    ]
+  }
+}

@@ -4,6 +4,21 @@ import { SessionExpired, updateProfile, type User } from './aws/auth';
 import { mergeDocs } from './aws/merge';
 import { DEFAULT_PLANS, type DayPlan } from './data/exercises';
 import { bodyWeightSk, heightSk, sessionSk, type BodyWeight, type JumpHeight, type Session } from './engine/types';
+import {
+  checkInSk,
+  COACH_PROFILE_SK,
+  COACH_PROGRAM_SK,
+  COACH_WEEK_PREFIX,
+  fitnessTestSk,
+  photoSk,
+  programWeekSk,
+  type CheckInRecord,
+  type CoachProfile,
+  type FitnessTestRecord,
+  type PhotoRecord,
+  type Program,
+  type ProgramWeek,
+} from './engine/coach/types';
 import type { GoalId, Unit } from './engine/weightEngine';
 
 /**
@@ -140,6 +155,12 @@ export function useAppData(user: User, onSessionExpired: () => void) {
   const sessions = useMemo(() => live<Session>('SESSION#'), [docs]);
   const heights = useMemo(() => live<JumpHeight>('JUMPHT#'), [docs]);
   const bodyWeights = useMemo(() => live<BodyWeight>('BODYWT#'), [docs]);
+  const coachProfile = useMemo(() => (docs[COACH_PROFILE_SK]?.deleted ? undefined : (docs[COACH_PROFILE_SK]?.data as CoachProfile | undefined)), [docs]);
+  const program = useMemo(() => (docs[COACH_PROGRAM_SK]?.deleted ? undefined : (docs[COACH_PROGRAM_SK]?.data as Program | undefined)), [docs]);
+  const programWeeks = useMemo(() => live<ProgramWeek>(COACH_WEEK_PREFIX).sort((a, b) => a.n - b.n), [docs]);
+  const fitnessTests = useMemo(() => live<FitnessTestRecord>('PTTEST#').sort((a, b) => a.date.localeCompare(b.date)), [docs]);
+  const checkIns = useMemo(() => live<CheckInRecord>('CHECKIN#').sort((a, b) => a.weekStart.localeCompare(b.weekStart)), [docs]);
+  const photos = useMemo(() => live<PhotoRecord>('PHOTO#').sort((a, b) => a.date.localeCompare(b.date)), [docs]);
   // First name: profile in settings, else the Cognito name.
   const firstName = settings.profile?.firstName || user.firstName || undefined;
 
@@ -175,12 +196,36 @@ export function useAppData(user: User, onSessionExpired: () => void) {
     bodyWeights,
     saveBodyWeight: (b: BodyWeight) => write(bodyWeightSk(b), b),
     deleteBodyWeight: (b: BodyWeight) => write(bodyWeightSk(b), null),
+    coachProfile,
+    saveCoachProfile: (p: CoachProfile) => write(COACH_PROFILE_SK, p),
+    deleteCoachProfile: () => write(COACH_PROFILE_SK, null),
+    program,
+    saveProgram: (p: Program) => write(COACH_PROGRAM_SK, p),
+    programWeeks,
+    saveProgramWeek: (w: ProgramWeek) => write(programWeekSk(w.programId, w.n), w),
+    saveProgramWeeks: (ws: ProgramWeek[]) => ws.forEach((w) => write(programWeekSk(w.programId, w.n), w)),
+    /** Removes the program and all of its weeks. */
+    deleteProgram: () => {
+      for (const d of Object.values(docs)) {
+        if (d.sk.startsWith(COACH_WEEK_PREFIX) && !d.deleted) write(d.sk, null);
+      }
+      write(COACH_PROGRAM_SK, null);
+    },
+    fitnessTests,
+    saveFitnessTest: (t: FitnessTestRecord) => write(fitnessTestSk(t), t),
+    deleteFitnessTest: (t: FitnessTestRecord) => write(fitnessTestSk(t), null),
+    checkIns,
+    saveCheckIn: (c: CheckInRecord) => write(checkInSk(c), c),
+    photos,
+    savePhoto: (p: PhotoRecord) => write(photoSk(p), p),
+    /** Removes the record only; the file in S3 is deleted separately. */
+    deletePhoto: (p: PhotoRecord) => write(photoSk(p), null),
     firstName,
     active,
     setActive,
     sync: { ...sync, pending: outbox.length },
     syncNow,
-    exportData: () => ({ settings, plans, sessions, heights, bodyWeights }),
+    exportData: () => ({ settings, plans, sessions, heights, bodyWeights, coachProfile, program, programWeeks, fitnessTests, checkIns, photos }),
   };
 }
 

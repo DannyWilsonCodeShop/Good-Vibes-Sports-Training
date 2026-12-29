@@ -6,8 +6,29 @@ import {
   QueryCommand,
   type QueryCommandInput,
 } from '@aws-sdk/lib-dynamodb';
+import { DeleteObjectsCommand, ListObjectsV2Command, S3Client } from '@aws-sdk/client-s3';
 import type { APIGatewayProxyEventV2WithJWTAuthorizer, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { isValidPrefix, validateWrite } from './validate';
+
+const s3 = new S3Client({});
+
+/** Deletes every object under `prefix` (ListObjectsV2 pages, DeleteObjects batches of up to 1000). */
+export async function deletePrefix(client: Pick<S3Client, 'send'>, bucket: string, prefix: string): Promise<number> {
+  let deleted = 0;
+  let ContinuationToken: string | undefined;
+  do {
+    const res = await client.send(new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix, ContinuationToken }));
+    const keys = (res.Contents ?? []).flatMap((o) => (o.Key ? [{ Key: o.Key }] : []));
+    for (let i = 0; i < keys.length; i += 1000) {
+      const batch = keys.slice(i, i + 1000);
+      const out = await client.send(new DeleteObjectsCommand({ Bucket: bucket, Delete: { Objects: batch, Quiet: true } }));
+      if (out.Errors?.length) throw new Error(`Could not delete ${out.Errors.length} photo objects`);
+      deleted += batch.length;
+    }
+    ContinuationToken = res.IsTruncated ? res.NextContinuationToken : undefined;
+  } while (ContinuationToken);
+  return deleted;
+}
 
 const db = DynamoDBDocumentClient.from(new DynamoDBClient({}), {
   marshallOptions: { removeUndefinedValues: true },
@@ -58,7 +79,20 @@ export async function handler(event: APIGatewayProxyEventV2WithJWTAuthorizer): P
         ExclusiveStartKey = res.LastEvaluatedKey;
       } while (ExclusiveStartKey);
       console.log('Account data deleted', { items: deleted });
-      return json(200, { deleted });
+
+      // Progress photos live in S3 under photos/<sub>/. A failure returns 500 so the user can retry.
+      const bucket = process.env.PHOTO_BUCKET;
+      let photos = 0;
+      if (bucket) {
+        try {
+          photos = await deletePrefix(s3, bucket, `photos/${sub}/`);
+        } catch (e) {
+          console.error('Photo deletion failed', e instanceof Error ? e.name : 'Error');
+          return json(500, { error: 'Could not delete photos' });
+        }
+        console.log('Account photos deleted', { photos });
+      }
+      return json(200, { deleted, photos });
     }
 
     if (event.requestContext.http.method === 'GET') {
