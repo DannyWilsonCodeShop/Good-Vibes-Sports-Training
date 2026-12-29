@@ -82,6 +82,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
   const data = useAppData(user, expired);
   const [tab, setTab] = useState<Tab>('train');
   const [setup, setSetup] = useState<TrainingType | null>(null);
+  const [setupDay, setSetupDay] = useState<string | undefined>(undefined);
   const [hidden, setHidden] = useState(false);
   const [summary, setSummary] = useState<{ session: Session; before: Session[]; newBadgeIds: string[] } | null>(null);
   const [awardsOpen, setAwardsOpen] = useState(false);
@@ -212,7 +213,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
           onProgress={(key) => (key === 'jump' ? setJumpProgressOpen(true) : setExKey(key))}
         />
       );
-    } else if (setup === 'strength' && !data.active) screen = <StrengthSetup data={data} onBack={() => setSetup(null)} />;
+    } else if (setup === 'strength' && !data.active) screen = <StrengthSetup data={data} initialDayName={setupDay} onBack={() => setSetup(null)} />;
     else if (setup === 'jump' && !data.active) screen = <JumpSetup data={data} onBack={() => setSetup(null)} />;
     else if (setup === 'hoops' && !data.active) screen = <HoopsSetup data={data} onBack={() => setSetup(null)} />;
     else if (setup === 'run' && !data.active) screen = <RunSetup data={data} onBack={() => setSetup(null)} />;
@@ -221,7 +222,10 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     else screen = <TrainHome
         data={data}
         onAwards={() => setAwardsOpen(true)}
-        onSetup={setSetup}
+        onSetup={(t, dayName) => {
+          setSetupDay(dayName);
+          setSetup(t);
+        }}
         onResume={() => setHidden(false)}
         onFinish={() => finishActive()}
         onDiscard={() => {

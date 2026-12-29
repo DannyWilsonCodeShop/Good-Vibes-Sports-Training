@@ -286,6 +286,17 @@ The existing queue already moves skipped items to the end, and a second skip dro
 - **Charts, overlays and sheets:** chart lines and fills use variables; the dark translucent overlay behind sheets stays `rgba` black; the level-up banner and badge chips use `--gold-tint` with `--gold-text`; badge "locked" state uses `--muted` on `--card`; shadows are soft and use a purple-tinted `rgba`.
 - **Pictures:** exercise art already sits on a light `.art` card; yoga and open play pictures use the same card. Transparent pictures stay on white cards.
 
+### 23. Home dashboard under the wheel (Req 26)
+- **Layout (approved mock "C · Wheel + your week"):** header (logo chip, trophy, greeting), a smaller wheel (centre photo card about 220×124, Open button 180×42, dots), then three blocks: "LAST WORKOUT" card, "YOUR WEEK" tiles and dots, and the "Next badge" strip. The old slim week card is removed. The weigh-in row and the active workout card slot in as in Req 26.7 and 26.8.
+- **Engine (`engine/dashboard.ts`, pure):**
+  - `lastWorkout(sessions, now)` returns the latest finished session as `{ session, type, title, daysAgo, minutes, sizeLabel }` or `null`. `sizeLabel` is "N exercises" for strength, plyometrics, basketball and calisthenics (count of items, not dropped), "N poses" for yoga (completed poses), "Open play" for open play, and the distance for a run.
+  - `weekSummary(sessions, goal, now)` returns `{ workouts, goal, minutes }` for the current Monday-to-Sunday week (minutes = sum of `durationSec` of finished sessions divided by 60, rounded).
+  - `nextBadge(sessions, heights, bodyWeights, unit, now, goal)` considers only the groups Workouts, Day streak, Week streak and Weekly goal. For each badge not yet earned it computes `remaining = threshold - current` where `current` is the finished-workout count, the current day streak, the current week streak or the current goal streak; it returns the one with the smallest `remaining` (ties go to the one defined first) as `{ badge, remaining, unit: 'day'|'week'|'workout' }`, or `null` when none remain. Thresholds come from the badge ids (`workouts-25`, `days-7`, `weeks-4`, `goal-4`).
+  - Text helpers: `agoLabel(daysAgo)` ("Today", "Yesterday", "N days ago"), `toGoLabel(next)` ("2 days to go", "1 week to go", "3 to go").
+- **Start again:** `onSetup(type)` as the wheel does. `App.tsx` passes an optional `initialDay` to `StrengthSetup` so it opens on the plan day whose name equals the last workout's title (falling back to the rotation when none matches).
+- **Components:** `components/HomeDashboard.tsx` renders the three blocks from the engine results; `screens/TrainHome.tsx` composes header, `TypeWheel` and `HomeDashboard`.
+- **Fit:** the three blocks use fixed compact heights (Last workout about 72 px, tiles about 76 px, dots 36 px, badge strip 34 px). Under `max-height: 700px` the badge strip is hidden, tiles shrink to about 58 px, and the wheel card shrinks as before.
+
 ## Data Models
 
 ```ts
@@ -397,6 +408,10 @@ New DynamoDB sort key: `BODYWT#<YYYY-MM-DD>#<id>`, already allowed by the server
 ### Property 22: Wheel position
 *For any* index i in 0..n-1 (n ≥ 2) and any whole number of steps k, `wheelStep` returns an index in 0..n-1, `wheelStep(wheelStep(i, k, n), -k, n)` equals i, `n` steps in either direction return to i, and for every centre c the offsets `wheelOffset(j, c, n)` over j = 0..n-1 are all different, include exactly one 0, and each lies between `-floor(n/2)` and `ceil(n/2) - 1`.
 **Validates: Requirements 23.1, 23.3**
+
+### Property 23: Next badge
+*For any* history, if `nextBadge` returns a badge, that badge is not earned, its `remaining` is at least 1 and equals its threshold minus the matching current value (workout count, day streak, week streak or goal streak), and no other unearned badge in those four groups has a smaller `remaining`; and it returns `null` exactly when every badge in those groups is earned.
+**Validates: Requirements 26.5**
 
 ## Error Handling
 

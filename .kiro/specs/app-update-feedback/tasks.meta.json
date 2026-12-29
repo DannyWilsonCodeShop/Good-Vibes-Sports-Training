@@ -19,6 +19,10 @@
     "20.3 Write property test for the wheel position": {
       "status": "passed",
       "lastRunTimestamp": 1798485522445
+    },
+    "22.2 Write property test for the next badge": {
+      "status": "passed",
+      "lastRunTimestamp": 1798502916827
     }
   },
   "executionHistory": {
@@ -1644,6 +1648,64 @@
         "executionId": "48c2a261-75bf-4ac3-8822-113f5516acfe",
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798488759584
+      }
+    ],
+    "22.1 `engine/dashboard.ts` (`lastWorkout`, `weekSummary`, `nextBadge`, label helpers) with unit tests": [
+      {
+        "executionId": "b50ce858-0aaa-4cee-a193-869c182a57bd",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798502816032
+      },
+      {
+        "executionId": "b50ce858-0aaa-4cee-a193-869c182a57bd",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798502829268
+      },
+      {
+        "executionId": "b50ce858-0aaa-4cee-a193-869c182a57bd",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798502887224
+      }
+    ],
+    "22.2 Write property test for the next badge": [
+      {
+        "executionId": "b50ce858-0aaa-4cee-a193-869c182a57bd",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798502816094
+      },
+      {
+        "executionId": "b50ce858-0aaa-4cee-a193-869c182a57bd",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798502892907
+      },
+      {
+        "executionId": "b50ce858-0aaa-4cee-a193-869c182a57bd",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798503494963
+      }
+    ],
+    "22.3 `components/HomeDashboard.tsx` (Last workout card with Start again, Your week tiles and dots, Next badge strip, weigh-in row, active workout card), compose in `TrainHome`, `initialDay` for Strength, smaller wheel, fit at both phone sizes": [
+      {
+        "executionId": "b50ce858-0aaa-4cee-a193-869c182a57bd",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798502816135
+      },
+      {
+        "executionId": "b50ce858-0aaa-4cee-a193-869c182a57bd",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798502909931
+      },
+      {
+        "executionId": "b50ce858-0aaa-4cee-a193-869c182a57bd",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798503496213
+      }
+    ],
+    "22.4 Check, deploy, sync iOS, commit and push": [
+      {
+        "executionId": "b50ce858-0aaa-4cee-a193-869c182a57bd",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798502816166
       }
     ]
   }

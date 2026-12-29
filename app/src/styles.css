@@ -336,9 +336,8 @@ button.big-secondary { border-radius: 16px; font-weight: 800; }
 .home-hello { font-weight: 700; font-size: 1.1rem; margin: 6px 0 10px; line-height: 1.3; }
 .up-card { padding: 14px 16px; }
 .up-name { font-size: 1.5rem; font-weight: 800; line-height: 1.15; margin: 2px 0; }
-.home .week-card { padding: 12px 14px; margin-bottom: 0; }
 /* ---------- type wheel ---------- */
-.wheel { --cw: 270px; position: relative; display: flex; flex-direction: column; align-items: center; margin-top: 12px; }
+.wheel { --cw: 220px; position: relative; display: flex; flex-direction: column; align-items: center; margin-top: 4px; }
 .wheel-area { position: relative; width: 100%; height: calc(var(--cw) * 0.5625 + 34px); overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; cursor: grab; }
 .wheel-area:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 16px; }
 .wheel-card { position: absolute; left: 50%; top: 0; width: var(--cw); height: calc(var(--cw) * 0.5625); margin-left: calc(var(--cw) / -2); border-radius: 18px; overflow: hidden; background: var(--accent-tint); border: 1px solid var(--line); will-change: transform, opacity; }
@@ -349,39 +348,79 @@ button.big-secondary { border-radius: 16px; font-weight: 800; }
 .wheel-name { font-size: 24px; font-weight: 800; line-height: 1.15; }
 .wheel-status { font-size: 13px; line-height: 1.3; }
 .wheel-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; background: none; }
-.wheel button.primary.wheel-open { width: 176px; height: 46px; min-height: 0; padding: 0; margin: 8px 0 0; }
-.wheel-dots { display: flex; align-items: center; gap: 8px; margin-top: 12px; height: 12px; }
+.wheel button.primary.wheel-open { width: 180px; height: 42px; min-height: 0; padding: 0; margin: 6px 0 0; }
+.wheel-dots { display: flex; align-items: center; gap: 8px; margin-top: 8px; height: 12px; }
 .wheel-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
 .wheel-dots span.on { width: 11px; height: 11px; background: var(--accent-text); }
-.week-title { background: none; border: 0; padding: 0; font-weight: 700; text-align: left; }
-.week-streak { display: inline-flex; align-items: center; gap: 4px; color: var(--gold-text); font-weight: 700; font-size: 0.85rem; }
-.week-strip { display: flex; justify-content: space-between; margin-top: 10px; padding: 0 4px; }
-.week-day { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.wd-dot { width: 22px; height: 22px; border-radius: 50%; border: 1.6px solid var(--line); box-sizing: border-box; }
+.wd-dot { width: 18px; height: 18px; border-radius: 50%; border: 1.6px solid var(--line); box-sizing: border-box; }
 .wd-dot.on { background: var(--done); border-color: var(--done); }
 .wd-dot.today { border-color: var(--accent-text); }
-.weigh-row { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
-.weigh-row button { width: auto; padding: 6px 14px; min-height: 0; }
+/* ---------- home dashboard ---------- */
+.dash { display: flex; flex-direction: column; }
+.dash-label { margin: 10px 0 5px; line-height: 1; }
+.home .dash .card { margin-bottom: 0; }
+.dash-last { display: flex; align-items: center; gap: 10px; height: 72px; padding: 0 12px; }
+.dash-icon { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--accent-tint); color: var(--accent-text); display: grid; place-items: center; }
+.dash-last-text { flex: 1; min-width: 0; }
+.dash-last-title { font-weight: 800; font-size: 1rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-last-line { line-height: 1.3; font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash .dash-again { flex: none; width: auto; min-height: 0; padding: 6px 10px; font-size: 0.8rem; border: 1.5px solid var(--accent); color: var(--accent-text); background: var(--card); border-radius: 999px; }
+.dash-first { height: 40px; display: flex; align-items: center; }
+.dash-weigh { margin-top: 8px; padding: 6px 12px; display: flex; align-items: center; justify-content: space-between; }
+.dash-weigh button { width: auto; padding: 6px 14px; min-height: 0; }
+.dash-tiles { display: flex; gap: 8px; }
+.dash .dash-tile { flex: 1; min-width: 0; height: 84px; padding: 0 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2px; }
+.dash-tile.gold { background: var(--gold-tint); border-color: var(--gold); color: var(--gold-text); }
+.dash-num { font-size: 1.9rem; font-weight: 800; line-height: 1.05; }
+.dash-cap { font-size: 0.78rem; color: var(--muted); }
+.dash-tile.gold .dash-cap { color: var(--gold-text); }
+.dash-days { display: flex; justify-content: space-between; margin: 10px 4px 0; }
+.dash-day { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.72rem; color: var(--muted); width: 28px; }
+.dash-day.today { color: var(--accent-text); font-weight: 800; }
+.dash-badge { margin-top: 10px; height: 38px; border-radius: 12px; background: var(--gold-tint); color: var(--gold-text); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-align: center; }
 .home .active-actions { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; align-items: center; margin-top: 10px; }
 .home .active-actions button { margin: 0; padding: 10px 8px; min-height: 0; font-size: 0.9rem; }
+@media (min-height: 780px) {
+  .home-hello { margin: 10px 0 14px; }
+  .wheel { margin-top: 12px; }
+  .wheel button.primary.wheel-open { margin-top: 14px; }
+  .wheel-dots { margin-top: 12px; }
+  .dash-label { margin: 24px 0 9px; }
+  .dash-last { height: 88px; }
+  .dash .dash-tile { height: 104px; }
+  .dash-days { margin-top: 18px; }
+  .dash-badge { margin-top: 20px; height: 42px; }
+  .dash-weigh { margin-top: 12px; }
+  .dash.tight .dash-label { margin: 12px 0 6px; }
+  .dash.tight .dash-last { height: 72px; }
+  .dash.tight .dash-tile { height: 84px; }
+  .dash.tight .dash-days { margin-top: 10px; }
+  .dash.tight .dash-badge { margin-top: 10px; }
+}
 @media (max-height: 700px) {
   .home .logo { height: 20px; }
   .home .logo-chip { padding: 4px 8px; }
   .home-hello { margin: 2px 0 6px; font-size: 1rem; }
   .up-card { padding: 10px 14px; }
   .up-name { font-size: 1.25rem; }
-  .wheel { --cw: 220px; margin-top: 4px; }
-  .wheel button.primary.wheel-open { height: 42px; margin-top: 8px; }
-  .wheel-dots { margin-top: 8px; }
+  .wheel { --cw: 190px; margin-top: 2px; }
+  .wheel button.primary.wheel-open { margin-top: 4px; }
+  .wheel-dots { margin-top: 6px; }
+  .wheel-name { font-size: 20px; }
+  .wheel-status { font-size: 12px; }
+  .dash-label { margin: 6px 0 4px; }
+  .dash-last { height: 60px; }
+  .dash .dash-tile { height: 58px; }
+  .dash-num { font-size: 1.5rem; }
+  .dash-days { margin-top: 6px; }
+  .dash-badge { display: none; }
+  .dash-weigh { margin-top: 6px; padding: 4px 12px; }
   .cali-card { padding: 7px 12px; margin-bottom: 6px; }
   .cali-start { padding: 12px; }
   .cali-card .cali-blurb { font-size: 0.78rem; }
   .cali-sub { margin-bottom: 4px; }
   .cali-setup h1 { font-size: 1.6rem; }
   .cali-setup .back { margin-bottom: 2px; }
-  .home .week-card { padding: 8px 12px; }
-  .week-strip { margin-top: 6px; }
-  .weigh-row { margin-top: 6px; padding-top: 6px; }
 }
 /* ---------- streaks and badges ---------- */
 .streak-row { display: flex; justify-content: center; gap: 8px; width: 100%; background: none; border: 0; padding: 0; margin: 0 0 8px; }

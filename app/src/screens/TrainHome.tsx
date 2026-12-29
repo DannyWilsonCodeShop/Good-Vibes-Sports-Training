@@ -4,21 +4,17 @@ import type { TrainingType } from '../engine/types';
 import { unlockAudio } from '../coach/audio';
 import { isComplete } from '../engine/wizard';
 import { playMs } from '../engine/openplay';
-import { fmtMinutes, todayLocal } from '../format';
+import { fmtMinutes } from '../format';
 import type { AppData } from '../store';
 import { nextDay } from './StrengthSetup';
 import { WeeklyGoalSheet } from './WeeklyGoal';
 import { BodyWeightSheet } from './BodyWeightSheet';
 import { useState } from 'react';
 import { greeting } from '../coach/greeting';
-import { needsWeighIn } from '../engine/body';
-import { weeklyStats } from '../engine/weekly';
-import { dayStreak, weekStreak } from '../engine/awards';
-import { weekDays } from '../engine/upnext';
 import { nextConditioning } from '../engine/calisthenics';
 import { TypeWheel } from '../components/TypeWheel';
-import { FlameIcon, TrophyIcon } from '../components/Icons';
-
+import { HomeDashboard } from '../components/HomeDashboard';
+import { TrophyIcon } from '../components/Icons';
 const WHEEL_ORDER: { type: TrainingType; name: string }[] = [
   { type: 'strength', name: 'Strength' },
   { type: 'jump', name: 'Plyometrics' },
@@ -27,9 +23,7 @@ const WHEEL_ORDER: { type: TrainingType; name: string }[] = [
   { type: 'hoops', name: 'Basketball' },
   { type: 'run', name: 'Run' },
 ];
-const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-
-export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwards }: { data: AppData; onAwards: () => void; onSetup: (t: TrainingType) => void; onResume: () => void; onFinish: () => void; onDiscard: () => void }) {
+export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwards }: { data: AppData; onAwards: () => void; onSetup: (t: TrainingType, dayName?: string) => void; onResume: () => void; onFinish: () => void; onDiscard: () => void }) {
   const { sessions, settings, plans, active } = data;
   const now = new Date();
   const slot = nextSlot(jumpProgress(sessions, settings.jumpRun));
@@ -44,17 +38,9 @@ export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwar
   const wheelItems = WHEEL_ORDER.map((w) => ({ ...w, status: status[w.type] }));
   const [weighOpen, setWeighOpen] = useState(false);
   const [goalOpen, setGoalOpen] = useState(false);
-  const stats = weeklyStats(sessions, settings.weeklyGoal, now, 12);
-  const week = stats[stats.length - 1];
-  const days = dayStreak(sessions, now).current;
-  const weeks = weekStreak(sessions, now).current;
-  const streakText = days > 0 ? `${days}-day streak` : weeks > 0 ? `${weeks}-week streak` : '';
-  const flags = weekDays(sessions, now);
-  const todayIdx = (now.getDay() + 6) % 7;
   const hello = greeting(data.firstName, now);
-  const weighIn = needsWeighIn(data.bodyWeights, todayLocal());
-  // `pending` is a training type tapped while a workout is active; discarding then starts it.
-  const [pending, setPending] = useState<TrainingType | null>(null);
+  // `pending` is a training type (and, for Strength, a plan day name) tapped while a workout is active; discarding then starts it.
+  const [pending, setPending] = useState<{ type: TrainingType; day?: string } | null>(null);
   const [sheet, setSheet] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const closeAll = () => {
@@ -85,14 +71,14 @@ export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwar
     const t = pending;
     closeAll();
     onDiscard();
-    if (t) onSetup(t);
+    if (t) onSetup(t.type, t.day);
   };
-  const pick = (t: TrainingType) => {
+  const pick = (t: TrainingType, day?: string) => {
     if (active) {
-      setPending(t);
+      setPending({ type: t, day });
       setSheet(true);
     } else {
-      onSetup(t);
+      onSetup(t, day);
     }
   };
   return (
@@ -106,57 +92,14 @@ export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwar
         </button>
       </div>
       <div className="home-hello gold-text">{hello}</div>
-      {active ? (
-        <div className="card accent up-card active-card" aria-label="Unfinished workout">
-          <div className="up-text">
-            <div className="caps accent-text">In progress</div>
-            <div className="up-name">{active.title}</div>
-            <div className="muted small">{progress}</div>
-          </div>
-          <div className="active-actions">
-            <button className="primary" onClick={resume}>
-              Resume
-            </button>
-            <button className="secondary" onClick={finish}>
-              Finish and save
-            </button>
-            <button className="link danger" onClick={() => setConfirm(true)}>
-              Discard
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="card week-card">
-          <div className="row">
-            <button className="week-title" onClick={() => setGoalOpen(true)} aria-label="Change weekly goal">
-              This week · {week.count} of {week.goal}
-            </button>
-            {streakText && (
-              <span className="week-streak">
-                <FlameIcon size={16} />
-                {streakText}
-              </span>
-            )}
-          </div>
-          <div className="week-strip">
-            {flags.map((on, i) => (
-              <div key={i} className="week-day">
-                <span className={`wd-dot ${on ? 'on' : i === todayIdx ? 'today' : ''}`} />
-                <span className="tiny muted">{DAY_LETTERS[i]}</span>
-              </div>
-            ))}
-          </div>
-          {weighIn && (
-            <div className="weigh-row row">
-              <span className="small">Weekly weigh-in</span>
-              <button className="secondary" onClick={() => setWeighOpen(true)}>
-                Log weight
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-      <TypeWheel items={wheelItems} onOpen={pick} />
+      <TypeWheel items={wheelItems} onOpen={(t) => pick(t)} />
+      <HomeDashboard
+        data={data}
+        active={active ? { title: active.title, progress, onResume: resume, onFinish: finish, onDiscard: () => setConfirm(true) } : null}
+        onStartAgain={(last) => pick(last.type, last.type === 'strength' ? last.title : undefined)}
+        onOpenGoal={() => setGoalOpen(true)}
+        onWeigh={() => setWeighOpen(true)}
+      />
       {goalOpen && <WeeklyGoalSheet data={data} onClose={() => setGoalOpen(false)} />}
       {weighOpen && <BodyWeightSheet data={data} onClose={() => setWeighOpen(false)} />}
       {active && sheet && !confirm && (

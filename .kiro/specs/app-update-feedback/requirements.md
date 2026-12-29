@@ -347,7 +347,7 @@ All new wording follows the app's existing rule: it is a progress-tracking tool,
 3. THE user SHALL be able to turn the wheel by dragging or swiping sideways (with a short glide that snaps to a type), by tapping a type on the arc, or by using Previous and Next buttons that have accessible labels, and THE Home screen SHALL show dots for the position.
 3a. THE wheel SHALL NOT highlight, enlarge or reorder any type based on the user's history, and SHALL start on Strength at each app launch and keep its position while the app stays open.
 3b. WHERE the device is set to reduce motion, THE wheel SHALL snap without animation.
-4. ABOVE the groups, THE Home screen SHALL show the logo, the greeting, the trophy button that opens Awards and one slim week card with the weekly goal count, a streak line when a streak is above zero, and the Monday-to-Sunday dots.
+4. (The week card is replaced by the "Your week" section of Requirement 26; the logo, greeting and trophy stay.) ABOVE the wheel, THE Home screen SHALL show the logo, the greeting, the trophy button that opens Awards and one slim week card with the weekly goal count, a streak line when a streak is above zero, and the Monday-to-Sunday dots.
 5. WHILE a workout is unfinished, THE Home screen SHALL show the unfinished workout's card with Resume, Finish and save, and Discard in place of the week card, and opening any type from the wheel SHALL show the existing "Workout in progress" sheet.
 6. WHEN the weekly weigh-in is due and no workout is unfinished, THE week card SHALL include the weigh-in row.
 7. THE Progress screen SHALL show a view selector for all seven views (Strength, Plyometrics, Basketball, Run, Calisthenics, Yoga, Body) with no label cut off at 375 px wide, scrolling sideways inside the selector if needed.
@@ -383,3 +383,20 @@ All new wording follows the app's existing rule: it is a progress-tracking tool,
 7. THE Lock Screen timer and Live Activity colors SHALL stay as they are, because the system draws them on its own background.
 8. THE exercise, yoga and open play pictures SHALL stay readable on the new backgrounds, and THE App SHALL NOT use hard-coded hex colors in `.tsx` files.
 9. THE theme change SHALL NOT change any layout, so every screen that fit on one phone screen still fits at 390×844 and 375×667.
+
+### Requirement 26: Home dashboard under the wheel
+
+**User Story:** As a user, I want Home to show my last workout and my week under the wheel, so that the screen is useful as well as a place to pick a workout.
+
+#### Acceptance Criteria
+
+1. WHEN the user has a finished workout, THE Home screen SHALL show a "Last workout" card under the wheel with the type icon, the workout title, one line with when it happened ("Today", "Yesterday" or "N days ago"), its length in minutes and its size ("12 exercises", "50 poses"), and a "Start again" button.
+2. WHEN the user taps Start again, THE App SHALL open the start screen of that workout's type, and for Strength SHALL open it on the same workout day as the last workout.
+3. THE Home screen SHALL show a "Your week" section with a tile for workouts finished this week out of the weekly goal, a tile for minutes this week, and a tile for the day streak that appears only when the day streak is above zero, followed by Monday-to-Sunday dots with day letters, today outlined, and days with a finished workout filled.
+4. WHEN the user taps the workouts tile, THE App SHALL open the weekly goal sheet.
+5. THE Home screen SHALL show a one-line "Next badge" strip naming the closest badge the user has not earned among the workout-count, day-streak, week-streak and weekly-goal-streak badges, with how many are left ("2 days to go", "3 to go"), and SHALL hide the strip when every one of those badges is earned.
+6. WHEN the user has no finished workout, THE Home screen SHALL replace the Last workout card with one muted line, "Your first workout will show up here.".
+7. WHEN the weekly weigh-in is due and no workout is unfinished, THE Home screen SHALL show the weigh-in row between the Last workout card and Your week.
+8. WHILE a workout is unfinished, THE Home screen SHALL show the unfinished workout's card (Resume, Finish and save, Discard) in place of the Last workout card, and SHALL keep Your week.
+9. THE Home screen SHALL fit on one phone screen at 390×844 and 375×667 in every state, and at heights of 700 px or less THE Home screen SHALL hide the Next badge strip and make the tiles smaller.
+10. THE Home dashboard SHALL show numbers and names only, with no health claims, targets or advice.

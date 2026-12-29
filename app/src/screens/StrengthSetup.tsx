@@ -18,10 +18,10 @@ export function nextDay(plans: DayPlan[], sessions: Session[]): DayPlan {
   return plans[(i + 1) % plans.length];
 }
 
-export function StrengthSetup({ data, onBack }: { data: AppData; onBack: () => void }) {
+export function StrengthSetup({ data, onBack, initialDayName }: { data: AppData; onBack: () => void; initialDayName?: string }) {
   const { settings, setSettings, plans, sessions, setActive } = data;
   const suggested = nextDay(plans, sessions);
-  const [dayId, setDayId] = useState<DayId>(suggested.id);
+  const [dayId, setDayId] = useState<DayId>((initialDayName ? plans.find((p) => p.name === initialDayName) : undefined)?.id ?? suggested.id);
   const [picking, setPicking] = useState(false);
   const [editing, setEditing] = useState(false);
   const [goalOpen, setGoalOpen] = useState(false);

@@ -226,6 +226,17 @@ Build the field-testing update list in small, testable steps. Pure engine and co
   - [x] 21.3 Check, deploy, sync iOS, commit and push
     - _Requirements: 25.9_
 
+- [ ] 22. Home dashboard under the wheel
+  - [x] 22.1 `engine/dashboard.ts` (`lastWorkout`, `weekSummary`, `nextBadge`, label helpers) with unit tests
+    - _Requirements: 26.1, 26.3, 26.5, 26.6_
+  - [x] 22.2 Write property test for the next badge
+    - **Property 23: Next badge**
+    - **Validates: Requirements 26.5**
+  - [x] 22.3 `components/HomeDashboard.tsx` (Last workout card with Start again, Your week tiles and dots, Next badge strip, weigh-in row, active workout card), compose in `TrainHome`, `initialDay` for Strength, smaller wheel, fit at both phone sizes
+    - _Requirements: 26.1, 26.2, 26.3, 26.4, 26.5, 26.6, 26.7, 26.8, 26.9, 26.10_
+  - [~] 22.4 Check, deploy, sync iOS, commit and push
+    - _Requirements: 26.9_
+
 ## Notes
 
 - Property tests use fast-check with at least 100 runs, tagged `// Feature: app-update-feedback, Property N`.
@@ -267,7 +278,10 @@ Build the field-testing update list in small, testable steps. Pure engine and co
     { "id": 28, "tasks": ["20.4"] },
     { "id": 29, "tasks": ["21.1"] },
     { "id": 30, "tasks": ["21.2"] },
-    { "id": 31, "tasks": ["21.3"] }
+    { "id": 31, "tasks": ["21.3"] },
+    { "id": 32, "tasks": ["22.1"] },
+    { "id": 33, "tasks": ["22.2", "22.3"] },
+    { "id": 34, "tasks": ["22.4"] }
   ]
 }
 ```
