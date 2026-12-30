@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- VYBE launch screen: navy background, logo 240pt wide centered. The web intro (src/Intro.tsx)
+<!-- Starting Line launch screen: white background, Track_Mark 120pt wide centered. The web intro (src/Intro.tsx)
      draws the same logo in the same place, then animates it into the Home logo. Keep sizes in sync. -->
 <document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="17132" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="01J-lp-oVM">
-    <device id="retina6_12" orientation="portrait" appearance="dark"/>
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
     <dependencies>
         <deployment identifier="iOS"/>
         <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="17105"/>
@@ -17,14 +17,14 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="Splash" translatesAutoresizingMaskIntoConstraints="NO" id="snD-IY-ifK">
-                                <rect key="frame" x="76.5" y="371.5" width="240" height="109"/>
+                                <rect key="frame" x="136.5" y="392" width="120" height="68"/>
                                 <constraints>
-                                    <constraint firstAttribute="width" constant="240" id="wLg-0a-1aa"/>
-                                    <constraint firstAttribute="height" constant="109" id="hLg-0a-1ab"/>
+                                    <constraint firstAttribute="width" constant="120" id="wLg-0a-1aa"/>
+                                    <constraint firstAttribute="height" constant="68" id="hLg-0a-1ab"/>
                                 </constraints>
                             </imageView>
                         </subviews>
-                        <color key="backgroundColor" red="0.058823529411764705" green="0.090196078431372548" blue="0.16470588235294117" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
                             <constraint firstItem="snD-IY-ifK" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="cXl-0a-1ac"/>
                             <constraint firstItem="snD-IY-ifK" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="cYl-0a-1ad"/>
@@ -37,6 +37,6 @@
         </scene>
     </scenes>
     <resources>
-        <image name="Splash" width="240" height="109"/>
+        <image name="Splash" width="120" height="68"/>
     </resources>
 </document>

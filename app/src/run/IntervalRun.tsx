@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '../brand';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { beep, speak, stopSpeaking, unlockAudio } from '../coach/audio';
 import {
@@ -186,7 +187,7 @@ export function IntervalRun({ data, session, onFinish, onDiscard }: { data: AppD
         .filter((c) => c.type === 'start' && c.atMs > at)
         .map((c) => {
           const s = segs[c.segment];
-          return { inMs: c.atMs - at, title: c.say, body: s.kind === 'sprint' ? `Sprint ${s.index} of ${plan.sprints}` : s.kind === 'rest' ? `Next: sprint ${s.index + 1} of ${plan.sprints}` : 'VYBE Intervals' };
+          return { inMs: c.atMs - at, title: c.say, body: s.kind === 'sprint' ? `Sprint ${s.index} of ${plan.sprints}` : s.kind === 'rest' ? `Next: sprint ${s.index + 1} of ${plan.sprints}` : `${BRAND_NAME} Intervals` };
         }),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -231,7 +232,7 @@ export function IntervalRun({ data, session, onFinish, onDiscard }: { data: AppD
   const dist = distanceIn(run);
   const kind = pos.segment.kind;
   const sprintLine = kind === 'sprint' || kind === 'rest' ? `Sprint ${sprintNo} of ${plan.sprints}` : kind === 'warmup' ? `${plan.sprints} sprints next` : 'Easy pace';
-  const gpsText = gps === 'denied' ? 'Location is off for VYBE Sports' : gps === 'unavailable' ? 'No GPS signal yet' : gps === 'starting' && !run.points.length ? 'Finding GPS…' : null;
+  const gpsText = gps === 'denied' ? `Location is off for ${BRAND_NAME}` : gps === 'unavailable' ? 'No GPS signal yet' : gps === 'starting' && !run.points.length ? 'Finding GPS…' : null;
 
   return (
     <div className="wizard run interval-run">

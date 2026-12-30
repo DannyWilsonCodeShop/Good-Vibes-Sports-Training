@@ -1,6 +1,6 @@
 /**
  * Yoga: 46 traditional poses (movement and form only) and the two flows built from them.
- * Pose text is VYBE's own wording. Pictures are single images `public/exercises/<art>.png`.
+ * Pose text is our own wording. Pictures are single images `public/exercises/<art>.png`.
  */
 export interface YogaPose {
   /** Pose key, same as the art key (`yoga-<name>`). */
@@ -113,7 +113,7 @@ const seq = (...poses: [string, number][]): YogaStep[] => [...poses.flatMap(([po
 const round = (): YogaStep[] => [s('forward-fold', 8), s('halfway-lift', 6), s('plank', 8), s('low-plank', 8), s('upward-dog', 8), s('downward-dog', 10)];
 
 /**
- * VYBE's own flow of traditional poses; hold times are typical class holds, edit them here.
+ * Our own flow of traditional poses; hold times are typical class holds, edit them here.
  *
  * Blocks: warm-up and sun salutations, twelve standing sequences (each followed by the vinyasa),
  * balance, floor work, a seven-move core circuit, closing.

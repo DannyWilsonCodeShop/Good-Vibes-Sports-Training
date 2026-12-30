@@ -23,10 +23,10 @@ enum Palette {
     static let card = hex(30, 41, 59)          // #1e293b
     static let text = hex(241, 245, 249)       // #f1f5f9
     static let muted = hex(148, 163, 184)      // #94a3b8
-    static let accent = hex(125, 39, 189)      // #7d27bd
-    static let accentText = hex(210, 183, 230) // #d2b7e6
-    static let done = hex(235, 129, 33)        // #eb8121
-    static let gold = hex(214, 180, 129)       // #d6b481 (achievements; no completion state in the Live Activity yet)
+    static let accent = hex(15, 163, 163)      // #0fa3a3
+    static let accentText = hex(94, 224, 220)  // #5ee0dc (teal text on the dark Lock Screen)
+    static let done = hex(15, 163, 163)        // #0fa3a3
+    static let gold = hex(255, 122, 89)        // #ff7a59 coral (achievements; no completion state in the Live Activity yet)
 }
 
 /// The live clock: a countdown during a break, otherwise time on the current exercise.

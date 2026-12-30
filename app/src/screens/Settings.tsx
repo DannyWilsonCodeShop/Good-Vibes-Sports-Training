@@ -66,7 +66,7 @@ export function SettingsScreen({ data, onSignOut, onDeleted, onCoach, onPractice
   }
   const trainDays: Weekday[] = data.coachProfile?.days?.length ? data.coachProfile.days : [0, 1, 2, 3, 4, 5, 6];
   async function exportCsv() {
-    await saveFile(`vybe-sports-records-${todayLocal()}.csv`, 'text/csv', recordsCsv(sessions, heights, data.bodyWeights, data.fitnessTests, data.checkIns));
+    await saveFile(`starting-line-records-${todayLocal()}.csv`, 'text/csv', recordsCsv(sessions, heights, data.bodyWeights, data.fitnessTests, data.checkIns));
     setExportMsg(`Exported ${finished} workouts, ${heights.length} jump measurements, ${data.fitnessTests.length} fitness tests and ${data.bodyWeights.length} weigh-ins.`);
   }
 
@@ -129,18 +129,18 @@ export function SettingsScreen({ data, onSignOut, onDeleted, onCoach, onPractice
 
       {onCoach && (
         <>
-          <div className="caps section-title">Training guide</div>
+          <div className="caps section-title">Your plan</div>
           <div className="row">
-            <span className="muted small">{data.program ? 'Answer the coach questions again and build a new program.' : 'Answer a few questions and get a plan.'}</span>
+            <span className="muted small">{data.program ? 'Answer the setup questions again and build a new program.' : 'Answer a few questions and get a plan.'}</span>
             <button className="link" onClick={onCoach}>
-              {data.program ? 'Meet your coach' : 'Plan my training'}
+              {data.program ? 'Redo my plan' : 'Set up your plan'}
             </button>
           </div>
           {data.program && onMyProgram && (
             <div className="row" style={{ marginTop: 10 }}>
               <span className="muted small">Weeks, tests, weigh-ins, photos and answers.</span>
               <button className="link" onClick={onMyProgram}>
-                My Program
+                My plan
               </button>
             </div>
           )}

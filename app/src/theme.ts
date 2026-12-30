@@ -1,21 +1,31 @@
-/** The VYBE palette. Kept in sync with the CSS variables in styles.css (one name per color). */
+/** The Fresh palette. Kept in sync with the CSS variables in styles.css (one name per color). */
 export const PALETTE = {
-  bg: '#fbf5ea', // warm cream
+  bg: '#ffffff',
   card: '#ffffff',
-  line: '#eadfc9',
-  text: '#241b3a',
-  muted: '#6f6553',
-  accent: '#7d27bd', // purple: actions, current step (white text on it)
-  accentText: '#6a1fa3', // purple used as text
-  accentTint: '#f1e7fa',
-  done: '#eb8121', // orange: fills and dots (done, gains, PR)
-  doneText: '#a8530a', // orange used as text
-  gold: '#d6b481', // fills and borders: level-up, streak, goal met
-  goldText: '#8a6414', // gold used as text
-  goldTint: '#f5ead6',
-  chip: '#241b3a', // dark chip behind the logo
+  line: '#eef0f2', // dividers
+  border: '#d9dce1', // borders, inactive outlines (not text)
+  text: '#1e293b', // navy ink
+  muted: '#5b6472', // secondary text
+  label: '#6b7280', // label text
+  icon: '#9aa1ac', // inactive icons (not text)
+  fill: '#f1f2f4',
+  accent: '#0fa3a3', // teal: actions, current step (accentInk on it for large bold text only)
+  accentInk: '#ffffff',
+  accentText: '#0a7a7a', // teal used as text
+  accentTint: '#e7f7f5', // mint
+  coral: '#ff7a59', // shapes only, never text
+  done: '#0fa3a3', // fills and dots
+  doneInk: '#1e293b',
+  doneTint: '#e7f7f5',
+  doneText: '#0a7a7a',
+  gold: '#ff7a59', // shapes only
+  goldText: '#0a7a7a',
+  goldTint: '#fff1ed',
+  chip: '#1e293b', // navy
+  danger: '#b91c1c',
 } as const;
-
+/** Status bar: dark text on the white background (matches UIStatusBarStyleDarkContent in Info.plist). */
+export const STATUS_BAR = { style: 'dark-content', background: PALETTE.bg } as const;
 function lum(hex: string): number {
   const n = parseInt(hex.slice(1), 16);
   const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {

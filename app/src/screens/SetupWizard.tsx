@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '../brand';
 import { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { speak, unlockAudio } from '../coach/audio';
@@ -8,7 +9,7 @@ import { requestHealth } from '../health';
 import { SpotifySetting } from '../music/SpotifySetting';
 import { newId, type AppData, type Settings } from '../store';
 import { GoalPicker } from './WeeklyGoal';
-import { OPTIONAL_STEPS, nextStep, prevStep, resumeStep, visibleSteps, type StepId } from './setupSteps';
+import { OPTIONAL_STEPS, nextStep, prevStep, resumeStep, visibleSteps, type StepId } from './wizardSteps';
 import { VoicePicker } from './VoicePicker';
 
 const TITLES: Record<StepId, string> = {
@@ -129,7 +130,7 @@ export function SetupWizard({ data, onDone, steps }: { data: AppData; onDone: ()
     setHealthMsg(null);
     if (health) return setHealth(false);
     if (await requestHealth()) setHealth(true);
-    else setHealthMsg('Not allowed. To turn it on, open the Health app → your profile → Apps → VYBE Sports, and allow Workouts.');
+    else setHealthMsg(`Not allowed. To turn it on, open the Health app → your profile → Apps → ${BRAND_NAME}, and allow Workouts.`);
   }
 
   const idx = list.indexOf(step);
@@ -138,9 +139,7 @@ export function SetupWizard({ data, onDone, steps }: { data: AppData; onDone: ()
   return (
     <div className="setup-wizard" style={{ height: '100dvh', display: 'flex', flexDirection: 'column', padding: 'max(16px, env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))', boxSizing: 'border-box', overflow: 'hidden' }}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, flex: '0 0 auto' }}>
-        <span className="logo-chip" style={{ flex: '0 0 auto' }}>
-          <img className="logo" src="/logo-dark.png" alt="VYBE Sports" style={{ height: 36, width: 'auto', maxWidth: 'none', objectFit: 'contain', margin: 0 }} />
-        </span>
+        <img className="logo" src="/logo.png" alt="Starting Line" style={{ height: 26, width: 'auto', maxWidth: 'none', objectFit: 'contain', margin: 0 }} />
         {list.length > 1 && (
           <div className="dots" style={{ margin: 0 }} role="progressbar" aria-valuemin={1} aria-valuemax={list.length} aria-valuenow={idx + 1} aria-label={`Step ${idx + 1} of ${list.length}`}>
             {list.map((s, i) => (

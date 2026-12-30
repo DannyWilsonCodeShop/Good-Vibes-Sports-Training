@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '../brand';
 import { useEffect, useRef, useState } from 'react';
 import { beep, speak, stopSpeaking, unlockAudio } from '../coach/audio';
 import { spokenDuration } from '../coach/phrases';
@@ -102,7 +103,7 @@ export function RunScreen({ data, session, onFinish, onDiscard }: { data: AppDat
   }
 
   const gpsText =
-    gps === 'denied' ? 'Location is off for VYBE Sports' : gps === 'unavailable' ? 'No GPS signal yet' : gps === 'starting' && !run.points.length ? 'Finding GPS…' : null;
+    gps === 'denied' ? `Location is off for ${BRAND_NAME}` : gps === 'unavailable' ? 'No GPS signal yet' : gps === 'starting' && !run.points.length ? 'Finding GPS…' : null;
 
   return (
     <div className="wizard run">

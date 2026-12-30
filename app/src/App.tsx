@@ -31,7 +31,7 @@ import { ExerciseProgress, ProgressTab, SessionDetail } from './screens/Progress
 import { SettingsScreen } from './screens/Settings';
 import { CheckIn } from './screens/CheckIn';
 import { Photos } from './screens/Photos';
-import { mondayOf, type CoachStepId } from './screens/coachSteps';
+import { mondayOf, type SetupStepId } from './screens/setupSteps';
 import { MyProgram } from './screens/MyProgram';
 import { rebuildFuture } from './engine/coach/program';
 import { COACH_LAUNCH_VERSION, shouldLaunchCoach } from './engine/coach/launch';
@@ -39,7 +39,7 @@ import { defaultProfile, type CoachProfile } from './engine/coach/types';
 import { todayLocal } from './format';
 import { watchPhotoQueue } from './aws/photos';
 import { SetupWizard } from './screens/SetupWizard';
-import { CoachGuide } from './screens/CoachGuide';
+import { Setup } from './screens/Setup';
 import { nextDay, StrengthSetup } from './screens/StrengthSetup';
 import { FitnessTest } from './screens/FitnessTest';
 import { loadTestState, type TestKind } from './engine/coach/fitnessTest';
@@ -50,7 +50,7 @@ import { listenForReminderTap, scheduleWorkoutReminders } from './workoutReminde
 import { OpenPlay } from './screens/OpenPlay';
 import { finishOpenPlaySession } from './engine/openplay';
 import { Summary } from './screens/Summary';
-import { TrainHome } from './screens/TrainHome';
+import { HomeTrack } from './screens/HomeTrack';
 import { Wizard } from './screens/Wizard';
 import { beep, setVoice, speak, unlockAudio } from './coach/audio';
 import { badgeLine, finishGreeting } from './coach/greeting';
@@ -60,9 +60,10 @@ import { Awards } from './screens/Awards';
 import { saveToHealth } from './health';
 import { cancelRestReminder } from './native';
 import { newId, useAppData } from './store';
-import { ProgressIcon, SettingsIcon, TrainIcon } from './components/Icons';
+import { PlanTabIcon, SettingsTabIcon, TodayTabIcon } from './components/Icons';
 
-type Tab = 'train' | 'progress' | 'settings';
+// Today (Home), My plan (the My Program screen, with History and Badges) and Settings.
+type Tab = 'train' | 'plan' | 'settings';
 
 export default function App() {
   const [ready, setReady] = useState<'loading' | 'ok' | string>('loading');
@@ -125,14 +126,14 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
   // 'coach' = the Coach conversation (brand-new users, and resuming it); 'full' = the older setup wizard ("Run setup again").
   const [setupMode, setSetupMode] = useState<'coach' | 'full' | 'name' | null | undefined>(undefined);
   const [coachOpen, setCoachOpen] = useState(false);
-  // My Program, and the Coach step it opens at ('program' = build a new program).
-  const [myProgramOpen, setMyProgramOpen] = useState(false);
-  const [coachStart, setCoachStart] = useState<CoachStepId | undefined>(undefined);
+  // The History (Progress) screen opened from My plan, and the Setup step it opens at ('plan' = build a new program).
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [coachStart, setCoachStart] = useState<SetupStepId | undefined>(undefined);
   // Set when the answers are being edited from My Program: the program and answers at that moment.
   const editRef = useRef<{ programId: string; key: string } | null>(null);
   const answersKey = (p: CoachProfile) => JSON.stringify({ ...p, step: undefined, updatedAt: undefined });
   const closeCoach = () => {
-    // Closing the Coach counts as seeing the one-time launch.
+    // Closing the Setup counts as seeing the one-time launch.
     if (data.settings.coachLaunch !== COACH_LAUNCH_VERSION) data.setSettings({ ...data.settings, coachLaunch: COACH_LAUNCH_VERSION });
     setCoachOpen(false);
     setCoachStart(undefined);
@@ -144,7 +145,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
   };
   const newProgram = () => {
     editRef.current = null;
-    setCoachStart('program');
+    setCoachStart('plan');
     setCoachOpen(true);
   };
   // The weekly check-in that is open (opened from Today, My Program or Settings) and the progress photos view.
@@ -158,7 +159,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
   useEffect(() => {
     if (!loaded) return;
     if (setupMode === undefined) {
-      // One-time Coach launch for everyone without an active Program (Requirement 13).
+      // One-time Setup launch for everyone without an active Program (Requirement 13).
       const launch = shouldLaunchCoach(st, data.program);
       if (st.setupDone) {
         setSetupMode(null);
@@ -200,7 +201,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, daily.ready, setupMode]);
   // After the answers were edited from My Program, rebuild the weeks that have not started (Requirements 2.4, 6.4).
-  // Runs when the Coach closes, so it sees the saved answers. A new program (different id) is left alone.
+  // Runs when the Setup closes, so it sees the saved answers. A new program (different id) is left alone.
   useEffect(() => {
     const e = editRef.current;
     if (coachOpen || !e) return;
@@ -252,7 +253,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
   useEffect(
     () =>
       listenForReminderTap(() => {
-        setMyProgramOpen(false);
+        setTab('train');
         setTodayOpen(true);
       }),
     [],
@@ -260,7 +261,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
   useEffect(() => {
     // Braces matter: newer browsers return a Promise from scrollTo, which React rejects as a cleanup.
     window.scrollTo(0, 0);
-  }, [tab, setup, summary, exKey, openSession, awardsOpen, hidden, data.active?.id, myProgramOpen]);
+  }, [tab, setup, summary, exKey, openSession, awardsOpen, hidden, data.active?.id, historyOpen]);
 
   // `override` is an Open play session already finished by its notes step.
   function finishActive(override?: Session) {
@@ -363,7 +364,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
   if (setupMode === 'coach')
     return (
       <main className="wizard-main" style={{ padding: 0 }}>
-        <CoachGuide data={data} onDone={() => setSetupMode(null)} />
+        <Setup data={data} onDone={() => setSetupMode(null)} />
       </main>
     );
   if (setupMode)
@@ -375,7 +376,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
   if (coachOpen)
     return (
       <main className="wizard-main" style={{ padding: 0 }}>
-        <CoachGuide data={data} existing initialStep={coachStart} onDone={closeCoach} onExit={closeCoach} />
+        <Setup data={data} existing initialStep={coachStart} onDone={closeCoach} onExit={closeCoach} />
       </main>
     );
 
@@ -395,20 +396,6 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     return (
       <main className="wizard-main">
         <FitnessTest data={data} kind={testKind} onDone={() => setTestKind(null)} onExit={() => setTestKind(null)} />
-      </main>
-    );
-  if (myProgramOpen)
-    return (
-      <main>
-        <MyProgram
-          data={data}
-          onBack={() => setMyProgramOpen(false)}
-          onTest={setTestKind}
-          onCheckIn={(weekStart, kind) => setCheckInFor({ weekStart, kind })}
-          onPhotos={() => setPhotosOpen(true)}
-          onEditAnswers={editAnswers}
-          onNewProgram={newProgram}
-        />
       </main>
     );
   if (todayOpen) {
@@ -455,7 +442,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
         <ProgressTab data={data} initial="jump" onExercise={setExKey} onSession={setOpenSession} />
       </>
     );
-  } else if (awardsOpen && tab === 'train' && !summary) {
+  } else if (awardsOpen && tab === 'plan' && !summary) {
     screen = <Awards data={data} onBack={() => setAwardsOpen(false)} />;
   } else if (openSession) {
     screen = <SessionDetail data={data} session={openSession} onBack={() => setOpenSession(null)} />;
@@ -510,21 +497,18 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
         );
     else if (setup === 'calisthenics' && !data.active) screen = <CalisthenicsSetup data={data} onBack={() => setSetup(null)} />;
     else if (setup === 'yoga' && !data.active) screen = <YogaSetup data={data} onBack={() => setSetup(null)} />;
-    else screen = <TrainHome
+    else screen = <HomeTrack
         data={data}
-        onAwards={() => setAwardsOpen(true)}
-        onCoach={() => setCoachOpen(true)}
-        onMyProgram={() => setMyProgramOpen(true)}
-        notes={daily.notes}
-        onDismissNotes={daily.dismiss}
-        onPlanTest={setTestKind}
-        onPlanCheckIn={(weekStart, kind) => setCheckInFor({ weekStart, kind })}
         onStartPlanned={startPlanned}
+        onTest={setTestKind}
+        onCheckIn={(weekStart, kind) => setCheckInFor({ weekStart, kind })}
         onSetup={(t, dayName) => {
           setSetupTarget(null);
           setSetupDay(dayName);
           setSetup(t);
         }}
+        onSetupPlan={() => setCoachOpen(true)}
+        onMyPlan={() => setTab('plan')}
         onResume={() => setHidden(false)}
         onFinish={() => finishActive()}
         onDiscard={() => {
@@ -534,10 +518,28 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
           setHidden(false);
         }}
       />;
-  } else if (tab === 'progress') {
-    screen = <ProgressTab data={data} onExercise={setExKey} onSession={setOpenSession} />;
+  } else if (tab === 'plan') {
+    screen = historyOpen ? (
+      <>
+        <button className="link back" onClick={() => setHistoryOpen(false)}>
+          ‹ Back
+        </button>
+        <ProgressTab data={data} onExercise={setExKey} onSession={setOpenSession} />
+      </>
+    ) : (
+      <MyProgram
+        data={data}
+        onTest={setTestKind}
+        onCheckIn={(weekStart, kind) => setCheckInFor({ weekStart, kind })}
+        onPhotos={() => setPhotosOpen(true)}
+        onEditAnswers={editAnswers}
+        onNewProgram={newProgram}
+        onHistory={() => setHistoryOpen(true)}
+        onBadges={() => setAwardsOpen(true)}
+      />
+    );
   } else {
-    screen = <SettingsScreen data={data} onCoach={() => setCoachOpen(true)} onMyProgram={() => setMyProgramOpen(true)} onCheckIn={() => setCheckInFor({ weekStart: mondayOf(todayLocal()), kind: 'weekly' })} onPhotos={() => setPhotosOpen(true)} onPracticeTest={() => setTestKind('practice')} onSignOut={() => signOut().finally(onSignedOut)} onDeleted={onSignedOut} />;
+    screen = <SettingsScreen data={data} onCoach={() => setCoachOpen(true)} onMyProgram={() => setTab('plan')} onCheckIn={() => setCheckInFor({ weekStart: mondayOf(todayLocal()), kind: 'weekly' })} onPhotos={() => setPhotosOpen(true)} onPracticeTest={() => setTestKind('practice')} onSignOut={() => signOut().finally(onSignedOut)} onDeleted={onSignedOut} />;
   }
 
   return (
@@ -547,9 +549,9 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
         <nav className="tabbar">
           {(
             [
-              ['train', TrainIcon, 'Train'],
-              ['progress', ProgressIcon, 'Progress'],
-              ['settings', SettingsIcon, 'Settings'],
+              ['train', TodayTabIcon, 'Today'],
+              ['plan', PlanTabIcon, 'My plan'],
+              ['settings', SettingsTabIcon, 'Settings'],
             ] as const
           ).map(([id, Icon, label]) => (
             <button
@@ -559,6 +561,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
                 setTab(id);
                 setOpenSession(null);
                 setAwardsOpen(false);
+                setHistoryOpen(false);
                 if (id === 'train') setSetup(null);
               }}
             >

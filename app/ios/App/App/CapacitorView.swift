@@ -180,7 +180,7 @@ public class VybeHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             let metadata: [String: Any] = [
                 HKMetadataKeySyncIdentifier: "vybe-\(id)",
                 HKMetadataKeySyncVersion: 1,
-                HKMetadataKeyWorkoutBrandName: "VYBE Sports",
+                HKMetadataKeyWorkoutBrandName: "Starting Line",
             ]
             builder.addMetadata(metadata) { _, _ in
                 builder.endCollection(withEnd: end) { ok, error in

@@ -1,4 +1,5 @@
 /** Coach voices: list the device's English voices, best quality first. */
+import { BRAND_NAME } from '../brand';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { isNative } from '../native';
 
@@ -98,4 +99,4 @@ export function webVoice(voiceURI: string | undefined): SpeechSynthesisVoice | u
   return speechSynthesis.getVoices().find((v) => v.voiceURI === voiceURI);
 }
 
-export const VOICE_SAMPLE = "Hi, I'm your VYBE coach. Let's get to work.";
+export const VOICE_SAMPLE = `Hi, I'm your ${BRAND_NAME} coach. Let's get to work.`;

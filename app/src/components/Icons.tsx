@@ -35,7 +35,6 @@ export const TrainIcon = make(
     <path d="M12 9v4l3 2M9 2.5h6" />
   </>,
 );
-export const ProgressIcon = make(<path d="M3 20h18M5 16l5-5 4 3 6-7" />);
 export const SettingsIcon = make(
   <>
     <path d="M4 6h9M19 6h1M4 12h3M11 12h9M4 18h11M19 18h1" />
@@ -85,6 +84,17 @@ export const OpenPlayIcon = make(
   <path d="M4 2.5h16v10H4zM9 5.5h6v5H9zM7 12.5h10M7.5 12.5l2 8h5l2-8M12 12.5v8M8.8 16.5h6.4" />,
 );
 
+export const CheckIcon = make(<path d="M5 12.5l4.5 4.5L19 7.5" />);
+export const ChevronRightIcon = make(<path d="M9 5l7 7-7 7" />);
+/** Tab bar icons: outlined; the Today square fills with teal when its tab is active (see `.tab-rect` in styles.css). */
+export const TodayTabIcon = make(<rect className="tab-rect" x="4" y="4" width="16" height="16" rx="5" />);
+export const PlanTabIcon = make(<path d="M6 21V4M6 4h12l-3 4.5L18 13H6" />);
+export const SettingsTabIcon = make(
+  <>
+    <circle cx="12" cy="12" r="3.2" />
+    <circle cx="12" cy="12" r="8.5" />
+  </>,
+);
 export const TRAINING_ICON: Record<TrainingType, Icon> = {
   strength: StrengthIcon,
   jump: PlyoIcon,

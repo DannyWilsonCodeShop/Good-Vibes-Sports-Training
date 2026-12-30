@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '../brand';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { beep, speak, stopSpeaking, unlockAudio, type BeepKind } from '../coach/audio';
 import { InfoButton, InfoSheet, type InfoSection } from '../components/InfoSheet';
@@ -60,7 +61,7 @@ const PUSHUP_INFO: InfoSection[] = [
       'In the manual, if the first 10 are not done correctly you go to your knees and retest. After 10 counted reps there are no restarts.',
     ],
   },
-  { heading: 'In VYBE', body: 'You get 2 minutes. Tap once for each correct rep and use Undo if a rep does not count. You can correct the total at the end.' },
+  { heading: `In ${BRAND_NAME}`, body: 'You get 2 minutes. Tap once for each correct rep and use Undo if a rep does not count. You can correct the total at the end.' },
 ];
 
 const SITUP_INFO: InfoSection[] = [
@@ -97,7 +98,7 @@ const SITUP_INFO: InfoSection[] = [
       'In the manual, if the first 10 are not done correctly you retest. After 10 counted reps there are no restarts.',
     ],
   },
-  { heading: 'In VYBE', body: 'You get 2 minutes. Tap once for each correct rep and use Undo if a rep does not count. You can correct the total at the end.' },
+  { heading: `In ${BRAND_NAME}`, body: 'You get 2 minutes. Tap once for each correct rep and use Undo if a rep does not count. You can correct the total at the end.' },
 ];
 
 const RUN_INFO: InfoSection[] = [
@@ -111,7 +112,7 @@ const RUN_INFO: InfoSection[] = [
       'Cheering and calling out your elapsed time is allowed.',
     ],
   },
-  { heading: 'In VYBE', body: 'Record with GPS and the time stops at 2 miles, or enter your time from a watch or track as minutes and seconds.' },
+  { heading: `In ${BRAND_NAME}`, body: 'Record with GPS and the time stops at 2 miles, or enter your time from a watch or track as minutes and seconds.' },
 ];
 
 /** Re-renders on an interval so wall-clock countdowns stay current. */
@@ -367,7 +368,7 @@ function Intro({ scoring, kind, onStart }: { scoring: ReturnType<typeof scoringF
       </ol>
       <p className="pt-note">There is a 10-minute rest between events. You can end a rest early. For each event you tap once per correct rep, and you can correct the count at the end. Find a partner or a mat for the sit-ups.</p>
       <p className="pt-scoring">{scoringLine(scoring)}</p>
-      <p className="pt-note">VYBE is a tracking tool and doesn't give medical advice.</p>
+      <p className="pt-note">{BRAND_NAME} is a tracking tool and doesn't give medical advice.</p>
       <div className="pt-actions">
         <button className="primary big" onClick={onStart}>
           Start
@@ -565,7 +566,7 @@ function RunStep({ state, gps, onInfo, send }: { state: TestState; gps: GpsStatu
   }
   const started = state.run.startedAt;
   const dist = state.run.data ? distanceIn(state.run.data) : 0;
-  const gpsText = gps === 'denied' ? 'Location is off for VYBE Sports' : gps === 'unavailable' ? 'No GPS signal yet' : gps === 'starting' ? 'Finding GPS…' : 'GPS ready';
+  const gpsText = gps === 'denied' ? `Location is off for ${BRAND_NAME}` : gps === 'unavailable' ? 'No GPS signal yet' : gps === 'starting' ? 'Finding GPS…' : 'GPS ready';
   return (
     <>
       <h1 className="pt-h">2-mile run</h1>

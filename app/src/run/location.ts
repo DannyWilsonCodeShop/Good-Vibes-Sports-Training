@@ -2,6 +2,7 @@
  * GPS watcher. iPhone: @capacitor-community/background-geolocation keeps fixes coming with the screen
  * locked (UIBackgroundModes: location). Web: navigator.geolocation while the page is open.
  */
+import { BRAND_NAME } from '../brand';
 import type { BackgroundGeolocationPlugin } from '@capacitor-community/background-geolocation';
 import { registerPlugin } from '@capacitor/core';
 import type { Fix } from '../engine/run';
@@ -18,7 +19,7 @@ export async function watchLocation(onFix: (f: Fix) => void, onStatus: (s: GpsSt
     const id = await BackgroundGeolocation.addWatcher(
       {
         backgroundMessage: 'Tracking your run.',
-        backgroundTitle: 'VYBE Sports',
+        backgroundTitle: BRAND_NAME,
         requestPermissions: true,
         stale: false,
         distanceFilter: 2,

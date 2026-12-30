@@ -260,8 +260,8 @@ describe('Property 13: palette contrast', () => {
         expect(contrast(PALETTE[fg], PALETTE[bg])).toBeGreaterThanOrEqual(4.5);
       }
     }
-    expect(contrast('#ffffff', PALETTE.accent)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(PALETTE.text, PALETTE.done)).toBeGreaterThanOrEqual(4.5); // text on the orange button
+    expect(contrast(PALETTE.accentInk, PALETTE.accent)).toBeGreaterThanOrEqual(3); // large bold button text only
+    expect(contrast(PALETTE.doneInk, PALETTE.done)).toBeGreaterThanOrEqual(4.5); // text on the done button
     expect(contrast('#ffffff', PALETTE.chip)).toBeGreaterThanOrEqual(4.5);
   });
 

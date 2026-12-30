@@ -48,6 +48,60 @@ function files(): string[] {
   return out;
 }
 
+// Requirement 1: the old product names must not appear in anything a person reads.
+// Internal ids stay: the 'vybe.' storage keys, VybeTimer types, com.vybesports.app and the vybesports:// scheme.
+// A name hit is the whole word (so vybesports and VybeTimer do not match) that is not part of a key such as vybe.x or vybe-${id}.
+const OLD_NAME = new RegExp('(?<![\\w.\\-/])' + 'vy' + 'be' + '(?![\\w\\-/]|\\.\\w)', 'i');
+const OLD_LONG_NAME = new RegExp('good ' + 'vibes', 'i');
+
+function userText(f: string, text: string): string[] {
+  const lines = text.split(/\r?\n/);
+  if (/\.(tsx?)$/.test(f)) {
+    return lines.map((l) => {
+      const t = l.trim();
+      if (t.startsWith('//') || t.startsWith('/*') || t.startsWith('*')) return '';
+      return l.replace(/\s\/\/\s.*$/, '');
+    });
+  }
+  if (/\.swift$/.test(f)) {
+    // Only the quoted strings, so type names and comments do not count.
+    return lines.map((l) => (l.trim().startsWith('//') ? '' : (l.match(/"(?:[^"\\]|\\.)*"/g) ?? []).join(' ')));
+  }
+  return lines;
+}
+
+function namedFiles(): string[] {
+  const out = files();
+  walk(join(APP, 'ios', 'App', 'App'), (f) => f.endsWith('.swift'), out);
+  walk(join(APP, 'ios', 'App', 'VybeTimer'), (f) => f.endsWith('.swift'), out);
+  const self = fileURLToPath(import.meta.url);
+  return out.filter((f) => f !== self);
+}
+
+describe('brand: old product names', () => {
+  it('finds no old product name in user-facing text', () => {
+    const hits: string[] = [];
+    for (const f of namedFiles()) {
+      const text = readFileSync(f, 'utf8');
+      userText(f, text).forEach((line, i) => {
+        if (OLD_NAME.test(line) || OLD_LONG_NAME.test(line)) hits.push(`${relative(ROOT, f).split(sep).join('/')}:${i + 1}: ${line.trim().slice(0, 120)}`);
+      });
+    }
+    expect(hits, `Old names found:\n${hits.join('\n')}`).toEqual([]);
+  });
+
+  it('ignores internal ids but catches names', () => {
+    for (const ok of ["'vybe.key'", 'vybe-${id}', 'com.vybesports.app', 'vybesports://x', 'VybeTimerAttributes']) expect(OLD_NAME.test(ok), ok).toBe(false);
+    for (const bad of ['Open VYBE now', 'Settings > Vybe > Photos', 'VYBE.']) expect(OLD_NAME.test(bad), bad).toBe(true);
+  });
+
+  it('shows the new name in the app, the page title and the manifest', () => {
+    expect(readFileSync(join(APP, 'index.html'), 'utf8')).toContain('<title>Starting Line</title>');
+    expect(JSON.parse(readFileSync(join(APP, 'public', 'manifest.webmanifest'), 'utf8')).short_name).toBe('Starting Line');
+    expect(readFileSync(join(APP, 'ios', 'App', 'App', 'Info.plist'), 'utf8')).toMatch(/CFBundleDisplayName<\/key>\s*<string>Starting Line</);
+  });
+});
+
 describe('brand: no outside names', () => {
   it('scans the expected places', () => {
     expect(files().length).toBeGreaterThan(50);

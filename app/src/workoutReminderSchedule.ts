@@ -2,6 +2,7 @@
  * Local notifications for workout reminders (iPhone app only; the web App schedules nothing).
  * Ids 3000-3019 are reserved for these (see notificationIds.ts for all ranges).
  */
+import { BRAND_NAME } from './brand';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import type { Reminder } from './engine/workoutReminders';
 import { isNative } from './native';
@@ -12,7 +13,7 @@ const FIRST_ID = WORKOUT_REMINDER_RANGE.first;
 const MAX = WORKOUT_REMINDER_RANGE.count;
 
 export const PERMISSION_REASON = 'So I can remind you at the time you picked';
-export const DENIED_TEXT = 'Notifications are off for VYBE';
+export const DENIED_TEXT = `Notifications are off for ${BRAND_NAME}`;
 export const WEB_LINE = 'Reminders work in the iPhone app.';
 
 export type ReminderPermission = 'granted' | 'denied' | 'prompt' | 'web';
@@ -40,7 +41,7 @@ export async function askReminderPermission(): Promise<ReminderPermission> {
   }
 }
 
-/** Opens the VYBE page in the iPhone Settings app (the installed location plugin's call opens the app's settings page). */
+/** Opens the app's page in the iPhone Settings app (the installed location plugin's call opens the app's settings page). */
 export const openPhoneSettings = openLocationSettings;
 
 /** The local-notification payloads for a reminder list. */

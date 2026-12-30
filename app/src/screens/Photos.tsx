@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '../brand';
 import { useState } from 'react';
 import { PhotoCompare, PhotoTile, usePhotoUrl } from '../components/PhotoCompare';
 import { deleteRemotePhoto, pendingPhotos, removePending } from '../aws/photos';
@@ -13,7 +14,7 @@ async function shareOrDownload(url: string, name: string): Promise<'shared' | 's
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   if (nav.share && nav.canShare?.({ files: [file] })) {
     try {
-      await nav.share({ files: [file], title: 'VYBE progress photo' });
+      await nav.share({ files: [file], title: `${BRAND_NAME} progress photo` });
       return 'shared';
     } catch (e) {
       if ((e as Error)?.name === 'AbortError') return 'cancelled';
@@ -36,7 +37,7 @@ function Viewer({ data, photo, onClose }: { data: AppData; photo: PhotoRecord; o
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const name = `vybe-${photo.angle}-${photo.date}.jpg`;
+  const name = `starting-line-${photo.angle}-${photo.date}.jpg`;
 
   async function share() {
     if (!url) return;

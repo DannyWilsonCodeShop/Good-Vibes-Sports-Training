@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>VYBE Sports</string>
+        <string>Starting Line</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -38,13 +38,13 @@
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>VYBE uses the camera to take your weekly progress photos.</string>
+	<string>Starting Line uses the camera to take your weekly progress photos.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>VYBE can save a progress photo to your library when you choose to share or save it.</string>
+	<string>Starting Line can save a progress photo to your library when you choose to share or save it.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>VYBE lets you choose progress photos from your library.</string>
+	<string>Starting Line lets you choose progress photos from your library.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>VYBE Sports saves your finished workouts (type, start and end time) to Apple Health when you turn this on in Settings.</string>
+	<string>Starting Line saves your finished workouts (type, start and end time) to Apple Health when you turn this on in Settings.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -57,9 +57,9 @@
 		</dict>
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>VYBE Sports uses your location during a run to measure distance, pace and your route.</string>
+	<string>Starting Line uses your location during a run to measure distance, pace and your route.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>VYBE Sports uses your location during a run, including with the screen locked, to measure distance, pace and your route.</string>
+	<string>Starting Line uses your location during a run, including with the screen locked, to measure distance, pace and your route.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>

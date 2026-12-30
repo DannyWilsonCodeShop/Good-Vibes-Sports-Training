@@ -2,6 +2,7 @@
  * Progress-photo picker. Native: @capacitor/camera. Web: hidden file input.
  * Returns null when the user cancels; throws PermissionDeniedError when access is denied.
  */
+import { BRAND_NAME } from './brand';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { isNative } from './native';
 
@@ -12,8 +13,8 @@ export class PermissionDeniedError extends Error {
   constructor(source: PhotoSource) {
     super(
       source === 'camera'
-        ? 'Camera access is off. Enable it in Settings > VYBE > Camera.'
-        : 'Photo access is off. Enable it in Settings > VYBE > Photos.',
+        ? `Camera access is off. Enable it in Settings > ${BRAND_NAME} > Camera.`
+        : `Photo access is off. Enable it in Settings > ${BRAND_NAME} > Photos.`,
     );
     this.name = 'PermissionDeniedError';
     this.source = source;

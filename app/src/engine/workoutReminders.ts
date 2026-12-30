@@ -2,6 +2,7 @@
  * Workout reminders for the next 14 days (Requirement 23). Pure: callers pass `now`; nothing here reads a clock or storage.
  * Wording is about the schedule only: no health claims, no promised results, no guilt.
  */
+import { BRAND_NAME } from '../brand';
 import type { Session } from './types';
 import { dayIndex, weekFor } from './coach/adapt';
 import { displayWeeks, itemName } from './coach/myProgram';
@@ -40,7 +41,7 @@ export interface ReminderInput {
 }
 
 export const REMINDER_DAYS = 14;
-export const NO_PROGRAM_BODY = 'Your training day. Open VYBE to pick a workout.';
+export const NO_PROGRAM_BODY = `Your training day. Open ${BRAND_NAME} to pick a workout.`;
 
 /** 'HH:MM' to hour and minute, or null when it is not a valid 24 hour time. */
 export function parseTime(t: string | undefined): { hour: number; minute: number } | null {

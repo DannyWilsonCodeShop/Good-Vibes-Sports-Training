@@ -96,9 +96,7 @@ export function AuthScreen({ onSignedIn }: { onSignedIn: (u: User) => void }) {
   return (
     <main>
       <div style={{ display: 'flex', justifyContent: 'center', marginTop: 30, marginBottom: 6 }}>
-        <span className="logo-chip">
-          <img className="logo" src="/logo-dark.png" alt="VYBE Sports" style={{ width: 214, maxWidth: 'none', margin: 0 }} />
-        </span>
+        <img className="logo" src="/logo.png" alt="Starting Line" style={{ width: 240, maxWidth: '100%', margin: 0 }} />
       </div>
       <div className="head center" style={{ marginTop: 14 }}>
         <h1>{titles[mode]}</h1>

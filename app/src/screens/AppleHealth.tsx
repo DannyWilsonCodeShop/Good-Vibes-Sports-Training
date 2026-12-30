@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '../brand';
 import { useEffect, useState } from 'react';
 import { healthAvailable, requestHealth } from '../health';
 import type { AppData } from '../store';
@@ -21,7 +22,7 @@ export function AppleHealthSetting({ data }: { data: AppData }) {
     }
     const granted = await requestHealth();
     if (granted) setSettings({ ...settings, appleHealth: true });
-    else setMsg('Not allowed. To turn it on, open the Health app → your profile → Apps → VYBE Sports, and allow Workouts.');
+    else setMsg(`Not allowed. To turn it on, open the Health app → your profile → Apps → ${BRAND_NAME}, and allow Workouts.`);
   }
 
   return (

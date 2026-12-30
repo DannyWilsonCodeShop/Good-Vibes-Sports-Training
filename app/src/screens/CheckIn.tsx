@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '../brand';
 import { useEffect, useRef, useState } from 'react';
 import { PhotoSlot, PHOTO_GUIDANCE } from '../components/PhotoSlot';
 import { flushPhotoQueue, queuePhoto } from '../aws/photos';
@@ -13,7 +14,7 @@ import { newId, type AppData } from '../store';
 export type CheckInKind = CheckInRecord['kind'];
 
 const TITLE: Record<CheckInKind, string> = { start: 'Starting check-in', weekly: 'Weekly check-in', end: 'Final check-in' };
-const NOTICE = "VYBE is a tracking tool and doesn't give medical advice. Weight and photos stay private and are never sent to the AI.";
+const NOTICE = `${BRAND_NAME} is a tracking tool and doesn't give medical advice. Weight and photos stay private and are never sent to the AI.`;
 
 interface Picked {
   blob: Blob;
@@ -117,7 +118,8 @@ export function CheckIn({
       </div>
       {!weightOk && <p className="error" style={{ margin: 0 }}>Enter a weight in {unit}, or leave it empty.</p>}
 
-      <div className="caps">Photos (optional)</div>
+      <div className="caps">{kind === 'start' ? 'Starting photos (optional)' : 'Photos (optional)'}</div>
+      {kind === 'start' && <p className="muted tiny" style={{ margin: 0 }}>Take your starting photos now: front, side and back. Later check-ins compare with these.</p>}
       <div className="ci-photos">
         {ANGLES.map((a) => (
           <PhotoSlot

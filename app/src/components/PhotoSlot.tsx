@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '../brand';
 import { useEffect, useState } from 'react';
 import { canUseCamera, isCancelError, PermissionDeniedError, pickPhoto, type PhotoSource } from '../camera';
 import { pendingPhotos } from '../aws/photos';
@@ -8,8 +9,8 @@ export const PHOTO_GUIDANCE = 'Stand tall, arms relaxed, whole body in frame.';
 /** Short how-to shown when the camera or photo library permission is off. */
 export function permissionHelp(source: PhotoSource): string {
   return source === 'camera'
-    ? 'Allow camera access in Settings > VYBE, or choose a photo from your library. You can also skip photos.'
-    : 'Allow photo access in Settings > VYBE, or use the camera. You can also skip photos.';
+    ? `Allow camera access in Settings > ${BRAND_NAME}, or choose a photo from your library. You can also skip photos.`
+    : `Allow photo access in Settings > ${BRAND_NAME}, or use the camera. You can also skip photos.`;
 }
 
 /** Ids of photos still waiting in the upload outbox. Re-checked every few seconds while mounted. */

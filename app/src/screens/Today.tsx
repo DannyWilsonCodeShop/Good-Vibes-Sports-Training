@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '../brand';
 import { useMemo } from 'react';
 import { greeting } from '../coach/greeting';
 import { CheckInIcon, TRAINING_ICON, TestIcon, YogaIcon, type Icon as IconType } from '../components/Icons';
@@ -133,7 +134,7 @@ export function Today({
           {view.kind === 'rest' ? 'Go to Home' : 'Choose something else'}
         </button>
       </div>
-      <p className="muted tiny today-foot">VYBE is a tracking tool and doesn't give medical advice.</p>
+      <p className="muted tiny today-foot">{BRAND_NAME} is a tracking tool and doesn't give medical advice.</p>
     </div>
   );
 }

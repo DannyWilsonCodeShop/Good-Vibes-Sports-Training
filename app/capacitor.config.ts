@@ -2,11 +2,11 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.vybesports.app',
-  appName: 'VYBE Sports',
+  appName: 'Starting Line',
   webDir: 'dist',
   ios: {
     contentInset: 'never',
-    backgroundColor: '#fbf5ea',
+    backgroundColor: '#ffffff',
   },
   plugins: {
     // Route fetch() through native HTTP on iOS: no browser CORS for the API and Cognito.
@@ -17,11 +17,11 @@ const config: CapacitorConfig = {
       launchAutoHide: true,
       launchShowDuration: 4000,
       launchFadeOutDuration: 0,
-      backgroundColor: '#0f172a',
+      backgroundColor: '#ffffff',
       showSpinner: false,
     },
     LocalNotifications: {
-      iconColor: '#7d27bd',
+      iconColor: '#0fa3a3',
     },
   },
 };

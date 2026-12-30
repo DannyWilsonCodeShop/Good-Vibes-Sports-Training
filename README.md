@@ -1,4 +1,4 @@
-# VYBE Sports (Good Vibes Sports Training)
+# Starting Line
 
 Workout tracking app for iPhone and mobile web: strength, plyometric (15-week jump program) and basketball (camp routine) training, with a set-by-set wizard, rep-range weight recommendations, time per exercise, weekly goals, dated progress graphs and CSV export.
 
@@ -22,7 +22,7 @@ cd app && npm install && npm test && npm run dev     # local dev (needs app/publ
 cd app && npm run build                               # build the site
 cd infra && npm install && npm test
 cd infra && npm run deploy                            # deploys with AWS profile DWilson19, us-east-1, uploads app/dist
-python3 app/scripts/make_logo.py                      # regenerate logo + icons from videos/VYBE SPORTS purple athletic logo.png
+python3 app/scripts/make_logo.py                      # regenerate logo + icons from the logo PNG
 ```
 
 `app/public/config.json` (gitignored) holds the stack outputs for local dev:

@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '../brand';
 import { useMemo, useState } from 'react';
 import { LineChart } from '../components/Charts';
 import { CheckInIcon, TestIcon, TRAINING_ICON } from '../components/Icons';
@@ -47,6 +48,26 @@ import type { AppData } from '../store';
 
 const EVENT_LABEL: Record<TestEvent, string> = { pushups: 'Push-ups', situps: 'Sit-ups', run: '2-mile run' };
 const KIND_RANK: Record<PlannedWorkout['kind'], number> = { test: 0, workout: 1, checkin: 2 };
+/** Two rows that open the Progress (history) and Awards (badges) screens. */
+function HistoryRows({ onHistory, onBadges }: { onHistory?: () => void; onBadges?: () => void }) {
+  if (!onHistory && !onBadges) return null;
+  return (
+    <div className="mp-links">
+      {onHistory && (
+        <button className="mp-link-row" onClick={onHistory}>
+          <strong>History</strong>
+          <span className="muted small">Workouts, charts and records</span>
+        </button>
+      )}
+      {onBadges && (
+        <button className="mp-link-row" onClick={onBadges}>
+          <strong>Badges</strong>
+          <span className="muted small">Streaks and awards</span>
+        </button>
+      )}
+    </div>
+  );
+}
 const STATE_LABEL: Record<ItemState, string> = { done: 'Done', missed: 'Missed', today: 'Today', planned: '' };
 
 function ItemIcon({ item, size = 18 }: { item: Pick<PlannedWorkout, 'kind' | 'type'>; size?: number }) {
@@ -87,14 +108,20 @@ export function MyProgram({
   onPhotos,
   onEditAnswers,
   onNewProgram,
+  onHistory,
+  onBadges,
 }: {
   data: AppData;
-  onBack: () => void;
+  /** Left out when My plan is a tab: no back link. */
+  onBack?: () => void;
   onTest: (kind: TestKind) => void;
   onCheckIn: (weekStart: string, kind: CheckInRecord['kind']) => void;
   onPhotos: () => void;
   onEditAnswers: () => void;
   onNewProgram: () => void;
+  /** Open the Progress (history) and Awards (badges) screens. */
+  onHistory?: () => void;
+  onBadges?: () => void;
 }) {
   const { program, coachProfile, settings, sessions, fitnessTests, checkIns, photos, bodyWeights } = data;
   const today = todayLocal();
@@ -111,10 +138,11 @@ export function MyProgram({
   if (!program) {
     return (
       <>
-        <button className="link back" onClick={onBack}>‹ Back</button>
-        <h1>My Program</h1>
+        {onBack && <button className="link back" onClick={onBack}>‹ Back</button>}
+        <h1>My plan</h1>
         <p className="muted">You don't have a program yet. Your coach can build one around your week.</p>
         <button className="primary" onClick={onNewProgram}>Build a program</button>
+        <HistoryRows onHistory={onHistory} onBadges={onBadges} />
       </>
     );
   }
@@ -263,9 +291,10 @@ export function MyProgram({
 
   return (
     <div className="mp">
-      <button className="link back" onClick={onBack}>‹ Back</button>
-      <h1>My Program</h1>
+      {onBack && <button className="link back" onClick={onBack}>‹ Back</button>}
+      <h1>My plan</h1>
       <p className="mp-line" style={{ margin: '2px 0' }}>{headerLine(program, weeks, today)}</p>
+      <HistoryRows onHistory={onHistory} onBadges={onBadges} />
       {cur?.focus && !complete && <p className="muted small" style={{ margin: '2px 0' }}>{cur.focus}</p>}
       <p className="muted small" style={{ margin: '2px 0' }}>
         Starts {fmtDayShort(program.startDate)}
@@ -429,7 +458,7 @@ export function MyProgram({
       )}
       <button className="secondary" onClick={onEditAnswers}>Edit answers</button>
 
-      <p className="muted tiny" style={{ marginTop: 18 }}>VYBE is a tracking tool and doesn't give medical advice.</p>
+      <p className="muted tiny" style={{ marginTop: 18 }}>{BRAND_NAME} is a tracking tool and doesn't give medical advice.</p>
 
       {confirm === 'pause' && (
         <ConfirmSheet
