@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
-import { ALLOWED, validateIntake, hasBanned, wordCount, numbersIn, guardExplanation, BANNED } from './coach-shared';
+import { ALLOWED, validateIntake, hasBanned, wordCount, numbersIn, guardExplanation, BANNED, hasOutcome } from './coach-shared';
 
 const RUNS = { numRuns: 200 };
 
@@ -16,6 +16,7 @@ const mixed = fc
       fc.string({ maxLength: 20 }),
       fc.lorem({ maxCount: 5 }),
       fc.constantFrom(...BANNED),
+      fc.constantFrom('designed to', 'you will feel', 'help you', 'build', 'stronger'),
       fc.integer({ min: 0, max: 999 }).map(String),
       fc.double({ min: 0, max: 99, noNaN: true }).map(String),
       safeWord,
@@ -35,9 +36,10 @@ describe('Feature: ai-training-guide, Property 9: Guardrail output is always saf
         const out = guardExplanation(text, facts, fallback);
         expect(wordCount(out)).toBeLessThanOrEqual(80);
         expect(hasBanned(out)).toBe(false);
+        expect(hasOutcome(out)).toBe(false);
         expect(numbersIn(out).every((n) => numbers.includes(n))).toBe(true);
         const t = text.trim();
-        const textSafe = t !== '' && wordCount(t) <= 80 && !hasBanned(t) && numbersIn(t).every((n) => numbers.includes(n));
+        const textSafe = t !== '' && wordCount(t) <= 80 && !hasBanned(t) && !hasOutcome(t) && numbersIn(t).every((n) => numbers.includes(n));
         if (textSafe) expect(out).toBe(t);
       }),
       RUNS,
@@ -46,7 +48,7 @@ describe('Feature: ai-training-guide, Property 9: Guardrail output is always saf
 
   it('unsafe inputs (banned phrase, unknown number, too long) yield the fallback', () => {
     fc.assert(
-      fc.property(safeText, fc.constantFrom(...BANNED), fc.integer({ min: 1000, max: 5000 }), (base, banned, n) => {
+      fc.property(safeText, fc.constantFrom(...BANNED, 'designed to', "you'll feel", 'help you', 'build', 'fitter'), fc.integer({ min: 1000, max: 5000 }), (base, banned, n) => {
         const fb = 'keep it steady';
         expect(guardExplanation(`${base} ${banned}`, { numbers: [] }, fb)).toBe(fb);
         expect(guardExplanation(`${base} ${n}`, { numbers: [1] }, fb)).toBe(fb);

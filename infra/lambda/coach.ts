@@ -24,7 +24,8 @@ const json = (statusCode: number, body: unknown): APIGatewayProxyResultV2 => ({
 
 const SCOPE =
   'You help schedule training for a sports training app. Talk only about scheduling and movement. ' +
-  'Never give health, diet, weight, body or medical advice. Make no promises or guarantees.';
+  'Never give health, diet, weight, body or medical advice. Make no promises or guarantees. ' +
+  'Never say what training will do for the user, how they will feel, or what they will gain.';
 
 const PARSE_PROMPT =
   `${SCOPE} Read the user's text and return ONLY a JSON object, with no other text, using any of these keys when the text states them: ` +
@@ -38,7 +39,14 @@ const PARSE_PROMPT =
 
 const EXPLAIN_PROMPT =
   `${SCOPE} Write plain text of at most 80 words that explains the training plan to the user. ` +
-  'Use only the facts and numbers given. Use a neutral, friendly tone and speak to the user as "you". No lists, no markdown.';
+  'Use only the facts and numbers given. Use a neutral, friendly tone and speak to the user as "you". No lists, no markdown. ' +
+  'Describe only what is on the schedule: which workouts, on which days, how many, which phase, and the goals the user chose. ' +
+  'Never say what the training will do for the user, how they will feel, or what they will gain. ' +
+  'Do not use words like help, build, improve, develop, results, stronger or fitter. ' +
+  'Allowed example: "This week has 4 workouts: Strength on Monday and Thursday, a run on Tuesday and yoga on Saturday. Your goal is strength." ' +
+  'Allowed example: "Week 1 is the Foundation phase, with 3 workouts. Your goals are running and mobility." ' +
+  'Forbidden example: "This routine is designed to help you build a solid training base across different movement types over the coming weeks." ' +
+  'Forbidden example: "You\'ll get stronger and feel great."';
 
 type Parsed =
   | { action: 'parse'; text: string }

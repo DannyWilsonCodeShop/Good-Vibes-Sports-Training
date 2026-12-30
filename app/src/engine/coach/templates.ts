@@ -7,6 +7,7 @@ import {
   BANNED,
   guardExplanation,
   hasBanned,
+  hasOutcome,
   numbersIn,
   validateIntake,
   wordCount,
@@ -14,7 +15,7 @@ import {
 } from './shared';
 import type { CoachProfile, Goal, PlanType, Program, ProgramWeek, Weekday } from './types';
 
-export { BANNED, guardExplanation, hasBanned, numbersIn, validateIntake, wordCount };
+export { BANNED, guardExplanation, hasBanned, hasOutcome, numbersIn, validateIntake, wordCount };
 export type { IntakeAnswers };
 
 export interface Facts {
@@ -45,7 +46,7 @@ const MONTHS = [
 ];
 const PHASE_WORDS: Record<string, string> = {
   foundation: 'foundation',
-  build: 'build',
+  build: 'progression', // the word "build" is not allowed in AI text (Req 10.4a)
   peak: 'peak',
   taper: 'taper',
   test: 'test',
@@ -125,7 +126,7 @@ export function explainProgramTemplate(program: Program, weeks: ProgramWeek[], p
   const parts = [
     `Your ${b.total}-week program starts ${b.start.text}, with a fitness test${b.hasPreTest ? '' : ' in week 1'}.`,
     `You'll train ${plural(b.perWeek, 'day')} a week${b.counts.length ? `: ${countsText(b.counts)}` : ''}.`,
-    `Sessions run about ${b.minutes} minutes, aimed at ${b.goals}.`,
+    `Sessions run about ${b.minutes} minutes. Goals: ${b.goals}.`,
   ];
   return parts.join(' ');
 }
@@ -165,11 +166,11 @@ export function weekFacts(week: ProgramWeek, profile: CoachProfile): Facts {
 
 export function explainWeekTemplate(week: ProgramWeek, profile: CoachProfile): string {
   const b = weekBits(week, profile);
-  if (b.count === 0) return `Week ${b.n} is a ${b.phase} week with no workouts planned.`;
+  if (b.count === 0) return `Week ${b.n} is in the ${b.phase} phase with no workouts planned.`;
   return (
-    `Week ${b.n} is a ${b.phase} week. You have ${plural(b.count, 'workout')} planned, ` +
+    `Week ${b.n} is in the ${b.phase} phase. You have ${plural(b.count, 'workout')} planned, ` +
     `${b.minutes} minutes in total${b.counts.length ? `: ${countsText(b.counts)}` : ''}. ` +
-    `They point toward ${b.goals}.`
+    `Goals: ${b.goals}.`
   );
 }
 

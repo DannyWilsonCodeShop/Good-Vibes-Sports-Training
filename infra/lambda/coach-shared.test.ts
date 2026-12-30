@@ -1,5 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { guardExplanation, numbersIn, validateIntake, wordCount } from './coach-shared';
+import { guardExplanation, hasOutcome, numbersIn, validateIntake, wordCount } from './coach-shared';
+
+describe('hasOutcome (Req 10.4a)', () => {
+  const bad = [
+    'This routine is designed to help you build a solid training base across different movement types over the coming weeks.',
+    "You'll feel stronger", 'You’ll feel great', 'This will help', 'It is designed to fit your week', 'build a solid base',
+    'Meant to keep you moving', 'It aims to cover legs', 'so you can run', 'so that you rest', 'in order to rest',
+    'to improve your run', 'Boost your week', 'develop skills', 'strengthen your legs', 'it will get you moving',
+    'you will see a run on Monday', "you'll see", 'you will notice', 'good gains', 'transform your week', 'achieve more',
+    'reach your goal', 'ensure rest', 'fitter', 'set you up', 'prepare you', 'on track to run', 'a foundation for running',
+    'You will  soon   become   a runner', 'HELPING you',
+  ];
+  for (const s of bad) it(`rejects: ${s}`, () => expect(hasOutcome(s)).toBe(true));
+  const good = [
+    'This week has 4 workouts: Strength on Monday and Thursday, a run on Tuesday and yoga on Saturday. Your goal is strength.',
+    "You'll do strength training on Monday", 'Week 1 is the Foundation phase', 'Your goal is strength',
+    'Goals: running and mobility', 'You will run on Tuesday', 'Sessions run about 45 minutes.',
+  ];
+  for (const s of good) it(`allows: ${s}`, () => expect(hasOutcome(s)).toBe(false));
+  it('guardExplanation falls back on outcome wording', () => {
+    expect(guardExplanation("You'll feel stronger", { numbers: [] }, 'FB')).toBe('FB');
+    expect(guardExplanation('Your goal is strength', { numbers: [] }, 'FB')).toBe('Your goal is strength');
+  });
+});
 
 describe('validateIntake', () => {
   it('keeps allowed values and drops the rest', () => {

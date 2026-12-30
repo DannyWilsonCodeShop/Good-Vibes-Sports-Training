@@ -49,6 +49,24 @@ export const BANNED: readonly string[] = [
 
 const BANNED_RE = BANNED.map((t) => new RegExp(`(?<![a-z0-9])${t.replace(/\s+/g, '\\s+')}(?![a-z0-9])`, 'i'));
 
+/**
+ * Outcome and purpose wording (Req 10.4a). AI text may only describe what is scheduled, never what the training
+ * will do. Each entry is a regex source; spaces match any whitespace and `'` matches straight or curly apostrophes.
+ */
+const OUTCOME_VERBS = 'get|become|feel|see|notice|build|improve|gain|lose|reach|develop|increase|boost';
+export const OUTCOME: readonly string[] = [
+  'help', 'helps', 'helping', 'helped', 'designed to', 'meant to', 'aims to', 'aim to', 'so you can', 'so that you', 'in order to',
+  'build', 'builds', 'building', 'improve', 'improves', 'improving', 'increase', 'increases', 'increasing', 'boost', 'boosts',
+  'develop', 'develops', 'developing', 'strengthen', 'strengthens', 'get you', 'make you', 'you will see', "you'll see",
+  'notice', 'results', 'gains', 'transform', 'transforms', 'achieve', 'achieves', 'reach your goals?', 'ensure', 'ensures',
+  'stronger', 'fitter', 'solid', 'set you up', 'prepare you', 'prepares you', 'on track to', 'foundation for', 'a foundation',
+  `(?:will|[a-z]+'ll)\\s+(?:[^\\s]+\\s+){0,3}?(?:${OUTCOME_VERBS})`,
+];
+
+const OUTCOME_RE = OUTCOME.map(
+  (p) => new RegExp(`(?<![a-z0-9])${p.replace(/'/g, "['’]").replace(/ /g, '\\s+')}(?![a-z0-9])`, 'i'),
+);
+
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 function pickList<T extends string | number>(raw: unknown, allowed: readonly T[], max = Infinity): T[] | undefined {
@@ -125,12 +143,21 @@ export function hasBanned(text: string): boolean {
   return BANNED_RE.some((re) => re.test(text));
 }
 
-/** Returns `text` only if it is short, free of banned terms, and uses only numbers from the facts. */
+export function hasOutcome(text: string): boolean {
+  try {
+    const t = String(text);
+    return OUTCOME_RE.some((re) => re.test(t));
+  } catch {
+    return false;
+  }
+}
+
+/** Returns `text` only if it is short, free of banned and outcome wording, and uses only numbers from the facts. */
 export function guardExplanation(text: string, facts: { numbers: number[] }, fallback: string): string {
   try {
     if (typeof text !== 'string') return fallback;
     const t = text.trim();
-    if (!t || wordCount(t) > MAX_WORDS || hasBanned(t)) return fallback;
+    if (!t || wordCount(t) > MAX_WORDS || hasBanned(t) || hasOutcome(t)) return fallback;
     const known = Array.isArray(facts?.numbers) ? facts.numbers : [];
     if (!numbersIn(t).every((n) => known.includes(n))) return fallback;
     return t;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildProgram } from './program';
-import { answersSummary, explainProgramTemplate, explainWeekTemplate, guardExplanation, hasBanned, intakeToProfile, programFacts, weekFacts, wordCount } from './templates';
+import { answersSummary, explainProgramTemplate, explainWeekTemplate, guardExplanation, hasBanned, hasOutcome, intakeToProfile, programFacts, weekFacts, wordCount } from './templates';
 import { defaultProfile } from './types';
 
 const profile = { ...defaultProfile(4), goals: ['strength', 'run'] as const, minutes: 45 as const };
@@ -15,12 +15,15 @@ describe('templates', () => {
         const pt = explainProgramTemplate(program, weeks, prof);
         expect(wordCount(pt)).toBeLessThanOrEqual(80);
         expect(hasBanned(pt)).toBe(false);
+        expect(hasOutcome(pt)).toBe(false);
         expect(guardExplanation(pt, pf, 'FALLBACK')).toBe(pt);
         for (const w of weeks) {
           const wf = weekFacts(w, prof);
           const wt = explainWeekTemplate(w, prof);
           expect(wordCount(wt)).toBeLessThanOrEqual(80);
           expect(hasBanned(wt)).toBe(false);
+          expect(hasOutcome(wt)).toBe(false);
+          for (const l of wf.lines) expect(hasOutcome(l)).toBe(false);
           expect(guardExplanation(wt, wf, 'FALLBACK')).toBe(wt);
         }
       });

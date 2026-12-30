@@ -74,7 +74,7 @@ Build the Guide in layers: shared types and sync first, then the pure engines (A
     - _Requirements: 1.8, 5.6, 7.10, 12.4_
 
 - [ ] 7. Promise-free AI wording
-  - [ ] 7.1 Guardrail: outcome and purpose phrases in `coach-shared.ts` (app copy kept identical), stricter coach system prompt with allowed and forbidden example sentences, templates checked against the new rules, unit and property tests, deploy the coach Lambda and run a live check
+  - [-] 7.1 Guardrail: outcome and purpose phrases in `coach-shared.ts` (app copy kept identical), stricter coach system prompt with allowed and forbidden example sentences, templates checked against the new rules, unit and property tests, deploy the coach Lambda and run a live check
     - _Requirements: 10.4, 10.4a, 11.2, 11.3_
 
 ## Notes
