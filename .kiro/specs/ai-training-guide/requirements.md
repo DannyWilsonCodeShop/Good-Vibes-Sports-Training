@@ -25,6 +25,7 @@ The App is a progress-tracking tool. All guide wording is about scheduling, move
 - **AI_Service**: The AWS Lambda function behind the App's API that calls Amazon Bedrock.
 - **Photo_Service**: The AWS Lambda function and private S3 bucket that store progress photos.
 - **Hard_Type**: Strength, Plyometrics and Basketball.
+- **Interval_Run**: A run of timed sprint and rest repeats between an easy warm-up and cool-down, with spoken cues.
 - **Guardrail**: The check that rejects AI text containing health claims, advice, promises or unsupported numbers, and replaces it with fixed template text.
 
 ## Requirements
@@ -261,3 +262,31 @@ The App is a progress-tracking tool. All guide wording is about scheduling, move
 4. THE information sheets SHALL drop the "Based on U.S. Army Field Manual FM 7-22" footers; THE rest of their content SHALL stay.
 5. THE code comments, identifiers, file names, scripts and README in the repository (outside `.kiro/specs`) SHALL NOT contain these words; THE Scoring_Table values, the drill content and the saved record formats SHALL NOT change.
 6. AN automated test SHALL fail if any of these words appears in the App source, the Lambda source, the CDK stack, the web page, the iOS permission texts or the README.
+
+### Requirement 17: Interval speed runs
+
+**User Story:** As a user with a speed run in my plan, I want the App to tell me when to sprint and when to rest, so that I can run the intervals without watching a clock.
+
+#### Acceptance Criteria
+
+1. WHEN the user starts a Planned_Workout of type Run with variant `speed`, THE App SHALL open the Interval_Run start screen showing the planned warm-up, number of sprints, sprint time, rest time and cool-down, with a Start button and no other choice.
+2. THE Interval_Run SHALL be a 5-minute easy warm-up, then the sprint and rest repeats, then a 5-minute easy cool-down.
+3. THE Planner SHALL set the intervals deterministically from the Program phase and week: Build weeks start at 6 sprints of 30 seconds with 90 seconds of rest and add one sprint every two Build weeks up to 8; the first half of the Peak weeks use 6 sprints of 45 seconds with 90 seconds of rest, and the later Peak weeks 8 sprints of 45 seconds with 75 seconds of rest. THE intervals SHALL fit within the Planned_Workout minutes, with at least 4 sprints.
+4. AT the start of each part, THE App SHALL say what to do ("Warm up, easy pace", "Sprint", "Rest, walk or jog easy", "Cool down, easy pace") with a distinct beep, and SHALL count down the last 3 seconds of each sprint and each rest with beeps and spoken numbers, using the chosen coach voice and beep settings.
+5. THE screen SHALL show the current part in large text (SPRINT or REST), the time left in it, the repeat number ("Sprint 3 of 8"), the total time left, and Pause, Skip part and End buttons, and SHALL fit on one screen at 390x844 and 375x667 with no scrolling.
+6. WHILE the App is in the background or the phone is locked, THE Lock Screen timer SHALL show the current part and its countdown, and the voice and beep cues SHALL continue.
+7. THE run SHALL record GPS distance, time and route as a normal run does, and THE saved run SHALL also record the intervals planned and completed.
+8. THE timing SHALL follow the wall clock, so pausing, locking the phone or a slow screen does not shift the cues.
+9. WHEN the user ends early, THE App SHALL save the run with the completed intervals.
+10. THE user SHALL also be able to choose "Intervals" on the Run start screen outside the plan, with a default of 6 sprints of 30 seconds and 90 seconds of rest.
+11. THE interval wording SHALL be about timing and pace only, with no health claims or promised results.
+
+### Requirement 18: Reliable photo key test
+
+**User Story:** As the owner, I want the test runs to pass every time, so that a failing run always means a real problem.
+
+#### Acceptance Criteria
+
+1. THE photo key property test (infra/lambda/photo-keys.property.test.ts) SHALL NOT throw for any generated caller id, including values that cannot be turned into text.
+2. THE test SHALL still check that only keys of the form photos/CALLER/UUID.jpg for the caller are accepted.
+3. THE infra test run SHALL pass on 20 repeated runs with random seeds.

@@ -294,6 +294,20 @@ main.wizard-main { padding-top: calc(env(safe-area-inset-top) + 8px); padding-bo
 .run-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .run-btns button { padding: clamp(14px, 2.2vh, 20px); font-size: 1.15rem; }
 button.big-secondary { border-radius: 16px; font-weight: 800; }
+/* ---------- interval run ---------- */
+.interval-body { justify-content: center; align-items: stretch; gap: clamp(6px, 1.6vh, 16px); text-align: center; }
+.interval-part { font-size: clamp(2.6rem, 10vh, 4.4rem); font-weight: 900; letter-spacing: 0.02em; line-height: 1.05; border-radius: 22px; padding: clamp(10px, 2.4vh, 22px) 8px; background: var(--accent-tint); color: var(--accent-text); }
+.interval-part.sprint { background: var(--accent); color: var(--accent-ink); }
+.interval-part.rest { background: var(--done-tint); color: var(--done-text); }
+.interval-left { font-size: clamp(3.4rem, 12vh, 6rem); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.interval-count { font-size: clamp(1.1rem, 3vh, 1.5rem); font-weight: 800; }
+.interval-total { font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.interval-body .wiz-actions { margin-top: clamp(4px, 1.5vh, 14px); }
+.interval-btns { display: grid; grid-template-columns: 1.2fr 1fr 0.8fr; gap: 8px; }
+.interval-btns button { padding: clamp(12px, 2.2vh, 20px) 4px; font-size: 1rem; white-space: nowrap; }
+.interval-plan { display: grid; gap: 2px; padding: 8px 14px; }
+.interval-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.interval-row:last-child { border-bottom: 0; }
 
 /* ---------- sprint timer (17s) ---------- */
 .sprint { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: clamp(8px, 2vh, 18px); min-height: 0; }

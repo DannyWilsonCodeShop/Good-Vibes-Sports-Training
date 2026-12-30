@@ -2,6 +2,7 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { TrainingType } from '../types';
 import type { DrillId } from '../../data/calisthenics';
+import { defaultIntervalPlan, intervalPlanFor } from '../intervals';
 import { planWeek } from './rules';
 import { startTarget } from './startTarget';
 import { defaultProfile, type CoachProfile, type PlannedWorkout } from './types';
@@ -35,7 +36,15 @@ describe('startTarget', () => {
   });
   it('maps Run and the speed variant', () => {
     expect(startTarget(item('run'))).toEqual({ kind: 'run', speed: false });
-    expect(startTarget(item('run', 'speed'))).toEqual({ kind: 'run', speed: true });
+    expect(startTarget(item('run', 'speed'))).toEqual({ kind: 'run', speed: true, intervals: defaultIntervalPlan() });
+    expect(startTarget(item('run', 'speed'), { intervalWeek: { phase: 'build', weekInPhase: 3, phaseWeeks: 6 } })).toEqual({
+      kind: 'run',
+      speed: true,
+      intervals: intervalPlanFor('build', 3, 6, 30),
+    });
+    expect(startTarget(item('run', 'speed'), { intervalWeek: { phase: 'peak', weekInPhase: 2, phaseWeeks: 2 } })).toMatchObject({
+      intervals: { sprints: 8, sprintSec: 45, restSec: 75 },
+    });
   });
   it('maps Strength to the planned day and Plyometrics to its next day', () => {
     expect(startTarget(item('strength'), { strengthDay: 'Pull' })).toEqual({ kind: 'strength', day: 'Pull' });

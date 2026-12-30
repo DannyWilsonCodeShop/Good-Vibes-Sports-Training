@@ -52,3 +52,33 @@ export async function cancelRestReminder(): Promise<void> {
   if (!isNative()) return;
   await LocalNotifications.cancel({ notifications: [{ id: REST_NOTIFICATION_ID }] }).catch(() => {});
 }
+
+const INTERVAL_ID_BASE = 2000;
+const INTERVAL_MAX = 40;
+
+/** Replace the pending part-start alerts of an interval run (they fire with the phone locked). */
+export async function scheduleIntervalAlerts(alerts: { inMs: number; title: string; body: string }[]): Promise<void> {
+  if (!isNative()) return;
+  try {
+    const perm = await LocalNotifications.checkPermissions();
+    if (perm.display !== 'granted') {
+      const asked = await LocalNotifications.requestPermissions();
+      if (asked.display !== 'granted') return;
+    }
+    await cancelIntervalAlerts();
+    const now = Date.now();
+    const list = alerts.slice(0, INTERVAL_MAX);
+    if (!list.length) return;
+    await LocalNotifications.schedule({
+      notifications: list.map((a, i) => ({ id: INTERVAL_ID_BASE + i, title: a.title, body: a.body, schedule: { at: new Date(now + Math.max(1000, a.inMs)) } })),
+    });
+  } catch {
+    // Notifications are a convenience; ignore failures.
+  }
+}
+
+export async function cancelIntervalAlerts(): Promise<void> {
+  if (!isNative()) return;
+  const ids = Array.from({ length: INTERVAL_MAX }, (_, i) => ({ id: INTERVAL_ID_BASE + i }));
+  await LocalNotifications.cancel({ notifications: ids }).catch(() => {});
+}

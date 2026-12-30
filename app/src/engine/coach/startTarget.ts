@@ -4,7 +4,8 @@
  */
 import type { DrillId } from '../../data/calisthenics';
 import type { CaliPlan } from './caliPlan';
-import type { PlannedWorkout } from './types';
+import { defaultIntervalPlan, intervalPlanFor, type IntervalPlan } from '../intervals';
+import type { Phase, PlannedWorkout } from './types';
 
 export type StartTarget =
   /** Start a yoga flow right away. */
@@ -15,8 +16,10 @@ export type StartTarget =
   | { kind: 'hoops'; mode: 'open' }
   /** Start the planned Calisthenics drills right away. */
   | { kind: 'calisthenics'; drills: DrillId[] }
-  /** Open the run start screen; `speed` labels it as the planned faster run. */
-  | { kind: 'run'; speed: boolean }
+  /** Open the run start screen. */
+  | { kind: 'run'; speed: false }
+  /** The `speed` variant opens the interval run start screen with its plan. */
+  | { kind: 'run'; speed: true; intervals: IntervalPlan }
   /** Open Strength on the planned day (`day` is the plan day name, when known). */
   | { kind: 'strength'; day?: string }
   /** Open Plyometrics on its next program day. */
@@ -27,6 +30,8 @@ export interface StartState {
   strengthDay?: string;
   /** The planned drills of this item (from planCaliDrills). */
   cali?: CaliPlan;
+  /** The item's program week: its phase, its 1-based place in that phase and the phase length in weeks. */
+  intervalWeek?: { phase: Phase; weekInPhase: number; phaseWeeks: number };
 }
 
 /** The start target of a workout item, or null when it has no type (tests and check-ins). */
@@ -40,7 +45,14 @@ export function startTarget(item: PlannedWorkout, state: StartState = {}): Start
     case 'calisthenics':
       return { kind: 'calisthenics', drills: state.cali ? state.cali.drills : ['prep', 'cd1', 'recovery'] };
     case 'run':
-      return { kind: 'run', speed: item.variant === 'speed' };
+      if (item.variant !== 'speed') return { kind: 'run', speed: false };
+      return {
+        kind: 'run',
+        speed: true,
+        intervals: state.intervalWeek
+          ? intervalPlanFor(state.intervalWeek.phase, state.intervalWeek.weekInPhase, state.intervalWeek.phaseWeeks, item.minutes)
+          : defaultIntervalPlan(),
+      };
     case 'strength':
       return state.strengthDay ? { kind: 'strength', day: state.strengthDay } : { kind: 'strength' };
     case 'jump':

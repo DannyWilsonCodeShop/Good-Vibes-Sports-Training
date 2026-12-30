@@ -13,7 +13,9 @@ import { displayWeeks } from './engine/coach/myProgram';
 import type { PlannedWorkout } from './engine/coach/types';
 import { elapsedSec, simplify } from './engine/run';
 import { RunScreen } from './run/RunScreen';
+import { IntervalRun, IntervalStart } from './run/IntervalRun';
 import { RunSetup } from './run/RunSetup';
+import { finishedIntervals } from './engine/intervals';
 import { AuthScreen } from './screens/AuthScreen';
 import { CalisthenicsSetup } from './screens/CalisthenicsSetup';
 import { HoopsSetup } from './screens/HoopsSetup';
@@ -237,6 +239,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
             finishedAt: new Date(t).toISOString(),
             durationSec: Math.round(elapsedSec(a.runData, Date.parse(a.startedAt), t)),
             runData: { ...a.runData, points: simplify(a.runData.points), last: undefined, pausedAt: undefined },
+            ...(a.intervals ? { intervals: finishedIntervals(a.intervals, elapsedSec(a.runData, Date.parse(a.startedAt), t)) } : {}),
             weeklyGoal: data.settings.weeklyGoal,
           }
         : { ...finish(a, t), weeklyGoal: data.settings.weeklyGoal, rest: undefined };
@@ -269,7 +272,11 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     const prog = data.program;
     const shown = prog ? displayWeeks(data.programWeeks.filter((w) => w.programId === prog.id), data.sessions, data.fitnessTests, data.checkIns) : [];
     const cali = item.type === 'calisthenics' ? planCaliDrills(shown, data.coachProfile ?? defaultProfile(data.settings.weeklyGoal), todayLocal()).get(item.id) : undefined;
-    const target = startTarget(item, { strengthDay: data.plans.length ? nextDay(data.plans, data.sessions).name : undefined, cali });
+    // The item's week phase and its place in that phase (for the interval plan).
+    const itemWeek = shown.find((w) => w.items.some((i) => i.id === item.id));
+    const phaseWeeks = itemWeek ? shown.filter((w) => w.phase === itemWeek.phase) : [];
+    const intervalWeek = itemWeek ? { phase: itemWeek.phase, weekInPhase: phaseWeeks.filter((w) => w.n <= itemWeek.n).length, phaseWeeks: phaseWeeks.length } : undefined;
+    const target = startTarget(item, { strengthDay: data.plans.length ? nextDay(data.plans, data.sessions).name : undefined, cali, intervalWeek });
     if (!target) return;
     setTodayOpen(false);
     setTab('train');
@@ -416,7 +423,8 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     if (summary) screen = <Summary {...summary} weeklyGoal={data.settings.weeklyGoal} onDone={() => setSummary(null)} />;
     else if (data.active && !hidden && data.active.type === 'run') {
       wizard = true;
-      screen = <RunScreen data={data} session={data.active} onFinish={() => finishActive()} onDiscard={() => { cancelRestReminder(); data.setActive(null); setSetup(null); }} />;
+      const Screen = data.active.intervals ? IntervalRun : RunScreen;
+      screen = <Screen data={data} session={data.active} onFinish={() => finishActive()} onDiscard={() => { cancelRestReminder(); data.setActive(null); setSetup(null); }} />;
     } else if (data.active && !hidden && data.active.mode === 'openplay' && data.active.openPlay) {
       wizard = true;
       screen = (
@@ -453,7 +461,13 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     } else if (setup === 'strength' && !data.active) screen = <StrengthSetup data={data} initialDayName={setupDay} onBack={() => setSetup(null)} />;
     else if (setup === 'jump' && !data.active) screen = <JumpSetup data={data} onBack={() => setSetup(null)} />;
     else if (setup === 'hoops' && !data.active) screen = <HoopsSetup data={data} startOpenPlay={setupTarget?.kind === 'hoops'} onBack={() => setSetup(null)} />;
-    else if (setup === 'run' && !data.active) screen = <RunSetup data={data} planned={setupTarget?.kind === 'run' && setupTarget.speed ? 'speed' : undefined} onBack={() => setSetup(null)} />;
+    else if (setup === 'run' && !data.active)
+      screen =
+        setupTarget?.kind === 'run' && setupTarget.speed ? (
+          <IntervalStart data={data} plan={setupTarget.intervals} onBack={() => setSetup(null)} />
+        ) : (
+          <RunSetup data={data} onBack={() => setSetup(null)} />
+        );
     else if (setup === 'calisthenics' && !data.active) screen = <CalisthenicsSetup data={data} onBack={() => setSetup(null)} />;
     else if (setup === 'yoga' && !data.active) screen = <YogaSetup data={data} onBack={() => setSetup(null)} />;
     else screen = <TrainHome

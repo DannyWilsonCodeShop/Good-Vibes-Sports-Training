@@ -92,11 +92,22 @@ Build the Guide in layers: shared types and sync first, then the pure engines (A
     - **Property 12: Calisthenics drills follow the plan**
     - **Validates: Requirements 15.1, 15.2, 15.5, 15.6, 15.7, 15.8, 15.9**
 
-- [ ] 10. Remove outside names and ship
+- [x] 10. Remove outside names and ship
   - [x] 10.1 Rename "Military Movement Drill 1/2" to "Running Drill 1/2" with legacy group-name mapping for saved workouts; remove the FM 7-22 footers; reword the fitness test and Settings lines; rename the `apft` files, constant, type and script; clean comments and the YMCA note; add `brand.test.ts` scanning the App, Lambdas, CDK, web page, Info.plist and README
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6_
-  - [-] 10.2 Check, deploy, sync iOS, commit and push
+  - [x] 10.2 Check, deploy, sync iOS, commit and push
     - _Requirements: 15.10, 16.1_
+
+- [x] 11. Interval speed runs and a reliable photo test
+  - [x] 11.1 `engine/intervals.ts` (`intervalPlanFor`, `defaultIntervalPlan`, `segments`, `positionAt`, `cuesFor`) with unit tests; `run/IntervalRun.tsx` with spoken and beep cues, large SPRINT and REST display, Pause, Skip part and End, GPS recording, Lock Screen timer and locked-screen cues, wall-clock persistence; saved `intervals` on the run; `startTarget` and App open it for the `speed` variant; Intervals on the Run start screen; browser check at 390x844 and 375x667
+    - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7, 17.8, 17.9, 17.10, 17.11_
+  - [x] 11.2 Write property test for interval plans and timing
+    - **Property 13: Interval plans and timing**
+    - **Validates: Requirements 17.2, 17.3, 17.8**
+  - [x] 11.3 Fix `infra/lambda/photo-keys.property.test.ts` so it never throws on generated caller ids, keeping its checks; run the infra tests 20 times
+    - _Requirements: 18.1, 18.2, 18.3_
+  - [x] 11.4 Check, deploy, sync iOS, commit and push
+    - _Requirements: 17.1, 18.3_
 
 ## Notes
 
@@ -125,7 +136,10 @@ Build the Guide in layers: shared types and sync first, then the pure engines (A
     { "id": 13, "tasks": ["8.3"] },
     { "id": 14, "tasks": ["9.1"] },
     { "id": 15, "tasks": ["9.2", "10.1"] },
-    { "id": 16, "tasks": ["10.2"] }
+    { "id": 16, "tasks": ["10.2"] },
+    { "id": 17, "tasks": ["11.1", "11.3"] },
+    { "id": 18, "tasks": ["11.2"] },
+    { "id": 19, "tasks": ["11.4"] }
   ]
 }
 ```

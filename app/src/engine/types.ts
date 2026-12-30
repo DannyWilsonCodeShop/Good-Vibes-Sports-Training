@@ -1,5 +1,6 @@
 import type { DayId } from '../data/exercises';
 import type { OpenPlay } from './openplay';
+import type { IntervalPlan } from './intervals';
 import type { RunData } from './run';
 import type { GoalId, Unit } from './weightEngine';
 
@@ -85,6 +86,8 @@ export interface Session {
   weeklyGoal?: number;
   /** GPS run: route, distance, splits and pauses. */
   runData?: RunData;
+  /** Interval run: the plan and sprints completed; `skipMs` is time skipped with Skip part (active run only). */
+  intervals?: { plan: IntervalPlan; completedSprints: number; skipMs?: number };
   /** A running break between sets/exercises: ends at `until` (epoch ms). */
   rest?: { until: number; total: number; program?: boolean; setup?: boolean };
   /** Basketball open play (no checklist): timer with breaks. */

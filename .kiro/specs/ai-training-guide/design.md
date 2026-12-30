@@ -157,6 +157,20 @@ Defaults (`defaultProfile()`) for skipped answers: `perWeek` from the weekly goa
   - `README.md`
 - The banned words are `\barmy\b`, `fm 7-22`, `field manual`, `da form`, `\bapft\b`, `military`, `soldier`, `ymca` and `air alert`. The test lists each file and line that matches.
 
+### Interval runs (`app/src/engine/intervals.ts`, `app/src/run/IntervalRun.tsx`; Requirement 17)
+
+- `IntervalPlan = { warmupSec: 300; sprints: number; sprintSec: number; restSec: number; cooldownSec: 300 }`.
+- `intervalPlanFor(phase, weekInPhase, phaseWeeks, minutes)` (pure): Build gives `min(8, 6 + floor((weekInPhase - 1) / 2))` sprints of 30 s with 90 s rest; Peak gives 6 x 45 s / 90 s in the first half of the Peak weeks and 8 x 45 s / 75 s later; sprints are reduced (minimum 4) until the total fits the minutes. `defaultIntervalPlan()` is 6 x 30 s / 90 s.
+- `segments(plan)`: ordered `{ kind: warmup | sprint | rest | cooldown, index, sec }`, with no rest after the last sprint. `positionAt(segments, elapsedMs)`: current segment, time left in it, total left, done.
+- `cuesFor(segments)`: a spoken line and beep at the start of each part, and a 3-2-1 countdown at the end of each sprint and rest.
+
+- The screen reuses the run recorder (GPS), the audio helpers (`speak`, `beep`, voice and beep settings), the Lock Screen Live Activity used by the fitness test, and the background cue method the existing timers use. Wall-clock state is saved like the fitness test state, so it survives reloads and locking.
+- `startTarget` returns `{ kind: run, speed: true, intervals }` for the `speed` variant, with the plan from the item week phase and its index in that phase. The saved run gets `intervals?: { plan: IntervalPlan; completedSprints: number }`. The Run start screen adds an Intervals option for free choice.
+
+### Photo key test (Requirement 18)
+
+- The test builds the expected key with a safe text conversion (a value that cannot be turned into text maps to a fixed placeholder that can never form a valid key), so the property never throws; the rejection checks stay.
+
 ## Data Models
 
 - `COACH#PROFILE`: the `CoachProfile` (4 KB limit).
@@ -242,3 +256,7 @@ Defaults (`defaultProfile()`) for skipped answers: `perWeek` from the weekly goa
 
 The same inputs always give the same result. Marking a past item as missed shifts the remaining rotation by exactly that item.
 **Validates: Requirements 15.1, 15.2, 15.5, 15.6, 15.7, 15.8, 15.9**
+
+### Property 13: Interval plans and timing
+*For any* phase, week and minutes, `intervalPlanFor` returns 4 to 8 sprints whose total time fits the minutes (when the minutes allow 4 sprints). `segments` starts with the warm-up, alternates sprint and rest with no rest after the last sprint, ends with the cool-down, and its durations sum to the total. For any elapsed time, `positionAt` returns the segment containing that time, and the time left is never negative.
+**Validates: Requirements 17.2, 17.3, 17.8**

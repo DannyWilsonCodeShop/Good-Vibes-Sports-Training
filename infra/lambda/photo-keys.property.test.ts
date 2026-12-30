@@ -74,12 +74,26 @@ describe('Feature: ai-training-guide, Property 11: Photo links stay inside the c
       fc.constantFrom('', '..', 'a/b', 'a/../b', 'a b', 'a%2fb', 'a.b', '*', 'a'.repeat(65)),
       fc.anything().filter((v) => typeof v !== 'string'),
     );
+    // Generated values may have no usable toString (e.g. {"toString":undefined}).
+    // Fall back to a placeholder containing '!' so it can never be a valid key.
+    const safeText = (v: unknown): string => {
+      try {
+        return String(v);
+      } catch {
+        return '!unprintable!';
+      }
+    };
     fc.assert(
       fc.property(badSub, idArb, (sub, id) => {
-        expect(isOwnKey(sub, `photos/${String(sub)}/${id}.jpg`)).toBe(false);
+        expect(isOwnKey(sub, `photos/${safeText(sub)}/${id}.jpg`)).toBe(false);
         expect(isOwnKey(sub, photoKey('abc', id))).toBe(false);
       }),
       RUNS,
     );
+  });
+
+  it('regression: sub without toString does not throw', () => {
+    const sub = { toString: undefined };
+    expect(isOwnKey(sub, 'photos/!unprintable!/x.jpg')).toBe(false);
   });
 });
