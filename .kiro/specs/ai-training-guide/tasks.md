@@ -77,6 +77,14 @@ Build the Guide in layers: shared types and sync first, then the pure engines (A
   - [x] 7.1 Guardrail: outcome and purpose phrases in `coach-shared.ts` (app copy kept identical), stricter coach system prompt with allowed and forbidden example sentences, templates checked against the new rules, unit and property tests, deploy the coach Lambda and run a live check
     - _Requirements: 10.4, 10.4a, 11.2, 11.3_
 
+- [ ] 8. Launch for everyone and start sessions directly
+  - [x] 8.1 One-time Coach launch for all users (`COACH_LAUNCH_VERSION`, `settings.coachLaunch`, skip users with an active Program, keep saved settings, mark seen on finish or close), with unit tests
+    - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5_
+  - [x] 8.2 Start the planned session directly from Today and the Home card: variants on every Planned_Workout, direct start for Yoga, Basketball, Calisthenics (with running drills), Run and speed runs, Strength and Plyometrics; unit tests and a browser check
+    - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8_
+  - [-] 8.3 Check, deploy, sync iOS, commit and push
+    - _Requirements: 13.1, 14.1_
+
 ## Notes
 
 - Property tests use fast-check with at least 100 runs, tagged `// Feature: ai-training-guide, Property N`.
@@ -98,7 +106,10 @@ Build the Guide in layers: shared types and sync first, then the pure engines (A
     { "id": 7, "tasks": ["5.5"] },
     { "id": 8, "tasks": ["5.6"] },
     { "id": 9, "tasks": ["6.1"] },
-    { "id": 10, "tasks": ["7.1"] }
+    { "id": 10, "tasks": ["7.1"] },
+    { "id": 11, "tasks": ["8.1"] },
+    { "id": 12, "tasks": ["8.2"] },
+    { "id": 13, "tasks": ["8.3"] }
   ]
 }
 ```

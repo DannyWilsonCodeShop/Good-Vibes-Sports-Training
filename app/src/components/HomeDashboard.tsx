@@ -6,6 +6,7 @@ import { weekDays } from '../engine/upnext';
 import { todayLocal } from '../format';
 import type { AppData } from '../store';
 import type { TrainingType } from '../engine/types';
+import type { PlannedWorkout } from '../engine/coach/types';
 import { TRAINING_ICON, TrainIcon } from './Icons';
 
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -21,10 +22,11 @@ export interface ActiveCardProps {
 /** What the Program adds to Home (Requirement 5.6): today's plan card, a "Tomorrow" line and one notice. */
 export interface PlanSlot {
   /** Today's workout when it is not done; replaces the Last workout card. */
-  card: { type: TrainingType; name: string; line: string } | null;
+  card: { type: TrainingType; name: string; line: string; item: PlannedWorkout } | null;
   /** "Tomorrow: Run", shown next to the label when today is done or a rest day. */
   tomorrow: string | null;
-  onStart: (type: TrainingType) => void;
+  /** Starts the planned session directly (Requirement 14). */
+  onStart: (item: PlannedWorkout) => void;
   /** A due test or check-in, or what the daily adjusting changed. */
   notice: { text: string; action?: { label: string; run: () => void }; dismiss?: () => void } | null;
 }
@@ -123,7 +125,7 @@ export function HomeDashboard({
               <div className="dash-last-title">{card.name}</div>
               <div className="muted small dash-last-line">{card.line}</div>
             </div>
-            <button className="primary dash-start" onClick={() => plan?.onStart(card.type)}>
+            <button className="primary dash-start" onClick={() => plan?.onStart(card.item)}>
               Start
             </button>
           </div>

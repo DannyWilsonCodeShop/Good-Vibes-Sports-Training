@@ -7,8 +7,9 @@ import { begin } from '../engine/wizard';
 import { newId, type AppData } from '../store';
 import { DrillsIcon, OpenPlayIcon } from '../components/Icons';
 
-export function HoopsSetup({ data, onBack }: { data: AppData; onBack: () => void }) {
-  const [mode, setMode] = useState<'choice' | 'drills' | 'openplay'>('choice');
+export function HoopsSetup({ data, onBack, startOpenPlay }: { data: AppData; onBack: () => void; startOpenPlay?: boolean }) {
+  // `startOpenPlay`: a planned Open play opens its focus question directly.
+  const [mode, setMode] = useState<'choice' | 'drills' | 'openplay'>(startOpenPlay ? 'openplay' : 'choice');
   function start() {
     unlockAudio();
     const now = new Date();

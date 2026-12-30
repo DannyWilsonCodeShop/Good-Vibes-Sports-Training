@@ -51,6 +51,10 @@ export function orderDrills(drills: DrillId[]): DrillId[] {
 
 const RUNNING: DrillId[] = ['hsd', 'mmd1', 'mmd2'];
 
+/** Today's drills for a planned Calisthenics workout: the default drills, plus the running drills when planned. */
+export function plannedDrills(sessions: Session[], withRunDrills: boolean): DrillId[] {
+  return withRunDrills ? [...defaultDrills(sessions), ...RUNNING] : defaultDrills(sessions);
+}
 function titleFor(ids: DrillId[]): string {
   const hasCd = ids.some((id) => id.startsWith('cd'));
   if (ids.length === RUNNING.length && RUNNING.every((id) => ids.includes(id))) return 'Running drills';

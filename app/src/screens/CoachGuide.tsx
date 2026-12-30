@@ -5,6 +5,7 @@ import { PhotoSlot, usePendingIds } from '../components/PhotoSlot';
 import { TrainIcon } from '../components/Icons';
 import { validBodyWeight } from '../engine/body';
 import { buildProgram } from '../engine/coach/program';
+import { COACH_LAUNCH_VERSION } from '../engine/coach/launch';
 import {
   answersSummary,
   explainProgramTemplate,
@@ -458,6 +459,7 @@ export function CoachGuide({
         ...(existing ? {} : { voice, beeps, voiceURI, appleHealth: health }),
         setupDone: true,
         setupStep: undefined,
+        coachLaunch: COACH_LAUNCH_VERSION,
       });
       localStorage.removeItem(draftKey);
 

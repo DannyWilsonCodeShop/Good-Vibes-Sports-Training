@@ -51,6 +51,8 @@ export interface Settings {
   setupDone?: boolean;
   /** Setup wizard step to resume at (StepId). */
   setupStep?: string;
+  /** Coach launch version the user has seen (COACH_LAUNCH_VERSION). */
+  coachLaunch?: number;
   /** First and last name (also stored on the Cognito user). */
   profile?: { firstName: string; lastName: string };
 }

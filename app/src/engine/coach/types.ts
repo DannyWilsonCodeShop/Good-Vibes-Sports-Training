@@ -51,6 +51,8 @@ export interface PlannedWorkout {
   intensity: 'hard' | 'moderate' | 'easy';
   minutes: number;
   variant?: 'short' | 'full' | 'drills' | 'open' | 'speed' | 'pre' | 'mid' | 'post';
+  /** Calisthenics only: add the running drills (Build-phase weeks that have a Run). Set by the Planner. */
+  withRunDrills?: boolean;
   done?: string;
   moved?: boolean;
 }

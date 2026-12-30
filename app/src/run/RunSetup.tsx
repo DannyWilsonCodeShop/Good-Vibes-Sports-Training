@@ -11,7 +11,7 @@ import { ExerciseArt } from '../components/ExerciseArt';
 import { fmtDate } from '../format';
 import { newId, type AppData } from '../store';
 const RUNNING_DRILLS: DrillId[] = ['hsd', 'mmd1', 'mmd2'];
-export function RunSetup({ data, onBack }: { data: AppData; onBack: () => void }) {
+export function RunSetup({ data, onBack, planned }: { data: AppData; onBack: () => void; planned?: 'speed' }) {
   const { settings, setSettings, sessions } = data;
   const [info, setInfo] = useState(false);
   const unit: DistUnit = settings.runUnit ?? (settings.unit === 'kg' ? 'km' : 'mi');
@@ -31,7 +31,12 @@ export function RunSetup({ data, onBack }: { data: AppData; onBack: () => void }
       <button className="link back" onClick={onBack}>
         ‹ Back
       </button>
-      <h1>Run</h1>
+      <h1>{planned === 'speed' ? 'Speed run' : 'Run'}</h1>
+      {planned === 'speed' && (
+        <p className="caps accent-text" style={{ margin: 0 }} aria-label="Planned faster run">
+          Planned faster run
+        </p>
+      )}
       <p className="muted" style={{ marginTop: 0 }}>
         GPS distance, pace and splits.{last ? ` Last: ${fmtDate(last.startedAt)}` : ''}
       </p>

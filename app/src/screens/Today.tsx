@@ -6,7 +6,6 @@ import { explainWeekTemplate } from '../engine/coach/templates';
 import type { TodayView } from '../engine/coach/today';
 import type { CheckInRecord, PlannedWorkout } from '../engine/coach/types';
 import type { TestKind } from '../engine/coach/fitnessTest';
-import type { TrainingType } from '../engine/types';
 import { fmtDayShort } from '../format';
 import type { AppData } from '../store';
 import { nextDay } from './StrengthSetup';
@@ -38,7 +37,7 @@ export function Today({
   onDismissNotes: () => void;
   onTest: (kind: TestKind) => void;
   onCheckIn: (weekStart: string, kind: CheckInRecord['kind']) => void;
-  onWorkout: (type: TrainingType) => void;
+  onWorkout: (item: PlannedWorkout) => void;
   onShortYoga: () => void;
   onHome: () => void;
 }) {
@@ -67,12 +66,13 @@ export function Today({
     const c = view.checkIn;
     start = { text: 'Start check-in', run: () => onCheckIn(c.weekStart, c.kind) };
   } else if (view.kind === 'workout') {
-    const t = view.item.type;
+    const item = view.item;
+    const t = item.type;
     Icon = t ? TRAINING_ICON[t] : YogaIcon;
     label = "Today's workout";
     title = itemName(view.item);
     sub = workoutLine(data, view.item);
-    start = t ? { text: 'Start', run: () => onWorkout(t) } : null;
+    start = t ? { text: 'Start', run: () => onWorkout(item) } : null;
   } else {
     label = 'Rest day';
     title = 'Rest day';

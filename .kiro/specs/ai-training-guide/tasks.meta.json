@@ -460,6 +460,52 @@
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798595303377
       }
+    ],
+    "8.1 One-time Coach launch for all users (`COACH_LAUNCH_VERSION`, `settings.coachLaunch`, skip users with an active Program, keep saved settings, mark seen on finish or close), with unit tests": [
+      {
+        "executionId": "9998b5b9-5bf6-48b2-997c-f3b54abce6a8",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798595461618
+      },
+      {
+        "executionId": "9998b5b9-5bf6-48b2-997c-f3b54abce6a8",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798595557635
+      },
+      {
+        "executionId": "9998b5b9-5bf6-48b2-997c-f3b54abce6a8",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798595620253
+      }
+    ],
+    "8.2 Start the planned session directly from Today and the Home card: variants on every Planned_Workout, direct start for Yoga, Basketball, Calisthenics (with running drills), Run and speed runs, Strength and Plyometrics; unit tests and a browser check": [
+      {
+        "executionId": "9998b5b9-5bf6-48b2-997c-f3b54abce6a8",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798595461650
+      },
+      {
+        "executionId": "9998b5b9-5bf6-48b2-997c-f3b54abce6a8",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798595632971
+      },
+      {
+        "executionId": "9998b5b9-5bf6-48b2-997c-f3b54abce6a8",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798596452216
+      }
+    ],
+    "8.3 Check, deploy, sync iOS, commit and push": [
+      {
+        "executionId": "9998b5b9-5bf6-48b2-997c-f3b54abce6a8",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798595461684
+      },
+      {
+        "executionId": "9998b5b9-5bf6-48b2-997c-f3b54abce6a8",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798596462535
+      }
     ]
   }
 }

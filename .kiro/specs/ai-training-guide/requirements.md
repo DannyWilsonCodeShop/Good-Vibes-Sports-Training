@@ -201,3 +201,30 @@ The App is a progress-tracking tool. All guide wording is about scheduling, move
 2. THE server validation SHALL accept the new keys and reject malformed values and oversize items.
 3. THE photo files SHALL live only in the private bucket, and THE synced photo record SHALL hold only the file's key, angle, kind, date and size.
 4. THE new data SHALL be included in the existing account deletion.
+
+### Requirement 13: Launch the Coach for every user once
+
+**User Story:** As the owner, I want every user to go through the Coach on their next visit, so that everyone gets a plan.
+
+#### Acceptance Criteria
+
+1. WHEN a signed-in user opens the App and has not yet seen the Coach launch for the current launch version, THE App SHALL open the Coach before Home, whether or not the user finished the old Setup_Wizard.
+2. THE launch SHALL skip users who already have an active Program.
+3. FOR users who finished the old Setup_Wizard, THE Coach SHALL keep their saved name, units, voice, Apple Health and Spotify settings and SHALL skip those steps.
+4. WHEN the user finishes the Coach or closes it, THE App SHALL record that the launch was seen, so it does not open again on later visits; THE user SHALL still be able to open the Coach from Home and Settings.
+5. THE launch version SHALL be a single constant in the App, so a future update can launch the Coach again by raising it.
+
+### Requirement 14: Start the planned session directly
+
+**User Story:** As a user with a Program, I want Start to open exactly the planned session, so that I don't have to make choices.
+
+#### Acceptance Criteria
+
+1. WHEN the user taps Start for a Planned_Workout (on the Today screen or the Home "Today's plan" card), THE App SHALL start the planned session directly, without a choice screen, using the Planned_Workout's type and variant.
+2. FOR Yoga, THE App SHALL start the Short flow for the `short` variant and the Full flow for the `full` variant.
+3. FOR Basketball, THE App SHALL start Skill development drills for the `drills` variant and Open play for the `open` variant (Open play still asks its optional focus question).
+4. FOR Calisthenics, THE App SHALL start today's workout (Preparation, the next Conditioning Drill, Recovery) and SHALL include the running drills when the Planned_Workout says so.
+5. FOR Run, THE App SHALL open the run start screen ready to start a GPS run, and FOR the `speed` variant SHALL open the sprint intervals instead, labelled as the planned faster run.
+6. FOR Strength, THE App SHALL open the planned workout day with Start ready, and FOR Plyometrics the next program day.
+7. THE user SHALL still be able to choose a different workout from Home.
+8. THE Planned_Workout SHALL carry the variant needed for these choices, and THE Planner SHALL set it deterministically.

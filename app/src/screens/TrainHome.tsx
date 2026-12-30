@@ -17,7 +17,7 @@ import { HomeDashboard, type PlanSlot } from '../components/HomeDashboard';
 import type { TestKind } from '../engine/coach/fitnessTest';
 import { itemName, TEST_KIND_LABEL } from '../engine/coach/myProgram';
 import { dayPlan, upcomingLine, wheelIndexFor } from '../engine/coach/today';
-import type { CheckInRecord } from '../engine/coach/types';
+import type { CheckInRecord, PlannedWorkout } from '../engine/coach/types';
 import { workoutLine } from './Today';
 import { TrophyIcon } from '../components/Icons';
 const WHEEL_ORDER: { type: TrainingType; name: string }[] = [
@@ -28,7 +28,7 @@ const WHEEL_ORDER: { type: TrainingType; name: string }[] = [
   { type: 'hoops', name: 'Basketball' },
   { type: 'run', name: 'Run' },
 ];
-export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwards, onCoach, onMyProgram, notes, onDismissNotes, onPlanTest, onPlanCheckIn }: { data: AppData; notes?: string[]; onDismissNotes?: () => void; onPlanTest?: (kind: TestKind) => void; onPlanCheckIn?: (weekStart: string, kind: CheckInRecord['kind']) => void; onAwards: () => void; onCoach?: () => void; onMyProgram?: () => void; onSetup: (t: TrainingType, dayName?: string) => void; onResume: () => void; onFinish: () => void; onDiscard: () => void }) {
+export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwards, onCoach, onMyProgram, notes, onDismissNotes, onPlanTest, onPlanCheckIn, onStartPlanned }: { data: AppData; onStartPlanned?: (item: PlannedWorkout) => void; notes?: string[]; onDismissNotes?: () => void; onPlanTest?: (kind: TestKind) => void; onPlanCheckIn?: (weekStart: string, kind: CheckInRecord['kind']) => void; onAwards: () => void; onCoach?: () => void; onMyProgram?: () => void; onSetup: (t: TrainingType, dayName?: string) => void; onResume: () => void; onFinish: () => void; onDiscard: () => void }) {
   const { sessions, settings, plans, active } = data;
   const now = new Date();
   const slot = nextSlot(jumpProgress(sessions, settings.jumpRun));
@@ -52,7 +52,7 @@ export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwar
   const [goalOpen, setGoalOpen] = useState(false);
   const hello = greeting(data.firstName, now);
   // `pending` is a training type (and, for Strength, a plan day name) tapped while a workout is active; discarding then starts it.
-  const [pending, setPending] = useState<{ type: TrainingType; day?: string } | null>(null);
+  const [pending, setPending] = useState<{ type: TrainingType; day?: string; item?: PlannedWorkout } | null>(null);
   const [sheet, setSheet] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const closeAll = () => {
@@ -83,7 +83,8 @@ export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwar
     const t = pending;
     closeAll();
     onDiscard();
-    if (t) onSetup(t.type, t.day);
+    if (t?.item) onStartPlanned?.(t.item);
+    else if (t) onSetup(t.type, t.day);
   };
   const pick = (t: TrainingType, day?: string) => {
     if (active) {
@@ -92,6 +93,15 @@ export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwar
     } else {
       onSetup(t, day);
     }
+  };
+  // The plan card's Start: the planned session starts directly (Requirement 14).
+  const pickPlanned = (item: PlannedWorkout) => {
+    if (!item.type) return;
+    if (active) {
+      setPending({ type: item.type, item });
+      setSheet(true);
+    } else if (onStartPlanned) onStartPlanned(item);
+    else onSetup(item.type);
   };
   let notice: PlanSlot['notice'] = null;
   if (dp?.test && onPlanTest) {
@@ -105,9 +115,9 @@ export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwar
   }
   const planSlot: PlanSlot | null = dp
     ? {
-        card: dp.workout?.type ? { type: dp.workout.type, name: itemName(dp.workout), line: workoutLine(data, dp.workout) } : null,
+        card: dp.workout?.type ? { type: dp.workout.type, name: itemName(dp.workout), line: workoutLine(data, dp.workout), item: dp.workout } : null,
         tomorrow: dp.workout ? null : upcomingLine(dp.upcoming, today, fmtDayShort),
-        onStart: (t) => pick(t),
+        onStart: pickPlanned,
         notice,
       }
     : null;

@@ -4,7 +4,11 @@ import { App as CapApp } from '@capacitor/app';
 import { loadConfig } from './aws/config';
 import { handleSpotifyCallback } from './music/spotify';
 import type { Session, TrainingType } from './engine/types';
-import { finish } from './engine/wizard';
+import { begin, finish } from './engine/wizard';
+import { buildHoops } from './engine/session';
+import { buildCalisthenicsSession, plannedDrills } from './engine/calisthenics';
+import { startTarget, type StartTarget } from './engine/coach/startTarget';
+import type { PlannedWorkout } from './engine/coach/types';
 import { elapsedSec, simplify } from './engine/run';
 import { RunScreen } from './run/RunScreen';
 import { RunSetup } from './run/RunSetup';
@@ -26,12 +30,13 @@ import { Photos } from './screens/Photos';
 import { mondayOf, type CoachStepId } from './screens/coachSteps';
 import { MyProgram } from './screens/MyProgram';
 import { rebuildFuture } from './engine/coach/program';
+import { COACH_LAUNCH_VERSION, shouldLaunchCoach } from './engine/coach/launch';
 import type { CoachProfile } from './engine/coach/types';
 import { todayLocal } from './format';
 import { watchPhotoQueue } from './aws/photos';
 import { SetupWizard } from './screens/SetupWizard';
 import { CoachGuide } from './screens/CoachGuide';
-import { StrengthSetup } from './screens/StrengthSetup';
+import { nextDay, StrengthSetup } from './screens/StrengthSetup';
 import { FitnessTest } from './screens/FitnessTest';
 import { loadTestState, type TestKind } from './engine/coach/fitnessTest';
 import { testReminders } from './engine/coach/due';
@@ -100,6 +105,8 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
   const [tab, setTab] = useState<Tab>('train');
   const [setup, setSetup] = useState<TrainingType | null>(null);
   const [setupDay, setSetupDay] = useState<string | undefined>(undefined);
+  // Set when a planned session opens a setup screen directly (Open play, Run, Speed run).
+  const [setupTarget, setSetupTarget] = useState<StartTarget | null>(null);
   const [hidden, setHidden] = useState(false);
   const [summary, setSummary] = useState<{ session: Session; before: Session[]; newBadgeIds: string[] } | null>(null);
   const [awardsOpen, setAwardsOpen] = useState(false);
@@ -119,6 +126,8 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
   const editRef = useRef<{ programId: string; key: string } | null>(null);
   const answersKey = (p: CoachProfile) => JSON.stringify({ ...p, step: undefined, updatedAt: undefined });
   const closeCoach = () => {
+    // Closing the Coach counts as seeing the one-time launch.
+    if (data.settings.coachLaunch !== COACH_LAUNCH_VERSION) data.setSettings({ ...data.settings, coachLaunch: COACH_LAUNCH_VERSION });
     setCoachOpen(false);
     setCoachStart(undefined);
   };
@@ -143,10 +152,19 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
   useEffect(() => {
     if (!loaded) return;
     if (setupMode === undefined) {
-      if (st.setupDone) setSetupMode(null);
-      else if (st.setupStep === 'coach') setSetupMode('coach'); // resuming the Coach
+      // One-time Coach launch for everyone without an active Program (Requirement 13).
+      const launch = shouldLaunchCoach(st, data.program);
+      if (st.setupDone) {
+        setSetupMode(null);
+        if (launch) {
+          // Existing-user mode: saved name, units, voice, Health and Spotify settings are kept and those steps skipped.
+          editRef.current = null;
+          setCoachStart(undefined);
+          setCoachOpen(true);
+        }
+      } else if (st.setupStep === 'coach') setSetupMode('coach'); // resuming the Coach
       else if (st.setupDone === false || st.setupStep) setSetupMode('full'); // "Run setup again" or resuming
-      else if (sessions.length || heights.length || bodyWeights.length || hasSavedSettings) setSetupMode(firstName ? null : 'name');
+      else if (sessions.length || heights.length || bodyWeights.length || hasSavedSettings) setSetupMode(launch ? 'coach' : firstName ? null : 'name');
       else setSetupMode('coach');
     } else if (setupMode === null && st.setupDone === false) setSetupMode('full');
   }, [loaded, setupMode, st.setupDone, st.setupStep, sessions.length, heights.length, bodyWeights.length, hasSavedSettings, firstName]);
@@ -162,7 +180,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
   useEffect(() => {
     if (!loaded || !daily.ready || setupMode === undefined || todayDecided.current) return;
     todayDecided.current = true;
-    if (setupMode !== null || data.active || testKind) return;
+    if (setupMode !== null || coachOpen || data.active || testKind) return;
     const day = todayLocal();
     try {
       if (!isNewDay(localStorage.getItem(TODAY_FLAG_KEY(user.sub)), day)) return;
@@ -244,6 +262,51 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     setHidden(false);
   }
 
+  // Start a Planned_Workout directly, with no choice screen (Requirement 14).
+  function startPlanned(item: PlannedWorkout) {
+    const target = startTarget(item, { strengthDay: data.plans.length ? nextDay(data.plans, data.sessions).name : undefined });
+    if (!target) return;
+    setTodayOpen(false);
+    setTab('train');
+    setHidden(false);
+    setSetupDay(undefined);
+    setSetupTarget(null);
+    const now = new Date();
+    switch (target.kind) {
+      case 'yoga':
+        unlockAudio();
+        data.setActive(buildYogaSession(target.flow, newId(), now));
+        setSetup(null);
+        break;
+      case 'hoops':
+        if (target.mode === 'drills') {
+          unlockAudio();
+          data.setActive(begin(buildHoops({ id: newId(), now }), now.getTime()));
+          setSetup(null);
+        } else {
+          setSetupTarget(target);
+          setSetup('hoops');
+        }
+        break;
+      case 'calisthenics':
+        unlockAudio();
+        data.setActive(begin(buildCalisthenicsSession(plannedDrills(data.sessions, target.runDrills), newId(), now), now.getTime()));
+        setSetup(null);
+        break;
+      case 'run':
+        setSetupTarget(target);
+        setSetup('run');
+        break;
+      case 'strength':
+        setSetupDay(target.day);
+        setSetup('strength');
+        break;
+      case 'jump':
+        setSetup('jump');
+        break;
+    }
+  }
+
   if (!loaded || setupMode === undefined || !daily.ready) return null;
   if (setupMode === 'coach')
     return (
@@ -315,12 +378,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
               setTodayOpen(false);
               setCheckInFor({ weekStart, kind });
             }}
-            onWorkout={(t) => {
-              setTodayOpen(false);
-              setTab('train');
-              setSetupDay(undefined);
-              setSetup(t);
-            }}
+            onWorkout={startPlanned}
             onShortYoga={() => {
               unlockAudio();
               data.setActive(buildYogaSession('short', newId(), new Date()));
@@ -389,8 +447,8 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
       );
     } else if (setup === 'strength' && !data.active) screen = <StrengthSetup data={data} initialDayName={setupDay} onBack={() => setSetup(null)} />;
     else if (setup === 'jump' && !data.active) screen = <JumpSetup data={data} onBack={() => setSetup(null)} />;
-    else if (setup === 'hoops' && !data.active) screen = <HoopsSetup data={data} onBack={() => setSetup(null)} />;
-    else if (setup === 'run' && !data.active) screen = <RunSetup data={data} onBack={() => setSetup(null)} />;
+    else if (setup === 'hoops' && !data.active) screen = <HoopsSetup data={data} startOpenPlay={setupTarget?.kind === 'hoops'} onBack={() => setSetup(null)} />;
+    else if (setup === 'run' && !data.active) screen = <RunSetup data={data} planned={setupTarget?.kind === 'run' && setupTarget.speed ? 'speed' : undefined} onBack={() => setSetup(null)} />;
     else if (setup === 'calisthenics' && !data.active) screen = <CalisthenicsSetup data={data} onBack={() => setSetup(null)} />;
     else if (setup === 'yoga' && !data.active) screen = <YogaSetup data={data} onBack={() => setSetup(null)} />;
     else screen = <TrainHome
@@ -402,7 +460,9 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
         onDismissNotes={daily.dismiss}
         onPlanTest={setTestKind}
         onPlanCheckIn={(weekStart, kind) => setCheckInFor({ weekStart, kind })}
+        onStartPlanned={startPlanned}
         onSetup={(t, dayName) => {
+          setSetupTarget(null);
           setSetupDay(dayName);
           setSetup(t);
         }}
