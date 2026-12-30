@@ -73,8 +73,8 @@ Build the Guide in layers: shared types and sync first, then the pure engines (A
   - [x] 6.1 Type check, all tests, browser runs at 390×844 and 375×667, iOS build, deploy infra and web app, verify the AI_Service and Photo_Service on AWS, sync iOS, commit and push
     - _Requirements: 1.8, 5.6, 7.10, 12.4_
 
-- [ ] 7. Promise-free AI wording
-  - [-] 7.1 Guardrail: outcome and purpose phrases in `coach-shared.ts` (app copy kept identical), stricter coach system prompt with allowed and forbidden example sentences, templates checked against the new rules, unit and property tests, deploy the coach Lambda and run a live check
+- [x] 7. Promise-free AI wording
+  - [x] 7.1 Guardrail: outcome and purpose phrases in `coach-shared.ts` (app copy kept identical), stricter coach system prompt with allowed and forbidden example sentences, templates checked against the new rules, unit and property tests, deploy the coach Lambda and run a live check
     - _Requirements: 10.4, 10.4a, 11.2, 11.3_
 
 ## Notes
