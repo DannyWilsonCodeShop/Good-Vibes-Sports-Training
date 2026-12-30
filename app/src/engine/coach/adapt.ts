@@ -303,8 +303,8 @@ function moveTest(
 }
 
 /**
- * Re-plan the missed workouts of the current week. Only the week that contains today changes. With `profile.adjust`
- * off nothing changes (the UI shows missed items as missed).
+ * Re-plan the missed workouts of the current week. Only the week that contains today changes. Missed fitness tests always move
+ * (Requirement 6). With `profile.adjust` off, missed workouts stay as they are (the UI shows them as missed).
  */
 export function adjustProgram(
   program: Program,
@@ -314,11 +314,12 @@ export function adjustProgram(
   today: string,
 ): { weeks: ProgramWeek[]; changes: string[] } {
   const none = { weeks, changes: [] as string[] };
-  if (!profile.adjust || program.status !== 'active') return none;
+  if (program.status !== 'active') return none;
   const cur = weekFor(weeks, today);
   if (!cur) return none;
   const todayIdx = dayIndex(cur.weekStart, today);
-  let week = applySessions(cur, sessions);
+  // With adjusting off, only missed fitness tests move; workouts stay exactly as they are.
+  let week = profile.adjust ? applySessions(cur, sessions) : cur;
   const nextOrig: ProgramWeek | undefined = weeks[weeks.indexOf(cur) + 1];
   let next = nextOrig;
   const changes: string[] = [];
@@ -339,7 +340,7 @@ export function adjustProgram(
     changes.push(...r.msgs);
   }
 
-  const missed = week.items.filter((i) => i.kind === 'workout' && isMissed(i)).sort((a, b) => a.day - b.day);
+  const missed = (profile.adjust ? week.items : []).filter((i) => i.kind === 'workout' && isMissed(i)).sort((a, b) => a.day - b.day);
   for (const m of missed) {
     const planned = week.items.filter((i) => i.kind === 'workout' && !i.done && i.day >= todayIdx).length;
     let result: string | undefined;

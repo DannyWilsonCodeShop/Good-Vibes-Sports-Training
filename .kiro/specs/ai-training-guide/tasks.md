@@ -109,6 +109,14 @@ Build the Guide in layers: shared types and sync first, then the pure engines (A
   - [x] 11.4 Check, deploy, sync iOS, commit and push
     - _Requirements: 17.1, 18.3_
 
+- [x] 12. Clear Coach questions
+  - [x] 12.1 Coach `adjust` step: new message, two described choices, the fitness-test line, summary wording; `adjustProgram` moves missed tests even when `adjust` is off; unit tests and a browser check at 390x844 and 375x667
+    - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.5_
+  - [x] 12.3 Coach length, readiness and basketball steps with the new wording; `level` drives Foundation run length, speed-run start week, Foundation yoga flows and the extra Foundation week; `canRun20` set from the Running answer and the run-20 question removed; `sport.learn`, Basketball only with a court and basketball interest, in-season limits; summary wording; unit tests and a browser check at 390x844 and 375x667
+    - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7, 20.8, 20.9, 20.10, 20.11, 20.12_
+  - [x] 12.2 Check, deploy, sync iOS, commit and push
+    - _Requirements: 19.1, 20.1_
+
 ## Notes
 
 - Property tests use fast-check with at least 100 runs, tagged `// Feature: ai-training-guide, Property N`.
@@ -139,7 +147,10 @@ Build the Guide in layers: shared types and sync first, then the pure engines (A
     { "id": 16, "tasks": ["10.2"] },
     { "id": 17, "tasks": ["11.1", "11.3"] },
     { "id": 18, "tasks": ["11.2"] },
-    { "id": 19, "tasks": ["11.4"] }
+    { "id": 19, "tasks": ["11.4"] },
+    { "id": 20, "tasks": ["12.1"] },
+    { "id": 21, "tasks": ["12.3"] },
+    { "id": 22, "tasks": ["12.2"] }
   ]
 }
 ```

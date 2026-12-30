@@ -19,7 +19,7 @@ const arbProfile: fc.Arbitrary<CoachProfile> = fc
     backToBack: fc.boolean(),
     minutes: fc.constantFrom(30 as const, 45 as const, 60 as const, 90 as const),
     equipment: fc.record({ gym: fc.boolean(), dumbbells: fc.boolean(), court: fc.boolean(), route: fc.boolean(), mat: fc.boolean() }),
-    sport: fc.record({ basketball: fc.boolean(), inSeason: fc.boolean() }),
+    sport: fc.record({ basketball: fc.boolean(), inSeason: fc.boolean(), learn: fc.boolean() }),
     avoid: fc.subarray(TYPES),
     skip: fc.subarray(['jumping', 'floor', 'running', 'lifting'] as const),
     canRun20: fc.boolean(),

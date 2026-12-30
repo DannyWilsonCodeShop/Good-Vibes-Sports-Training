@@ -61,8 +61,15 @@ function availableDays(profile: CoachProfile): Weekday[] {
 // Phases and focus lines
 // ---------------------------------------------------------------------------------------------------------------------
 
-export function phaseFor(weekN: number, totalWeeks: 12 | 26): Phase {
-  const b = totalWeeks === 12 ? { f: 4, b: 8, p: 10, t: 11 } : { f: 8, b: 17, p: 24, t: 25 };
+/** Lifting "Starting out" or "Getting back into it" with a strength or muscle goal: one more Foundation week (Requirement 20.6). */
+export function extraFoundationWeek(profile: CoachProfile): boolean {
+  const l = profile.level?.lifting;
+  return (l === 'new' || l === 'some') && (profile.goals.includes('strength') || profile.goals.includes('muscle'));
+}
+
+export function phaseFor(weekN: number, totalWeeks: 12 | 26, extraFoundation = false): Phase {
+  const x = extraFoundation ? 1 : 0;
+  const b = totalWeeks === 12 ? { f: 4 + x, b: 8, p: 10, t: 11 } : { f: 8 + x, b: 17, p: 24, t: 25 };
   if (weekN <= b.f) return 'foundation';
   if (weekN <= b.b) return 'build';
   if (weekN <= b.p) return 'peak';
@@ -144,6 +151,8 @@ interface BuildWeekArgs {
   weekStart: string;
   phase: Phase;
   fixed: PlannedWorkout[];
+  /** 1-based week within its phase. */
+  phaseWeek: number;
   /** The next week has a test on Monday: keep this week's Sunday light. */
   softSunday: boolean;
 }
@@ -156,6 +165,7 @@ function buildWeek(profile: CoachProfile, history: Session[], a: BuildWeekArgs):
     programId: a.programId,
     n: a.n,
     fixed: a.fixed,
+    phaseWeek: a.phaseWeek,
   });
   const light: number[] = [];
   if (taper) light.push(5, 6);
@@ -208,6 +218,14 @@ export function buildProgram(
   };
   const hasMondayTest = (n: number): boolean => n >= 0 && n <= weeks && fixedFor(n).some((f) => f.kind === 'test' && f.day === 0);
 
+  const extra = extraFoundationWeek(profile);
+  const phaseWeekOf = (n: number): number => {
+    const ph = phaseFor(n, weeks, extra);
+    let k = n;
+    while (k > 1 && phaseFor(k - 1, weeks, extra) === ph) k--;
+    return n - k + 1;
+  };
+
   const out: ProgramWeek[] = [];
   const start = testChoice === 'before' ? 0 : 1;
   for (let n = start; n <= weeks; n++) {
@@ -229,7 +247,8 @@ export function buildProgram(
         programId: id,
         n,
         weekStart: ws,
-        phase: phaseFor(n, weeks),
+        phase: phaseFor(n, weeks, extra),
+        phaseWeek: phaseWeekOf(n),
         fixed: fixedFor(n),
         softSunday: n >= 1 && hasMondayTest(n + 1) && !(n + 1 > weeks),
       }),
@@ -263,6 +282,7 @@ function rebuildWeek(
   w: ProgramWeek,
   next: ProgramWeek | undefined,
   newStart: string,
+  all: ProgramWeek[],
 ): ProgramWeek {
   if (w.n === 0) return { ...w, weekStart: newStart };
   return buildWeek(profile, history, {
@@ -270,6 +290,7 @@ function rebuildWeek(
     n: w.n,
     weekStart: newStart,
     phase: w.phase,
+    phaseWeek: all.filter((x) => x.n >= 1 && x.n <= w.n && x.phase === w.phase).length,
     fixed: w.items.filter((i) => i.kind === 'test' || i.kind === 'checkin').map((i) => ({ ...i })),
     softSunday: !!next && next.items.some((i) => i.kind === 'test' && i.day === 0),
   });
@@ -289,7 +310,7 @@ export function resumeProgram(
   // Shifted copies first so each week sees the next week's (shifted) tests.
   const moved = sorted.map((w) => (w.weekStart > pausedMonday ? { ...w, weekStart: addDays(w.weekStart, 7 * shift) } : w));
   const result = sorted.map((orig, i) =>
-    orig.weekStart > pausedMonday && shift > 0 ? rebuildWeek(profile, history, program, moved[i], moved[i + 1], moved[i].weekStart) : orig,
+    orig.weekStart > pausedMonday && shift > 0 ? rebuildWeek(profile, history, program, moved[i], moved[i + 1], moved[i].weekStart, moved) : orig,
   );
   const shiftedProgram: Program = { ...program, status: 'active' };
   delete shiftedProgram.pausedAt;
@@ -310,7 +331,7 @@ export function rebuildFuture(
 ): ProgramWeek[] {
   const sorted = weeks.slice().sort((a, b) => a.n - b.n);
   return sorted.map((w, i) =>
-    w.weekStart > today && w.n > 0 ? rebuildWeek(profile, history, program, w, sorted[i + 1], w.weekStart) : w,
+    w.weekStart > today && w.n > 0 ? rebuildWeek(profile, history, program, w, sorted[i + 1], w.weekStart, sorted) : w,
   );
 }
 

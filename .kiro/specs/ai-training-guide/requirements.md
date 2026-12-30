@@ -290,3 +290,34 @@ The App is a progress-tracking tool. All guide wording is about scheduling, move
 1. THE photo key property test (infra/lambda/photo-keys.property.test.ts) SHALL NOT throw for any generated caller id, including values that cannot be turned into text.
 2. THE test SHALL still check that only keys of the form photos/CALLER/UUID.jpg for the caller are accepted.
 3. THE infra test run SHALL pass on 20 repeated runs with random seeds.
+
+### Requirement 19: A clear missed-workout question
+
+**User Story:** As a user going through the Coach, I want the missed-workout question to say exactly what each answer does, so that I can choose without guessing.
+
+#### Acceptance Criteria
+
+1. THE Coach SHALL ask "If you miss a workout, what should I do?" and SHALL offer two choices, each with one line saying what happens: "Move it to another day" ("I move it to your next free training day this week. If the week is full, I drop it.") and "Leave it as missed" ("Your plan stays as it is. Missed workouts show as missed.").
+2. BELOW the choices, THE Coach SHALL say: "A missed fitness test is always moved to your next free day, whichever you choose."
+3. THE summary SHALL show "Missed workouts: move them" or "Missed workouts: leave them".
+4. WHEN a fitness test is missed, THE Planner SHALL move it as in Requirement 6 whatever the user chose, and SHALL leave missed workouts unchanged when the user chose "Leave it as missed".
+5. THE saved answer SHALL stay the existing `adjust` field, so existing answers keep their meaning.
+
+### Requirement 20: Clear Coach questions that shape the plan
+
+**User Story:** As a user going through the Coach, I want each question to say what it means and to change my plan, so that a plan fits where I am today.
+
+#### Acceptance Criteria
+
+1. THE session length step SHALL ask "How much time do you have for a workout?" and SHALL say "This is the most time a workout will take. Some workouts are shorter."
+2. THE experience step SHALL ask "Where are you right now?" for Lifting, Running and Yoga, with the answers "Starting out", "Getting back into it" and "Training regularly", and SHALL say "Think about today, not what you have done before." THE answers SHALL be stored in the existing `level` field (`new`, `some`, `experienced`), so saved answers keep their meaning.
+3. FOR Running, THE Planner SHALL keep Run workouts at 20 minutes or less in Foundation weeks for "Starting out" and "Getting back into it", and SHALL add speed runs from the first Build week for "Training regularly", from the third Build week for "Getting back into it", and from the first Peak week for "Starting out".
+4. THE Coach SHALL no longer ask "Can you run 20 minutes without stopping?"; THE saved `canRun20` SHALL be set from the Running answer (true for "Getting back into it" and "Training regularly"), and saved profiles without a Running answer SHALL keep their `canRun20` value.
+5. FOR Yoga, THE Planner SHALL use only the Short flow in Foundation weeks for "Starting out" and "Getting back into it".
+6. FOR Lifting, WHEN the answer is "Starting out" or "Getting back into it" and the goals include strength or muscle, THE Program SHALL have one more Foundation week and one fewer Build week, with the same total length and test weeks.
+7. THE sport step SHALL say "VYBE trains for basketball and running." and SHALL ask "Do you play basketball?" with the answers "Yes, in season", "Yes, off season", "I want to learn or get better" and "No", stored in `sport` as `{ basketball, inSeason, learn }`.
+8. THE Planner SHALL schedule Basketball only when the user has a court and either plays or wants to learn basketball, or chose the "Jump higher or play basketball" goal.
+9. FOR "Yes, in season", THE Planner SHALL schedule at most one Basketball workout a week and no Plyometrics.
+10. FOR "I want to learn or get better", every Basketball workout SHALL be Skill development drills; FOR "Yes, off season", Basketball workouts SHALL alternate drills and Open play as they do now.
+11. THE summary SHALL show the answers in the same words as the questions.
+12. THE new answers SHALL apply when a Program is built or its future weeks are rebuilt; past and finished weeks SHALL NOT change, and the Planner SHALL stay deterministic.

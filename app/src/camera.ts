@@ -72,6 +72,7 @@ async function pickNative(source: PhotoSource): Promise<Blob | null> {
       quality: 90,
       correctOrientation: true,
       allowEditing: false,
+      saveToGallery: false,
     });
     if (!photo.webPath) return null;
     return await (await fetch(photo.webPath)).blob();

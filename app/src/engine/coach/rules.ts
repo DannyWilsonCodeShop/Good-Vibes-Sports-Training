@@ -14,6 +14,11 @@ import type { CoachProfile, Phase, PlanType, PlannedWorkout, ProgramWeek, Weekda
 
 const ALL_TYPES: PlanType[] = ['strength', 'jump', 'calisthenics', 'yoga', 'hoops', 'run'];
 
+/** Plays basketball and is in season (Requirement 20.9). */
+export function inSeason(profile: CoachProfile): boolean {
+  return !!profile.sport?.basketball && !!profile.sport?.inSeason;
+}
+
 /** Types the planner may schedule for this profile. */
 export function allowedTypes(profile: CoachProfile): PlanType[] {
   const out = new Set<PlanType>(ALL_TYPES);
@@ -25,7 +30,10 @@ export function allowedTypes(profile: CoachProfile): PlanType[] {
   if (skip.includes('lifting')) out.delete('strength');
   const eq = profile.equipment;
   if (!eq.gym && !eq.dumbbells) out.delete('strength');
-  if (!eq.court) out.delete('hoops');
+  // Basketball needs a court and an interest: plays or wants to learn basketball, or the sport goal.
+  const hoopsInterest = !!profile.sport?.basketball || !!profile.sport?.learn || profile.goals.includes('sport');
+  if (!eq.court || !hoopsInterest) out.delete('hoops');
+  if (inSeason(profile)) out.delete('jump');
   if (!eq.route) out.delete('run');
   if (!eq.mat) out.delete('yoga');
   // Strength is replaced by Calisthenics when there is no gym and no dumbbells (unless Calisthenics is avoided).
@@ -270,6 +278,17 @@ function buildMix(profile: CoachProfile, count: number, phase: Phase, taper: boo
   }
 
   fixMinimums(mix, allowed);
+  if (inSeason(profile)) {
+    // In season: at most one Basketball workout a week. Extra ones become the least used fallback type.
+    const chain = FALLBACK.hoops.filter((t) => t !== 'hoops' && allowed.has(t));
+    for (let i = mix.length - 1; i >= 0; i--) {
+      if (mix[i] !== 'hoops' || mix.filter((t) => t === 'hoops').length <= 1) continue;
+      let best: PlanType | undefined;
+      for (const t of chain) if (best === undefined || countOf(t) < countOf(best)) best = t;
+      if (best) mix[i] = best;
+      else mix.splice(i, 1);
+    }
+  }
   return mix;
 }
 
@@ -321,11 +340,30 @@ function runMinutes(m: number): number {
   return m <= 30 ? 30 : m <= 45 ? 45 : 60;
 }
 
-function finalize(types: PlanType[], profile: CoachProfile, phase: Phase): Draft[] {
+/** First week of the phase (1-based) with speed runs, or null for none. Old profiles without a Running level keep canRun20. */
+export function speedRunsFrom(profile: CoachProfile): { phase: 'build' | 'peak'; week: number } | null {
+  const lvl = profile.level?.running;
+  if (lvl === undefined) return profile.canRun20 ? { phase: 'build', week: 1 } : null;
+  if (lvl === 'new') return { phase: 'peak', week: 1 };
+  if (!profile.canRun20) return null;
+  return { phase: 'build', week: lvl === 'experienced' ? 1 : 3 };
+}
+
+function speedRunsOn(profile: CoachProfile, phase: Phase, phaseWeek: number): boolean {
+  const from = speedRunsFrom(profile);
+  if (!from) return false;
+  if (phase === 'peak') return true;
+  return phase === 'build' && from.phase === 'build' && phaseWeek >= from.week;
+}
+
+function finalize(types: PlanType[], profile: CoachProfile, phase: Phase, phaseWeek: number): Draft[] {
   const n = types.length;
   const mins = profile.goals.includes('habit') ? Math.min(profile.minutes, 30) : profile.minutes;
   const yogaCount = types.filter((t) => t === 'yoga').length;
-  const buildLike = phase === 'build' || phase === 'peak';
+  const foundation = phase === 'foundation';
+  const shortRun = foundation && (profile.level?.running === 'new' || profile.level?.running === 'some');
+  const shortYoga = foundation && (profile.level?.yoga === 'new' || profile.level?.yoga === 'some');
+  const learn = !!profile.sport?.learn;
   let yogaSeen = 0;
   let hoopsSeen = 0;
   let runSeen = 0;
@@ -342,17 +380,17 @@ function finalize(types: PlanType[], profile: CoachProfile, phase: Phase): Draft
         minutes = Math.min(mins, 45);
         break;
       case 'hoops':
-        variant = hoopsSeen++ % 2 === 0 ? 'drills' : 'open';
+        variant = learn || hoopsSeen++ % 2 === 0 ? 'drills' : 'open';
         minutes = Math.min(mins, 60);
         break;
       case 'run':
-        if (runSeen++ === 0 && buildLike && profile.canRun20) variant = 'speed';
-        minutes = runMinutes(mins);
+        if (runSeen++ === 0 && speedRunsOn(profile, phase, phaseWeek)) variant = 'speed';
+        minutes = shortRun ? Math.min(20, runMinutes(mins)) : runMinutes(mins);
         break;
       case 'yoga': {
         const first = yogaSeen++ === 0;
         // A full flow only when it is not the week's only easy item.
-        variant = first && mins === 90 && (yogaCount > 1 || n < 5) ? 'full' : 'short';
+        variant = !shortYoga && first && mins === 90 && (yogaCount > 1 || n < 5) ? 'full' : 'short';
         minutes = variant === 'full' ? 30 : 15;
         break;
       }
@@ -483,6 +521,8 @@ export interface PlanWeekOpts {
   fixed?: PlannedWorkout[];
   firstDay?: Weekday;
   lastDay?: Weekday;
+  /** 1-based week within the phase (default 1). Decides when speed runs start. */
+  phaseWeek?: number;
 }
 
 export function planWeek(
@@ -521,6 +561,9 @@ export function planWeek(
   }
 
   let types = count > 0 ? buildMix(profile, count, phase, taper, allowedList) : [];
+  if (types.length > 0 && types.length < count) {
+    notes.push('In season, Basketball is limited to one workout a week, so one workout was dropped.');
+  }
   if (count > 0 && types.length === 0) {
     notes.push('No workout types are available with your answers.');
     count = 0;
@@ -529,7 +572,7 @@ export function planWeek(
   let drafts: Draft[] = [];
 
   while (types.length > 0) {
-    drafts = finalize(types, profile, phase);
+    drafts = finalize(types, profile, phase, opts.phaseWeek ?? 1);
     placement = null;
     const hasEasy = types.length < 5 || drafts.some((d) => d.intensity === 'easy');
     // Relax in order: back-to-back preference, then the easy-day minimum. Never the spacing rules.

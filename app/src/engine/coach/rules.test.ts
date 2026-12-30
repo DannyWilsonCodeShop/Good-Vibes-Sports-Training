@@ -19,7 +19,8 @@ describe('allowedTypes', () => {
     expect(allowedTypes(defaultProfile(3)).sort()).toEqual(['calisthenics', 'jump', 'yoga']);
   });
   it('full equipment allows everything', () => {
-    expect(allowedTypes(full(3)).sort()).toEqual(['calisthenics', 'hoops', 'jump', 'run', 'strength', 'yoga']);
+    const f = full(3, { sport: { basketball: true, inSeason: false, learn: false } });
+    expect(allowedTypes(f).sort()).toEqual(['calisthenics', 'hoops', 'jump', 'run', 'strength', 'yoga']);
   });
   it('dumbbells alone allow strength; gym alone allows strength', () => {
     const p = defaultProfile(3);
@@ -27,7 +28,7 @@ describe('allowedTypes', () => {
     expect(allowedTypes({ ...p, equipment: { ...p.equipment, gym: true } })).toContain('strength');
   });
   it('each equipment item gates its type', () => {
-    const f = full(3);
+    const f = full(3, { sport: { basketball: true, inSeason: false, learn: false } });
     expect(allowedTypes({ ...f, equipment: { ...f.equipment, court: false } })).not.toContain('hoops');
     expect(allowedTypes({ ...f, equipment: { ...f.equipment, route: false } })).not.toContain('run');
     expect(allowedTypes({ ...f, equipment: { ...f.equipment, mat: false } })).not.toContain('yoga');
@@ -159,7 +160,7 @@ describe('goal and phase weighting', () => {
     expect(hard('foundation')).toBeLessThanOrEqual(hard('build'));
   });
   it('build adds one speed run when the user can run 20 minutes', () => {
-    const p = full(5, { canRun20: true });
+    const p = full(5, { canRun20: true, level: { lifting: 'some', running: 'experienced', yoga: 'some' } });
     const speed = (ph: 'foundation' | 'build') =>
       workouts(planWeek(p, [], WEEK, { phase: ph })).filter((i) => i.variant === 'speed');
     expect(speed('build')).toHaveLength(1);

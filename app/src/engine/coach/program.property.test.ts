@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
-import { addDays, buildProgram, phaseFor } from './program';
+import { addDays, buildProgram, extraFoundationWeek, phaseFor } from './program';
 import { violations } from './rules';
 import { defaultProfile, type CoachProfile, type Phase, type PlanType, type Weekday } from './types';
 
@@ -18,7 +18,7 @@ const arbProfile: fc.Arbitrary<CoachProfile> = fc
     backToBack: fc.boolean(),
     minutes: fc.constantFrom(30 as const, 45 as const, 60 as const, 90 as const),
     equipment: fc.record({ gym: fc.boolean(), dumbbells: fc.boolean(), court: fc.boolean(), route: fc.boolean(), mat: fc.boolean() }),
-    sport: fc.record({ basketball: fc.boolean(), inSeason: fc.boolean() }),
+    sport: fc.record({ basketball: fc.boolean(), inSeason: fc.boolean(), learn: fc.boolean() }),
     avoid: fc.subarray(TYPES),
     skip: fc.subarray(['jumping', 'floor', 'running', 'lifting'] as const),
     canRun20: fc.boolean(),
@@ -68,7 +68,7 @@ describe('program shape properties', () => {
             const idx = ORDER.indexOf(w.phase);
             expect(idx).toBeGreaterThanOrEqual(prev);
             prev = idx;
-            expect(w.phase).toBe(phaseFor(w.n, len));
+            expect(w.phase).toBe(phaseFor(w.n, len, extraFoundationWeek(profile)));
           }
           expect(weeks.map((w) => w.phase)).toContain('taper');
 

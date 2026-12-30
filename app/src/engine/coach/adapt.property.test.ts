@@ -20,7 +20,7 @@ const arbProfile: fc.Arbitrary<CoachProfile> = fc
     backToBack: fc.boolean(),
     minutes: fc.constantFrom(30 as const, 45 as const, 60 as const, 90 as const),
     equipment: fc.record({ gym: fc.boolean(), dumbbells: fc.boolean(), court: fc.boolean(), route: fc.boolean(), mat: fc.boolean() }),
-    sport: fc.record({ basketball: fc.boolean(), inSeason: fc.boolean() }),
+    sport: fc.record({ basketball: fc.boolean(), inSeason: fc.boolean(), learn: fc.boolean() }),
     avoid: fc.subarray(TYPES),
     skip: fc.subarray(['jumping', 'floor', 'running', 'lifting'] as const),
     canRun20: fc.boolean(),
@@ -107,8 +107,19 @@ describe('adapting properties', () => {
         // Inputs are not mutated.
         expect(weeks).toEqual(before);
         if (!profile.adjust) {
-          expect(r.weeks).toEqual(weeks);
-          expect(r.changes).toEqual([]);
+          // Only tests may differ; workouts and check-ins stay as they were.
+          const nonTests = (w: ProgramWeek) => w.items.filter((i) => i.kind !== 'test').map((i) => i.id).sort();
+          const workoutsOf = (w: ProgramWeek) => w.items.filter((i) => i.kind === 'workout');
+          expect(r.weeks.length).toBe(weeks.length);
+          weeks.forEach((w, i) => {
+            const o = r.weeks[i];
+            if (o === w) return;
+            const sameDay = (it: PlannedWorkout) => w.items.find((x) => x.id === it.id);
+            expect(nonTests(o).filter((id) => !nonTests(w).includes(id))).toEqual([]);
+            // A workout may only be displaced or dropped to make room for a test; never changed otherwise.
+            for (const it of workoutsOf(o)) expect({ ...it, day: 0, moved: false }).toEqual({ ...(sameDay(it) as PlannedWorkout), day: 0, moved: false });
+          });
+          if (!r.changes.length) expect(r.weeks).toEqual(weeks);
           return;
         }
         const cur = weekFor(weeks, today) as ProgramWeek;

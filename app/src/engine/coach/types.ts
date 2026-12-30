@@ -26,7 +26,7 @@ export interface CoachProfile {
   backToBack: boolean;
   minutes: 30 | 45 | 60 | 90;
   equipment: { gym: boolean; dumbbells: boolean; court: boolean; route: boolean; mat: boolean };
-  sport: { basketball: boolean; inSeason: boolean };
+  sport: { basketball: boolean; inSeason: boolean; learn?: boolean };
   avoid: PlanType[];
   skip: ('jumping' | 'floor' | 'running' | 'lifting')[];
   canRun20: boolean;
@@ -127,7 +127,7 @@ export function defaultProfile(weeklyGoal: number): CoachProfile {
     backToBack: true,
     minutes: 45,
     equipment: { gym: false, dumbbells: false, court: false, route: false, mat: true },
-    sport: { basketball: false, inSeason: false },
+    sport: { basketball: false, inSeason: false, learn: false },
     avoid: [],
     skip: [],
     canRun20: false,

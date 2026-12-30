@@ -10,6 +10,8 @@ import {
   answersSummary,
   explainProgramTemplate,
   intakeToProfile,
+  LEVEL_WORDS,
+  sportWords,
   programFacts,
   type IntakeAnswers,
 } from '../engine/coach/templates';
@@ -59,14 +61,20 @@ const GOAL_LABELS: Record<Goal, string> = {
   habit: 'Build a consistent habit',
 };
 const LEVELS: { id: Level; label: string }[] = [
-  { id: 'new', label: 'New' },
-  { id: 'some', label: 'Some' },
-  { id: 'experienced', label: 'Experienced' },
+  { id: 'new', label: 'Starting out' },
+  { id: 'some', label: 'Getting back into it' },
+  { id: 'experienced', label: 'Training regularly' },
 ];
 const EXPERIENCE: { id: 'lifting' | 'running' | 'yoga'; label: string }[] = [
   { id: 'lifting', label: 'Lifting' },
   { id: 'running', label: 'Running' },
   { id: 'yoga', label: 'Yoga' },
+];
+const SPORT_CHOICES: { title: string; sport: { basketball: boolean; inSeason: boolean; learn: boolean } }[] = [
+  { title: 'Yes, in season', sport: { basketball: true, inSeason: true, learn: false } },
+  { title: 'Yes, off season', sport: { basketball: true, inSeason: false, learn: false } },
+  { title: 'I want to learn or get better', sport: { basketball: true, inSeason: false, learn: true } },
+  { title: 'No', sport: { basketball: false, inSeason: false, learn: false } },
 ];
 const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const MINUTES: CoachProfile['minutes'][] = [30, 45, 60, 90];
@@ -282,6 +290,9 @@ export function CoachGuide({
       }
     } else if (step === 'goals' && p.goals.length === 0) {
       commit({ goals: ['general'] });
+    } else if (step === 'experience') {
+      // The Running answer shown on screen counts as given when the user taps Next.
+      commit({ canRun20: p.level.running !== 'new' });
     } else if (step === 'note') {
       const text = note.trim().slice(0, MAX_NOTE);
       commit({ note: text || undefined });
@@ -485,14 +496,14 @@ export function CoachGuide({
     weight: 'Your starting weight is optional. It is saved as a number you can track.',
     scoring: 'The fitness test has score tables by age group and sex. I only use them to pick the right table.',
     goals: 'What are you training for? Pick up to two.',
-    experience: 'How much experience do you have with each?',
+    experience: 'Where are you right now?',
     days: 'Which days can you train?',
-    length: 'How long is a typical session?',
+    length: 'How much time do you have for a workout?',
     equipment: 'What do you have to work with?',
-    sport: 'Do you play a sport?',
+    sport: 'VYBE trains for basketball and running.',
     avoid: 'Anything I should leave out of your plan?',
-    run: 'Two quick ones.',
-    adjust: 'Life happens. Should I move workouts around when you miss a day?',
+    run: 'One more: a weekly yoga or stretch day?',
+    adjust: 'If you miss a workout, what should I do?',
     weekly: 'How many workouts a week do you want to aim for?',
     program: 'How long should the program run, and when do we start?',
     note: "That's the main part. Is there anything else I should know?",
@@ -510,14 +521,14 @@ export function CoachGuide({
     weight: 'Body weight',
     scoring: 'Age group and sex',
     goals: 'Your goals',
-    experience: 'Your experience',
+    experience: 'Your level today',
     days: 'Available days',
-    length: 'Session length',
+    length: 'Workout length',
     equipment: 'Equipment and places',
-    sport: 'Sport',
+    sport: 'Do you play basketball?',
     avoid: 'Never suggest',
-    run: 'Running and yoga',
-    adjust: 'Missed days',
+    run: 'Yoga day',
+    adjust: 'Missed workouts',
     weekly: 'Weekly goal',
     program: 'Program length and start',
     note: 'Anything else we should know?',
@@ -549,11 +560,12 @@ export function CoachGuide({
     { k: 'You', v: [first.trim(), unit, draft.weightText.trim() ? `${draft.weightText.trim()} ${unit}` : ''].filter(Boolean).join(' · '), to: existing ? 'weight' : 'name' },
     { k: 'Scoring', v: p.scoring ? `${p.scoring.ageGroup} · ${sexLabel(p.scoring.sex)}` : 'Skipped', to: 'scoring' },
     { k: 'Goals', v: (goalsShown.length ? goalsShown : p.goals).map((g) => GOAL_LABELS[g]).join(', '), to: 'goals' },
-    { k: 'Experience', v: `lifting ${p.level.lifting} · running ${p.level.running} · yoga ${p.level.yoga}`, to: 'experience' },
+    { k: 'Experience', v: `Lifting: ${LEVEL_WORDS[p.level.lifting]} · Running: ${LEVEL_WORDS[p.level.running]} · Yoga: ${LEVEL_WORDS[p.level.yoga]}`, to: 'experience' },
     { k: 'Days', v: `${dayText}${p.backToBack ? '' : ' · no back-to-back'}`, to: 'days' },
-    { k: 'Session', v: `${p.minutes} min · ${eqText}`, to: 'length' },
-    { k: 'Sport', v: `${p.sport.basketball ? (p.sport.inSeason ? 'basketball, in season' : 'basketball') : 'none'}${p.avoid.length ? ` · no ${p.avoid.join(', ')}` : ''}${p.skip.length ? ` · skip ${p.skip.join(', ')}` : ''}`, to: 'sport' },
-    { k: 'Options', v: `run 20 min ${p.canRun20 ? 'yes' : 'no'} · yoga day ${p.yogaDay ? 'yes' : 'no'} · adjust ${p.adjust ? 'yes' : 'no'}`, to: 'run' },
+    { k: 'Session', v: `Up to ${p.minutes} min a workout · ${eqText}`, to: 'length' },
+    { k: 'Sport', v: `Basketball: ${sportWords(p.sport)}${p.avoid.length ? ` · no ${p.avoid.join(', ')}` : ''}${p.skip.length ? ` · skip ${p.skip.join(', ')}` : ''}`, to: 'sport' },
+    { k: 'Options', v: `Weekly yoga or stretch day: ${p.yogaDay ? 'yes' : 'no'}`, to: 'run' },
+    { k: 'Missed', v: p.adjust ? 'Missed workouts: move them' : 'Missed workouts: leave them', to: 'adjust' },
     { k: 'Program', v: `${weeks} weeks · ${weekly} a week · starts ${startDate} · test ${draft.testChoice === 'before' ? 'before' : 'in week 1'}`, to: 'weekly' },
     { k: 'Extras', v: `${p.note ? 'note added' : 'no note'} · ${draft.photos.length} photo${draft.photos.length === 1 ? '' : 's'}${existing ? '' : ` · voice ${voice ? 'on' : 'off'}`}`, to: 'note' },
   ];
@@ -650,9 +662,15 @@ export function CoachGuide({
           EXPERIENCE.map((e) => (
             <div key={e.id} style={{ marginBottom: 10 }}>
               <div className="cg-sub" style={{ margin: '0 0 4px' }}>{e.label}</div>
-              <Seg label={e.label} value={p.level[e.id]} options={LEVELS} onPick={(v) => commit({ level: { ...p.level, [e.id]: v } })} />
+              <Seg
+                label={e.label}
+                value={p.level[e.id]}
+                options={LEVELS}
+                onPick={(v) => commit({ level: { ...p.level, [e.id]: v }, ...(e.id === 'running' ? { canRun20: v !== 'new' } : {}) })}
+              />
             </div>
           ))}
+        {step === 'experience' && <p className="cg-help">Think about today, not what you have done before.</p>}
 
         {step === 'days' && (
           <>
@@ -671,7 +689,12 @@ export function CoachGuide({
           </>
         )}
 
-        {step === 'length' && <Seg label="Session length" value={p.minutes} options={MINUTES.map((m) => ({ id: m, label: `${m} min` }))} onPick={(m) => commit({ minutes: m })} />}
+        {step === 'length' && (
+          <>
+            <Seg label="Workout length" value={p.minutes} options={MINUTES.map((m) => ({ id: m, label: `${m} min` }))} onPick={(m) => commit({ minutes: m })} />
+            <p className="cg-help">This is the most time a workout will take. Some workouts are shorter.</p>
+          </>
+        )}
 
         {step === 'equipment' && (
           <div className="cg-chips" role="group" aria-label="Equipment and places">
@@ -684,10 +707,16 @@ export function CoachGuide({
         )}
 
         {step === 'sport' && (
-          <>
-            <YesNo label="Basketball or another sport?" value={p.sport.basketball} onPick={(v) => commit({ sport: { basketball: v, inSeason: v ? p.sport.inSeason : false } })} />
-            {p.sport.basketball && <YesNo label="Is it in season?" value={p.sport.inSeason} onPick={(v) => commit({ sport: { ...p.sport, inSeason: v } })} />}
-          </>
+          <div className="cg-choices" role="group" aria-label="Do you play basketball?">
+            {SPORT_CHOICES.map((o) => {
+              const on = p.sport.basketball === o.sport.basketball && p.sport.inSeason === o.sport.inSeason && !!p.sport.learn === o.sport.learn;
+              return (
+                <button key={o.title} type="button" className={`cg-choice ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => commit({ sport: o.sport })}>
+                  <b>{o.title}</b>
+                </button>
+              );
+            })}
+          </div>
         )}
 
         {step === 'avoid' && (
@@ -712,15 +741,24 @@ export function CoachGuide({
 
         {step === 'run' && (
           <>
-            <YesNo label="Can you run 20 minutes without stopping?" value={p.canRun20} onPick={(v) => commit({ canRun20: v })} />
             <YesNo label="Include a weekly yoga or stretch day?" value={p.yogaDay} onPick={(v) => commit({ yogaDay: v })} />
           </>
         )}
 
         {step === 'adjust' && (
           <>
-            <YesNo label="Adjust when I miss a day" value={p.adjust} onPick={(v) => commit({ adjust: v })} />
-            <p className="cg-help">Only the current week moves. Your tests stay where they are.</p>
+            <div className="cg-choices" role="group" aria-label="If you miss a workout">
+              {[
+                { v: true, title: 'Move it to another day', line: 'I move it to your next free training day this week. If the week is full, I drop it.' },
+                { v: false, title: 'Leave it as missed', line: 'Your plan stays as it is. Missed workouts show as missed.' },
+              ].map((o) => (
+                <button key={o.title} type="button" className={`cg-choice ${p.adjust === o.v ? 'on' : ''}`} aria-pressed={p.adjust === o.v} onClick={() => commit({ adjust: o.v })}>
+                  <b>{o.title}</b>
+                  <span>{o.line}</span>
+                </button>
+              ))}
+            </div>
+            <p className="cg-help">A missed fitness test is always moved to your next free day, whichever you choose.</p>
           </>
         )}
 

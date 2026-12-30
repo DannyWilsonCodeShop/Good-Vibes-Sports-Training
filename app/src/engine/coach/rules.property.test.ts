@@ -27,7 +27,7 @@ const arbProfile: fc.Arbitrary<CoachProfile> = fc
     backToBack: fc.boolean(),
     minutes: fc.constantFrom(30 as const, 45 as const, 60 as const, 90 as const),
     equipment: arbEquipment,
-    sport: fc.record({ basketball: fc.boolean(), inSeason: fc.boolean() }),
+    sport: fc.record({ basketball: fc.boolean(), inSeason: fc.boolean(), learn: fc.boolean() }),
     avoid: fc.subarray(TYPES),
     skip: fc.subarray(['jumping', 'floor', 'running', 'lifting'] as const),
     canRun20: fc.boolean(),
@@ -48,9 +48,11 @@ const arbOpts: fc.Arbitrary<PlanWeekOpts> = fc
     phase: fc.option(fc.constantFrom(...PHASES), { nil: undefined }),
     taper: fc.boolean(),
     test: arbFixedTest,
+    phaseWeek: fc.option(fc.integer({ min: 1, max: 9 }), { nil: undefined }),
   })
-  .map(({ phase, taper, test }) => {
+  .map(({ phase, taper, test, phaseWeek }) => {
     const o: PlanWeekOpts = {};
+    if (phaseWeek) o.phaseWeek = phaseWeek;
     if (phase) o.phase = phase;
     if (taper) o.taper = true;
     if (test) o.fixed = [test];

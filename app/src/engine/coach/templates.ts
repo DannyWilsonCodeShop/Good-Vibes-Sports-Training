@@ -13,7 +13,7 @@ import {
   wordCount,
   type IntakeAnswers,
 } from './shared';
-import type { CoachProfile, Goal, PlanType, Program, ProgramWeek, Weekday } from './types';
+import type { CoachProfile, Goal, Level, PlanType, Program, ProgramWeek, Weekday } from './types';
 
 export { BANNED, guardExplanation, hasBanned, hasOutcome, numbersIn, validateIntake, wordCount };
 export type { IntakeAnswers };
@@ -21,6 +21,18 @@ export type { IntakeAnswers };
 export interface Facts {
   lines: string[];
   numbers: number[];
+}
+
+/** The answers in the Coach's words (Requirement 20). Used in the UI only, never in AI text. */
+export const LEVEL_WORDS: Record<Level, string> = {
+  new: 'starting out',
+  some: 'getting back into it',
+  experienced: 'training regularly',
+};
+export function sportWords(s: { basketball?: boolean; inSeason?: boolean; learn?: boolean } | undefined): string {
+  if (!s?.basketball) return 'no';
+  if (s.learn) return 'want to learn';
+  return s.inSeason ? 'yes, in season' : 'yes, off season';
 }
 
 const GOAL_WORDS: Record<Goal, string> = {
@@ -188,7 +200,7 @@ export function intakeToProfile(answers: Partial<IntakeAnswers>, base: CoachProf
     sport: { ...base.sport, ...a.sport },
     avoid: a.avoid ?? base.avoid,
     skip: a.skip ?? base.skip,
-    canRun20: a.canRun20 ?? base.canRun20,
+    canRun20: a.canRun20 ?? (a.level?.running ? a.level.running !== 'new' : base.canRun20),
     yogaDay: a.yogaDay ?? base.yogaDay,
     adjust: a.adjust ?? base.adjust,
     ...(a.note !== undefined ? { note: a.note } : {}),
@@ -205,8 +217,8 @@ export function answersSummary(answers: Partial<IntakeAnswers>): string[] {
   const out: string[] = [];
   if (answers.goals?.length) out.push(`Goals: ${answers.goals.map((g) => GOAL_WORDS[g]).join(', ')}`);
   if (answers.level) {
-    const l = Object.entries(answers.level).map(([k, v]) => `${k} ${v}`);
-    if (l.length) out.push(`Experience: ${l.join(', ')}`);
+    const l = Object.entries(answers.level).map(([k, v]) => `${k[0].toUpperCase()}${k.slice(1)}: ${LEVEL_WORDS[v as Level]}`);
+    if (l.length) out.push(l.join(' · '));
   }
   if (answers.days?.length) {
     out.push(`Days: ${answers.days.slice().sort().map((d) => DAY_NAMES[d].slice(0, 3)).join(', ')}`);
@@ -215,13 +227,13 @@ export function answersSummary(answers: Partial<IntakeAnswers>): string[] {
   if (answers.minutes) out.push(`Time: ${answers.minutes} minutes`);
   const eq = flagList(answers.equipment, { gym: 'gym', dumbbells: 'dumbbells', court: 'court', route: 'run route', mat: 'mat' });
   if (eq.length) out.push(`Equipment: ${eq.join(', ')}`);
-  const sp = flagList(answers.sport, { basketball: 'basketball', inSeason: 'in season' });
-  if (sp.length) out.push(`Sport: ${sp.join(', ')}`);
+  if (answers.sport && (answers.sport.basketball !== undefined || answers.sport.learn)) {
+    out.push(`Basketball: ${sportWords({ ...answers.sport, basketball: answers.sport.basketball ?? !!answers.sport.learn })}`);
+  }
   if (answers.avoid?.length) out.push(`Avoid: ${answers.avoid.map((t) => TYPE_WORDS[t]).join(', ')}`);
   if (answers.skip?.length) out.push(`Skip: ${answers.skip.join(', ')}`);
-  if (answers.canRun20 !== undefined) out.push(answers.canRun20 ? 'Can run 20 minutes' : 'Cannot run 20 minutes yet');
   if (answers.yogaDay !== undefined) out.push(answers.yogaDay ? 'Include a yoga day' : 'No yoga day');
-  if (answers.adjust !== undefined) out.push(answers.adjust ? 'Adjust the plan as I go' : 'Keep the plan fixed');
+  if (answers.adjust !== undefined) out.push(answers.adjust ? 'Missed workouts: move them' : 'Missed workouts: leave them');
   if (answers.note) out.push(`Note: ${answers.note}`);
   return out;
 }

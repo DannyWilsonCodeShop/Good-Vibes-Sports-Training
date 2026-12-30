@@ -231,6 +231,25 @@ describe('adjustProgram', () => {
     expect(r.weeks[0]).toBe(prev);
     expect(r.changes).toEqual([]);
   });
+  it('with adjusting off, moves a missed test but leaves workouts untouched', () => {
+    const off = { ...profile, adjust: false };
+    const week = wk([test('t', 0), strength('s', 0), cali('c', 3)]);
+    const r = adjustProgram(program, [week], off, [], TUE);
+    expect(item(r.weeks[0], 't')?.day).toBeGreaterThanOrEqual(1);
+    expect(item(r.weeks[0], 't')?.moved).toBe(true);
+    expect(item(r.weeks[0], 's')).toEqual(item(week, 's'));
+    expect(item(r.weeks[0], 'c')).toEqual(item(week, 'c'));
+    expect(r.changes).toHaveLength(1);
+    expect(r.changes[0]).toMatch(/^Moved Fitness test from Monday to /);
+    const last = adjustProgram(program, [wk([test('t', 0)])], off, [], SUN);
+    expect(item(last.weeks[0], 't')?.day).toBe(6);
+  });
+  it('with adjusting off and no missed test, changes nothing', () => {
+    const week = wk([strength('s', 0), cali('c', 3)]);
+    const r = adjustProgram(program, [week], { ...profile, adjust: false }, [], TUE);
+    expect(r.weeks[0]).toBe(week);
+    expect(r.changes).toEqual([]);
+  });
   it('does not touch finished or future items', () => {
     const week = wk([strength('s', 0), cali('c', 3)]);
     const r = adjustProgram(program, [week], profile, [sess('x', 'strength', MON)], TUE);

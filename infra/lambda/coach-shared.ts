@@ -15,7 +15,7 @@ export interface IntakeAnswers {
   backToBack: boolean;
   minutes: 30 | 45 | 60 | 90;
   equipment: Partial<{ gym: boolean; dumbbells: boolean; court: boolean; route: boolean; mat: boolean }>;
-  sport: Partial<{ basketball: boolean; inSeason: boolean }>;
+  sport: Partial<{ basketball: boolean; inSeason: boolean; learn: boolean }>;
   avoid: PlanType[];
   skip: SkipValue[];
   canRun20: boolean;
@@ -32,7 +32,7 @@ export const ALLOWED = {
   weekdays: [0, 1, 2, 3, 4, 5, 6],
   minutes: [30, 45, 60, 90],
   equipmentKeys: ['gym', 'dumbbells', 'court', 'route', 'mat'],
-  sportKeys: ['basketball', 'inSeason'],
+  sportKeys: ['basketball', 'inSeason', 'learn'],
   planTypes: ['strength', 'jump', 'calisthenics', 'yoga', 'hoops', 'run'],
   skip: ['jumping', 'floor', 'running', 'lifting'],
 } as const;
