@@ -4,10 +4,11 @@
  */
 import type { Session, TrainingType } from '../types';
 import { adjustProgram, dayIndex, nextItem, weekFor } from './adapt';
+import { planCaliDrills, type CaliPlan } from './caliPlan';
 import { dueTest, type DueTest } from './due';
 import { checkInKindFor, displayWeeks, itemName } from './myProgram';
 import { addDays } from './program';
-import type { CheckInRecord, CoachProfile, FitnessTestRecord, PlannedWorkout, Program, ProgramWeek } from './types';
+import { defaultProfile, type CheckInRecord, type CoachProfile, type FitnessTestRecord, type PlannedWorkout, type Program, type ProgramWeek } from './types';
 
 /** Everything that is planned for today, before choosing what to show first. */
 export interface DayPlan {
@@ -21,6 +22,8 @@ export interface DayPlan {
   workout: PlannedWorkout | null;
   /** True when a workout was planned for today and it is done. */
   workoutDone: boolean;
+  /** The planned drills when today's workout is Calisthenics. */
+  cali?: CaliPlan;
   /** The next undone item after today (tomorrow or later). */
   upcoming: { item: PlannedWorkout; date: string } | null;
 }
@@ -33,6 +36,7 @@ export function dayPlan(
   tests: FitnessTestRecord[],
   checkIns: CheckInRecord[],
   today: string,
+  profile?: CoachProfile,
 ): DayPlan | null {
   if (!program || program.status !== 'active') return null;
   const mine = weeks.filter((w) => w.programId === program.id);
@@ -52,7 +56,8 @@ export function dayPlan(
     workoutDone = !workout && todays.length > 0;
   }
   const next = nextItem(program, shown, addDays(today, 1));
-  return { week, test, checkIn, workout, workoutDone, upcoming: next ? { item: next.item, date: next.date } : null };
+  const cali = workout && workout.type === 'calisthenics' ? planCaliDrills(shown, profile ?? defaultProfile(3), today).get(workout.id) : undefined;
+  return { week, test, checkIn, workout, workoutDone, cali, upcoming: next ? { item: next.item, date: next.date } : null };
 }
 
 export type TodayView =

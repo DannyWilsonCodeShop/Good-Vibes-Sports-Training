@@ -1,6 +1,6 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { scoreTest } from '../apft';
+import { scoreTest } from '../testScore';
 import { newRun } from '../run';
 import { dueTest, testReminders } from './due';
 import {

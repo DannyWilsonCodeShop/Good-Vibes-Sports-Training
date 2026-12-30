@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { beep, speak, stopSpeaking, unlockAudio, type BeepKind } from '../coach/audio';
 import { InfoButton, InfoSheet, type InfoSection } from '../components/InfoSheet';
-import { formatRun, parseRun, scoreTest } from '../engine/apft';
+import { formatRun, parseRun, scoreTest } from '../engine/testScore';
 import { markTestDone } from '../engine/coach/adapt';
 import {
   advance,
@@ -30,7 +30,6 @@ import { newId, type AppData } from '../store';
 import './fitnessTest.css';
 
 const KIND_TITLE: Record<TestKind, string> = { pre: 'Pre-test', mid: 'Mid-test', post: 'Post-test', practice: 'Practice test' };
-const FOOTER = 'Based on U.S. Army Field Manual FM 7-22, Appendix A.';
 
 const PUSHUP_INFO: InfoSection[] = [
   { heading: 'Start position', body: 'Front-leaning rest: hands where they are comfortable, feet together or up to 12 inches apart, body in a generally straight line from shoulders to ankles. Feet are not braced.' },
@@ -315,7 +314,7 @@ export function FitnessTest({ data, kind, onDone, onExit }: { data: AppData; kin
         {state.step === 'run' && <RunStep state={state} gps={gps} onInfo={() => setInfo('run')} send={send} />}
         {state.step === 'results' && <Results state={state} scoring={scoring} onSave={save} onDiscard={() => setConfirmExit(true)} />}
       </div>
-      {infoFor && <InfoSheet title={infoFor.t} sections={infoFor.s} footer={FOOTER} onClose={() => setInfo(null)} />}
+      {infoFor && <InfoSheet title={infoFor.t} sections={infoFor.s} onClose={() => setInfo(null)} />}
       {confirmExit && (
         <div className="overlay" onClick={() => setConfirmExit(false)}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
@@ -338,14 +337,14 @@ export function FitnessTest({ data, kind, onDone, onExit }: { data: AppData; kin
 }
 
 function scoringLine(scoring: ReturnType<typeof scoringFor>): string {
-  return scoring ? `Scored with the Army Physical Fitness Test standards from FM 7-22 for ${scoring.ageGroup}, ${scoring.sex}` : 'Raw results only (no scoring)';
+  return scoring ? `Points for ${scoring.ageGroup}, ${scoring.sex}` : 'Raw results only (no scoring)';
 }
 
 function Intro({ scoring, kind, onStart }: { scoring: ReturnType<typeof scoringFor>; kind: TestKind; onStart: () => void }) {
   return (
     <>
       <h1 className="pt-h">{kind === 'practice' ? 'Practice fitness test' : `${KIND_TITLE[kind]}: fitness test`}</h1>
-      <p className="pt-sub">The Army Physical Fitness Test events from FM 7-22, in this order:</p>
+      <p className="pt-sub">The fitness test, in this order:</p>
       <ol className="pt-lines">
         <li>
           <span className="n">1</span>

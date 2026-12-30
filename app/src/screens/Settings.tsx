@@ -120,7 +120,7 @@ export function SettingsScreen({ data, onSignOut, onDeleted, onCoach, onPractice
 
       {onPracticeTest && (
         <div className="row" style={{ marginTop: 10 }}>
-          <span className="muted small">Push-ups, sit-ups and a 2-mile run, as in FM 7-22.</span>
+          <span className="muted small">Push-ups, sit-ups and a 2-mile run.</span>
           <button className="link" onClick={onPracticeTest}>
             Take a practice fitness test
           </button>

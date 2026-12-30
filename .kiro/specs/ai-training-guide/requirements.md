@@ -228,3 +228,36 @@ The App is a progress-tracking tool. All guide wording is about scheduling, move
 6. FOR Strength, THE App SHALL open the planned workout day with Start ready, and FOR Plyometrics the next program day.
 7. THE user SHALL still be able to choose a different workout from Home.
 8. THE Planned_Workout SHALL carry the variant needed for these choices, and THE Planner SHALL set it deterministically.
+
+### Requirement 15: Calisthenics drills follow the plan
+
+**User Story:** As a user with a Program, I want each Calisthenics workout to use the drills that fit that point in my plan, so that I never have to pick drills and each week matches its phase.
+
+#### Acceptance Criteria
+
+1. THE Planner SHALL decide the drills of every Calisthenics Planned_Workout in a Program: always the Preparation Drill first and the Recovery Drill last, and in between either one Conditioning Drill or, for an easy workout, the Hip Stability Drill.
+2. IN Foundation weeks, THE Conditioning Drill SHALL rotate Conditioning Drill 1, then Conditioning Drill 2, then Conditioning Drill 1 again.
+3. IN Build weeks, THE Conditioning Drill SHALL rotate Conditioning Drill 1, 2 and 3 in order.
+4. IN Peak weeks, THE Conditioning Drill SHALL follow the user's goals: with a running or sport goal and no strength or muscle goal, the order SHALL be Conditioning Drill 3, 1, 3, 2, repeating; with a strength or muscle goal and no running or sport goal, the order SHALL be Conditioning Drill 1, 2, repeating; otherwise the Build order.
+5. IN the taper week, in the test week, and for every easy Calisthenics Planned_Workout (variant `short`), THE workout SHALL be the Preparation Drill, the Hip Stability Drill and the Recovery Drill, with no Conditioning Drill and no running drills.
+6. THE Planner SHALL NOT place Conditioning Drill 3 on the day before a Fitness_Test or on the day after a Plyometrics or Basketball workout; WHEN Conditioning Drill 3 is due on such a day, THE workout SHALL use the next drill in that phase's order that is allowed, and Conditioning Drill 3 SHALL stay due for the next Calisthenics workout.
+7. THE running drills (Hip Stability Drill and Running Drills 1 and 2) SHALL be added after the Conditioning Drill in Build weeks that include a Run, and in Peak weeks for users with a running or sport goal, only when Run is an allowed type and never on the day before a Fitness_Test.
+8. THE rotation SHALL advance only when a planned Calisthenics workout is finished; WHEN a planned Calisthenics workout is missed, THE next Calisthenics workout SHALL use the drill that was missed, and the rotation SHALL continue from there.
+9. THE drills SHALL be the same every time for the same Program, answers and finished workouts.
+10. THE Today screen, the Home "Today's plan" card and My Program SHALL show the planned drill for each Calisthenics workout (for example "Calisthenics · Conditioning Drill 2"), and Start SHALL begin exactly those drills without a choice screen.
+11. Programs created before this change SHALL get their drills the same way, with no saved data changed.
+12. WHEN the user opens Calisthenics from the Home wheel outside the plan, THE App SHALL keep the current behavior (the next Conditioning Drill after the last one finished, with the drill list available).
+13. THE drills themselves (their exercises, order, cadence and repetitions) SHALL NOT change.
+
+### Requirement 16: No Army, YMCA or Air Alert references
+
+**User Story:** As the owner, I want the App to stand on its own name, so that it has no references to the Army manual, the YMCA or Air Alert.
+
+#### Acceptance Criteria
+
+1. THE App SHALL NOT show, speak, export or send the words Army, U.S. Army, FM 7-22, field manual, DA Form, APFT, Army Physical Fitness Test, military, soldier, YMCA or Air Alert anywhere: screens, information sheets and their footers, voice prompts, notifications, the CSV export, the AI_Service prompts and templates, the iOS permission texts and the web page.
+2. THE drills named "Military Movement Drill 1" and "Military Movement Drill 2" SHALL be renamed "Running Drill 1" and "Running Drill 2", and saved workouts that use the old names SHALL show the new names in history and summaries.
+3. THE Fitness_Test SHALL be called "Fitness test" (push-ups in 2 minutes, sit-ups in 2 minutes and a 2-mile run), and its scoring line SHALL read "Points for <age group>, <sex>" or "Raw results only (no scoring)".
+4. THE information sheets SHALL drop the "Based on U.S. Army Field Manual FM 7-22" footers; THE rest of their content SHALL stay.
+5. THE code comments, identifiers, file names, scripts and README in the repository (outside `.kiro/specs`) SHALL NOT contain these words; THE Scoring_Table values, the drill content and the saved record formats SHALL NOT change.
+6. AN automated test SHALL fail if any of these words appears in the App source, the Lambda source, the CDK stack, the web page, the iOS permission texts or the README.

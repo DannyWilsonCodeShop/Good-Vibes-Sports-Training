@@ -1,4 +1,4 @@
-/** Basketball Camp Routine (YMCA), from "Basketball Camp Routine and 5 day PT training.pdf". L = left, R = right. */
+/** Basketball Camp Routine, from "Basketball Camp Routine and 5 day PT training.pdf". L = left, R = right. */
 
 /** How a drill is logged. check: tap Done. seconds: enter a time. count: enter a number (makes/shots). */
 export type DrillLog = 'check' | 'seconds' | 'count';

@@ -2,7 +2,7 @@
  * Pure helpers for the My Program screen (Requirements 4.6, 4.8, 4.9, 5.8, 9). No clock: callers pass `today`.
  * Dates are YYYY-MM-DD strings in local time. Wording is neutral: numbers only.
  */
-import { formatRun } from '../apft';
+import { formatRun } from '../testScore';
 import { fmtShort } from '../../format';
 import type { Session } from '../types';
 import { dateOf, markCheckInDone, markDone, markTestDone, moveItem, weekFor } from './adapt';

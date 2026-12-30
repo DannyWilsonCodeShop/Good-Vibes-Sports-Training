@@ -6,7 +6,7 @@ import { ExerciseArt, artKey } from '../components/ExerciseArt';
 import { SprintTimer } from './SprintTimer';
 import { StretchGuide } from './StretchGuide';
 import { STRETCH_BY_KEY } from '../data/exercises';
-import { CALI_DEFAULT_REPS, CALI_MAX_REPS, caliExerciseForKey } from '../data/calisthenics';
+import { CALI_DEFAULT_REPS, CALI_MAX_REPS, caliExerciseForKey, groupLabel } from '../data/calisthenics';
 import { CaliExerciseInfo, InfoButton } from '../components/InfoSheet';
 import { COACHING_KEYS, HOOPS_SECTIONS } from '../data/basketball';
 import { EXERCISE_BY_ID } from '../data/exercises';
@@ -150,7 +150,7 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
       endTimer();
       return;
     }
-    const setText = item.targetSets > 1 ? `Set ${item.sets.length + 1} of ${item.targetSets}` : item.group;
+    const setText = item.targetSets > 1 ? `Set ${item.sets.length + 1} of ${item.targetSets}` : groupLabel(item.group);
     if (rest) {
       showTimer({ workout: session.title, title: rest.setup ? 'Get set up' : 'Rest', detail: `Next: ${item.name} · ${setText}`, mode: 'rest', start: rest.until - rest.total * 1000, end: rest.until });
     } else if (session.timer) {
@@ -515,7 +515,7 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
   const cali = session.type === 'calisthenics' ? caliExerciseForKey(item.key) : undefined;
   const caliReps = session.type === 'calisthenics' && item.tracking === 'bodyweight';
   const [info, setInfo] = useState(false);
-  // Military Movement Drill steps: the distance and pace cue, a Done button, no clock.
+  // Running Drill steps: the distance and pace cue, a Done button, no clock.
   const moveCue = session.type === 'calisthenics' && item.tracking === 'check' && /^mmd[12]:/.test(item.key);
 
   // The coach introduces the warm-up set when its step appears (not while a break is running).
@@ -575,10 +575,10 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
   const firstInSection = sectionItems[0] === item;
 
   let over = '';
-  if (session.type === 'hoops') over = `${item.group} · ${sectionItems.indexOf(item) + 1} of ${sectionItems.length}`;
-  else if (item.tracking === 'check') over = item.group;
+  if (session.type === 'hoops') over = `${groupLabel(item.group)} · ${sectionItems.indexOf(item) + 1} of ${sectionItems.length}`;
+  else if (item.tracking === 'check') over = groupLabel(item.group);
   else if (session.type === 'jump') over = `${fmtDayShort(session.startedAt)} · ${session.dayName ?? ''}`;
-  else over = item.group;
+  else over = groupLabel(item.group);
 
   const showSets = item.tracking !== 'check' && item.targetSets > 1;
 
@@ -786,7 +786,7 @@ function WhatsLeft({
           {fmtDayShort(session.startedAt)} · {setsLeft(session)} of {totalSets(session)} left
         </p>
         {session.items.map((it, i) => {
-          const header = it.group !== lastGroup ? <div className="caps" style={{ margin: '14px 0 4px' }}>{it.group}</div> : null;
+          const header = it.group !== lastGroup ? <div className="caps" style={{ margin: '14px 0 4px' }}>{groupLabel(it.group)}</div> : null;
           lastGroup = it.group;
           const doneIt = isComplete(it);
           const state = doneIt ? 'done' : i === cur ? 'now' : it.skipped || it.dropped ? 'skipped' : '';

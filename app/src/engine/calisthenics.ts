@@ -1,5 +1,5 @@
 /** Calisthenics session builder and Conditioning Drill rotation. */
-import { CALI_DRILLS, caliExerciseForKey, type DrillId } from '../data/calisthenics';
+import { CALI_DRILLS, caliExerciseForKey, groupLabel, type DrillId } from '../data/calisthenics';
 import { FULL_BODY_STRETCH } from '../data/exercises';
 import type { Session, SessionItem } from './types';
 
@@ -51,11 +51,8 @@ export function orderDrills(drills: DrillId[]): DrillId[] {
 
 const RUNNING: DrillId[] = ['hsd', 'mmd1', 'mmd2'];
 
-/** Today's drills for a planned Calisthenics workout: the default drills, plus the running drills when planned. */
-export function plannedDrills(sessions: Session[], withRunDrills: boolean): DrillId[] {
-  return withRunDrills ? [...defaultDrills(sessions), ...RUNNING] : defaultDrills(sessions);
-}
 function titleFor(ids: DrillId[]): string {
+  if (ids.length === 3 && ids.includes('prep') && ids.includes('hsd') && ids.includes('recovery')) return 'Calisthenics · Easy';
   const hasCd = ids.some((id) => id.startsWith('cd'));
   if (ids.length === RUNNING.length && RUNNING.every((id) => ids.includes(id))) return 'Running drills';
   const hasRunning = ids.some((id) => RUNNING.includes(id));
@@ -72,16 +69,19 @@ export function caliDrillTotals(s: Session): { group: string; done: number; reps
   const out: { group: string; done: number; reps: number }[] = [];
   for (const it of s.items) {
     if (!it.sets.length) continue;
-    let row = out.find((r) => r.group === it.group);
-    if (!row) out.push((row = { group: it.group, done: 0, reps: 0 }));
+    const group = groupLabel(it.group);
+    let row = out.find((r) => r.group === group);
+    if (!row) out.push((row = { group, done: 0, reps: 0 }));
     row.done += 1;
     if (it.tracking === 'bodyweight') row.reps += it.sets.reduce((m, x) => m + (x.reps || 0), 0);
   }
   return out;
 }
-export function buildCalisthenicsSession(drills: DrillId[], id: string, now: Date): Session {
-  const ids = orderDrills(drills);
-  const items: SessionItem[] = CALI_DRILLS.filter((d) => ids.includes(d.id)).flatMap((drill) =>
+/** `keepOrder` keeps the drills in the order given (planned workouts put the running drills after the Conditioning Drill). */
+export function buildCalisthenicsSession(drills: DrillId[], id: string, now: Date, keepOrder = false): Session {
+  const ids = keepOrder ? drills : orderDrills(drills);
+  const chosen = keepOrder ? ids.flatMap((x) => CALI_DRILLS.filter((d) => d.id === x)) : CALI_DRILLS.filter((d) => ids.includes(d.id));
+  const items: SessionItem[] = chosen.flatMap((drill) =>
     drill.exercises.map((ex): SessionItem => {
       if (drill.id === 'recovery') {
         const stretch = FULL_BODY_STRETCH.find((s) => s.art === ex.art);

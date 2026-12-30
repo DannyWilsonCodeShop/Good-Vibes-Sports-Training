@@ -120,6 +120,43 @@ Defaults (`defaultProfile()`) for skipped answers: `perWeek` from the weekly goa
 - `screens/FitnessTest.tsx`, `screens/CheckIn.tsx`, `components/PhotoCompare.tsx`, `components/TodayPlan.tsx`.
 - Home: the wheel's initial index and the dashboard card per Requirement 5; "Meet your coach" card for users without a Program; entries in Settings.
 
+### Planned Calisthenics drills (`app/src/engine/coach/caliPlan.ts`, pure; Requirement 15)
+
+- The drills are computed, not stored: `planCaliDrills(weeks, profile, today): Map<itemId, CaliPlan>` with `CaliPlan = { drills: DrillId[]; conditioning: 'cd1' | 'cd2' | 'cd3' | null; runDrills: boolean; easy: boolean }`. Because nothing is saved, existing Programs get drills with no migration (15.11), and missed workouts carry over by construction (15.8).
+- Walk every Calisthenics workout item of the Program in date order. Done items (`item.done`) and future items both count toward the rotation; past items that are not done are skipped (they do not advance it). For a done item the plan is reported as it was computed; the session that finished it is recorded in history as usual.
+- Each phase has a fixed order: foundation `[cd1, cd2]`; build `[cd1, cd2, cd3]`; peak `[cd3, cd1, cd3, cd2]` when goals include `run` or `sport` and not `strength` or `muscle`, `[cd1, cd2]` for the reverse, otherwise `[cd1, cd2, cd3]`. A pointer per phase starts at 0 when the phase starts and moves by one for each counted non-easy item.
+- Easy items: `variant === 'short'`, every item in the taper and test weeks. Their drills are `['prep', 'hsd', 'recovery']`, with `conditioning: null` and `runDrills: false`; they do not move the pointer.
+- The CD3 block: the item's day is the day before a test item, or the day after a Plyometrics or Basketball item (planned or done, across week edges). When the order gives `cd3` on a blocked day, take the next entry in the order that is not `cd3` and swap the two entries for this pass of the order, so `cd3` is used by the next counted item (Requirement 15.6). An order with only `cd3` left falls back to `cd1`.
+- Running drills (`hsd`, `mmd1`, `mmd2` after the Conditioning Drill): when the item is not easy, `run` is in `allowedTypes(profile)`, the next day is not a test, and either the phase is build and the week has a Run item, or the phase is peak and goals include `run` or `sport`. This replaces the build-only `withRunDrills` rule in `rules.ts`. The old field is ignored when read.
+- `drills` is ordered by `orderDrills`, except that the running drills come after the Conditioning Drill, as they do today in `plannedDrills`.
+- `caliPlanLabel(plan)`: "Conditioning Drill 2", "Conditioning Drill 3 + running drills" or "Easy: hip and stretch".
+- `startTarget(item, state)` gets `state.cali?: CaliPlan` and returns `{ kind: 'calisthenics', drills }`. The App calls `buildCalisthenicsSession(drills, …)` directly. Session titles: an easy plan gives "Calisthenics · Easy"; the other titles stay as they are.
+- Today, the Home "Today's plan" card and the My Program week rows show `caliPlanLabel` under "Calisthenics".
+- Free choice from the Home wheel still uses `defaultDrills(sessions)` and the drill list.
+
+### Removing outside names (Requirement 16)
+
+- Visible text:
+  - `CALI_DRILLS` names `mmd1` and `mmd2` become "Running Drill 1" and "Running Drill 2", with their purposes reworded to match.
+  - `LEGACY_GROUP_NAMES = { 'Military Movement Drill 1': 'Running Drill 1', 'Military Movement Drill 2': 'Running Drill 2' }` is applied wherever saved `SessionItem.group` is shown or exported (history, summaries, CSV, voice).
+  - The `footer` props on InfoSheet uses in `InfoSheet.tsx`, `CalisthenicsSetup.tsx`, `RunSetup.tsx` and `FitnessTest.tsx` are removed.
+  - FitnessTest intro: "The fitness test, in this order:". The scoring line is "Points for <age group>, <sex>" or "Raw results only (no scoring)". The Settings line: "Push-ups, sit-ups and a 2-mile run."
+- Code:
+  - `engine/apft.ts` becomes `engine/testScore.ts`, `data/apft.ts` becomes `data/testScoreTables.ts`, and `scripts/make_apft.py` becomes `scripts/make_test_scores.py`.
+  - The `APFT` constant becomes `SCORE_TABLES`, and the `ApftTable` type becomes `ScoreTable`.
+  - The tests are renamed to match. Comments describe the tables as "standard push-up, sit-up and 2-mile run point tables".
+  - The YMCA mention in `data/basketball.ts` and the military wording in comments are removed.
+- Unchanged: the values in the tables, the record keys (`PTTEST#`) and the stored fields.
+- `app/src/brand.test.ts` scans these paths case-insensitively for the banned words:
+  - `app/src/**` (excluding the test itself)
+  - `app/index.html`
+  - `app/public/**/*.{html,json,txt,webmanifest}`
+  - `app/ios/App/App/Info.plist`
+  - `infra/lambda/**`
+  - `infra/lib/**`
+  - `README.md`
+- The banned words are `\barmy\b`, `fm 7-22`, `field manual`, `da form`, `\bapft\b`, `military`, `soldier`, `ymca` and `air alert`. The test lists each file and line that matches.
+
 ## Data Models
 
 - `COACH#PROFILE`: the `CoachProfile` (4 KB limit).
@@ -194,3 +231,14 @@ Defaults (`defaultProfile()`) for skipped answers: `perWeek` from the weekly goa
 ### Property 11: Photo links stay inside the caller's area
 *For any* caller id and any requested key, the Photo_Service issues an upload, download or delete link only when the key equals `photos/<caller id>/<uuid>.jpg`, and rejects every other key, including keys with `..`, other prefixes and other extensions.
 **Validates: Requirements 8.6, 8.8**
+
+### Property 12: Calisthenics drills follow the plan
+*For any* valid Coach_Profile, Program and set of finished items, `planCaliDrills` returns for every Calisthenics item a plan that:
+- starts with the Preparation Drill and ends with the Recovery Drill;
+- for easy items and taper or test weeks, has no Conditioning Drill and no running drills;
+- uses only Conditioning Drills 1 and 2 in Foundation weeks;
+- never has Conditioning Drill 3 on the day before a test or the day after Plyometrics or Basketball;
+- never has running drills when Run is not allowed or on the day before a test.
+
+The same inputs always give the same result. Marking a past item as missed shifts the remaining rotation by exactly that item.
+**Validates: Requirements 15.1, 15.2, 15.5, 15.6, 15.7, 15.8, 15.9**

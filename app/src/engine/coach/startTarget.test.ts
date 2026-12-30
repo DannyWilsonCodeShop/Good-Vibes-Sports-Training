@@ -1,7 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { TrainingType } from '../types';
-import { plannedDrills } from '../calisthenics';
+import type { DrillId } from '../../data/calisthenics';
 import { planWeek } from './rules';
 import { startTarget } from './startTarget';
 import { defaultProfile, type CoachProfile, type PlannedWorkout } from './types';
@@ -26,10 +26,12 @@ describe('startTarget', () => {
     expect(startTarget(item('hoops', 'drills'))).toEqual({ kind: 'hoops', mode: 'drills' });
     expect(startTarget(item('hoops', 'open'))).toEqual({ kind: 'hoops', mode: 'open' });
   });
-  it('adds running drills to Calisthenics only when planned', () => {
-    expect(startTarget(item('calisthenics'))).toEqual({ kind: 'calisthenics', runDrills: false });
-    expect(startTarget(item('calisthenics', 'short'))).toEqual({ kind: 'calisthenics', runDrills: false });
-    expect(startTarget(item('calisthenics', undefined, { withRunDrills: true }))).toEqual({ kind: 'calisthenics', runDrills: true });
+  it('starts the planned Calisthenics drills and ignores the old withRunDrills field', () => {
+    const cali = { drills: ['prep', 'cd2', 'hsd', 'mmd1', 'mmd2', 'recovery'] as DrillId[], conditioning: 'cd2' as const, runDrills: true, easy: false };
+    expect(startTarget(item('calisthenics'), { cali })).toEqual({ kind: 'calisthenics', drills: cali.drills });
+    const easy = { drills: ['prep', 'hsd', 'recovery'] as DrillId[], conditioning: null, runDrills: false, easy: true };
+    expect(startTarget(item('calisthenics', 'short'), { cali: easy })).toEqual({ kind: 'calisthenics', drills: easy.drills });
+    expect(startTarget(item('calisthenics', undefined, { withRunDrills: true }), { cali: easy })).toEqual({ kind: 'calisthenics', drills: easy.drills });
   });
   it('maps Run and the speed variant', () => {
     expect(startTarget(item('run'))).toEqual({ kind: 'run', speed: false });
@@ -44,10 +46,6 @@ describe('startTarget', () => {
     expect(startTarget({ ...item('run'), kind: 'test' })).toBeNull();
     expect(startTarget({ ...item('run'), kind: 'checkin' })).toBeNull();
     expect(startTarget(item(undefined))).toBeNull();
-  });
-  it('lists the running drills after the default ones when planned', () => {
-    expect(plannedDrills([], false)).toEqual(['prep', 'cd1', 'recovery']);
-    expect(plannedDrills([], true)).toEqual(['prep', 'cd1', 'recovery', 'hsd', 'mmd1', 'mmd2']);
   });
 });
 
@@ -65,16 +63,8 @@ describe('Planner sets what Start needs', () => {
   });
   const workouts = (p: CoachProfile, phase: 'foundation' | 'build' | 'peak') => planWeek(p, [], WEEK, { phase }).items.filter((i) => i.kind === 'workout');
 
-  it('flags Calisthenics with running drills on Build weeks that have a Run', () => {
-    const items = workouts(profile({ goals: ['run'] }), 'build');
-    expect(items.some((i) => i.type === 'run')).toBe(true);
-    const cals = items.filter((i) => i.type === 'calisthenics');
-    expect(cals.length).toBeGreaterThan(0);
-    expect(cals.every((i) => i.withRunDrills === true)).toBe(true);
-  });
-  it('does not flag other phases or other types', () => {
-    for (const phase of ['foundation', 'peak'] as const) expect(workouts(profile(), phase).some((i) => i.withRunDrills)).toBe(false);
-    expect(workouts(profile(), 'build').filter((i) => i.type !== 'calisthenics').some((i) => i.withRunDrills)).toBe(false);
+  it('no longer sets withRunDrills on planned items', () => {
+    for (const phase of ['foundation', 'build', 'peak'] as const) expect(workouts(profile({ goals: ['run'] }), phase).some((i) => i.withRunDrills)).toBe(false);
   });
   it('gives every Yoga and Basketball item a variant Start can use', () => {
     fc.assert(
@@ -85,7 +75,6 @@ describe('Planner sets what Start needs', () => {
         for (const i of a.items.filter((x) => x.kind === 'workout')) {
           if (i.type === 'yoga') expect(['short', 'full']).toContain(i.variant);
           if (i.type === 'hoops') expect(['drills', 'open']).toContain(i.variant);
-          if (i.withRunDrills) expect(i.type).toBe('calisthenics');
         }
       }),
       { numRuns: 100 },

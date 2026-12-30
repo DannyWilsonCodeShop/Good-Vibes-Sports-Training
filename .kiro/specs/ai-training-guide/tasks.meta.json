@@ -505,6 +505,88 @@
         "executionId": "9998b5b9-5bf6-48b2-997c-f3b54abce6a8",
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798596462535
+      },
+      {
+        "executionId": "9998b5b9-5bf6-48b2-997c-f3b54abce6a8",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798596607511
+      }
+    ],
+    "8. Launch for everyone and start sessions directly": [
+      {
+        "executionId": "9998b5b9-5bf6-48b2-997c-f3b54abce6a8",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798596607601
+      }
+    ],
+    "9.1 `engine/coach/caliPlan.ts`: `planCaliDrills` (phase orders, goal-based Peak order, easy items, taper and test weeks, the Conditioning Drill 3 day block, running drills, rotation advanced only by finished items) and `caliPlanLabel`; `startTarget` returns the planned drills; App starts them directly; labels on Today, the Home card and My Program; `withRunDrills` rule removed from `rules.ts`; \"Calisthenics · Easy\" title; unit tests and a browser check at 390×844 and 375×667": [
+      {
+        "executionId": "c0f07d0a-25c5-420d-9108-1aef8f322654",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798598511563
+      },
+      {
+        "executionId": "c0f07d0a-25c5-420d-9108-1aef8f322654",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798598528789
+      },
+      {
+        "executionId": "c0f07d0a-25c5-420d-9108-1aef8f322654",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798599503709
+      }
+    ],
+    "9.2 Write property test for planned Calisthenics drills": [
+      {
+        "executionId": "c0f07d0a-25c5-420d-9108-1aef8f322654",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798598511680
+      },
+      {
+        "executionId": "c0f07d0a-25c5-420d-9108-1aef8f322654",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798599513236
+      },
+      {
+        "executionId": "c0f07d0a-25c5-420d-9108-1aef8f322654",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798599723310
+      }
+    ],
+    "10.1 Rename \"Military Movement Drill 1/2\" to \"Running Drill 1/2\" with legacy group-name mapping for saved workouts; remove the FM 7-22 footers; reword the fitness test and Settings lines; rename the `apft` files, constant, type and script; clean comments and the YMCA note; add `brand.test.ts` scanning the App, Lambdas, CDK, web page, Info.plist and README": [
+      {
+        "executionId": "c0f07d0a-25c5-420d-9108-1aef8f322654",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798598511709
+      },
+      {
+        "executionId": "c0f07d0a-25c5-420d-9108-1aef8f322654",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798599527154
+      },
+      {
+        "executionId": "c0f07d0a-25c5-420d-9108-1aef8f322654",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798599724620
+      }
+    ],
+    "10.2 Check, deploy, sync iOS, commit and push": [
+      {
+        "executionId": "c0f07d0a-25c5-420d-9108-1aef8f322654",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798598511740
+      },
+      {
+        "executionId": "c0f07d0a-25c5-420d-9108-1aef8f322654",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798599736422
+      }
+    ],
+    "9. Calisthenics drills follow the plan": [
+      {
+        "executionId": "c0f07d0a-25c5-420d-9108-1aef8f322654",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798599723389
       }
     ]
   }

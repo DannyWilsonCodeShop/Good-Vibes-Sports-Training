@@ -1,5 +1,5 @@
-// APFT scoring (pure). Tables: src/data/apft.ts (FM 7-22 Appendix A / DA Form 705).
-import { APFT } from '../data/apft';
+// Fitness test scoring (pure). Tables: src/data/testScoreTables.ts (standard push-up, sit-up and 2-mile run point tables).
+import { SCORE_TABLES } from '../data/testScoreTables';
 import type { AgeGroup, ScoreSex } from './coach/types';
 
 function repPoints(table: number[], reps: number): number {
@@ -10,17 +10,17 @@ function repPoints(table: number[], reps: number): number {
 }
 
 export function pushupPoints(reps: number, ageGroup: AgeGroup, sex: ScoreSex): number {
-  return repPoints(APFT[ageGroup][sex].pushups, reps);
+  return repPoints(SCORE_TABLES[ageGroup][sex].pushups, reps);
 }
 
 export function situpPoints(reps: number, ageGroup: AgeGroup, sex: ScoreSex): number {
-  return repPoints(APFT[ageGroup][sex].situps, reps);
+  return repPoints(SCORE_TABLES[ageGroup][sex].situps, reps);
 }
 
 /** A time scores the points of the first row whose seconds are >= the time (rounds up to the next listed time). */
 export function runPoints(seconds: number, ageGroup: AgeGroup, sex: ScoreSex): number {
   if (!Number.isFinite(seconds) || seconds < 0) return 0;
-  const rows = APFT[ageGroup][sex].run;
+  const rows = SCORE_TABLES[ageGroup][sex].run;
   for (const r of rows) if (r.seconds >= seconds) return r.points;
   return 0;
 }

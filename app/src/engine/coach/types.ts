@@ -10,7 +10,7 @@ export type ScoreSex = 'male' | 'female';
 
 export const AGE_GROUPS: readonly AgeGroup[] = ['17-21', '22-26', '27-31', '32-36', '37-41', '42-46', '47-51', '52-56', '57-61', '62+'];
 
-/** APFT age group for an age in years (under 17 counts as 17-21). */
+/** Scoring age group for an age in years (under 17 counts as 17-21). */
 export function ageGroupFor(age: number): AgeGroup {
   if (!Number.isFinite(age) || age <= 21) return '17-21';
   if (age >= 62) return '62+';
@@ -51,7 +51,7 @@ export interface PlannedWorkout {
   intensity: 'hard' | 'moderate' | 'easy';
   minutes: number;
   variant?: 'short' | 'full' | 'drills' | 'open' | 'speed' | 'pre' | 'mid' | 'post';
-  /** Calisthenics only: add the running drills (Build-phase weeks that have a Run). Set by the Planner. */
+  /** Old data only, ignored when read. The running drills are decided by planCaliDrills. */
   withRunDrills?: boolean;
   done?: string;
   moved?: boolean;

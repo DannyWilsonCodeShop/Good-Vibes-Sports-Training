@@ -44,8 +44,8 @@ export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwar
   // The Program's plan for today (Requirement 5.6): the wheel starts on today's type, once per day.
   const today = todayLocal();
   const dp = useMemo(
-    () => dayPlan(data.program, data.programWeeks, sessions, data.fitnessTests, data.checkIns, today),
-    [data.program, data.programWeeks, sessions, data.fitnessTests, data.checkIns, today],
+    () => dayPlan(data.program, data.programWeeks, sessions, data.fitnessTests, data.checkIns, today, data.coachProfile),
+    [data.program, data.programWeeks, sessions, data.fitnessTests, data.checkIns, today, data.coachProfile],
   );
   if (dp?.workout?.type) startWheelOnce(wheelIndexFor(dp.workout.type, WHEEL_ORDER.map((w) => w.type)), today);
   const [weighOpen, setWeighOpen] = useState(false);
@@ -115,7 +115,7 @@ export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwar
   }
   const planSlot: PlanSlot | null = dp
     ? {
-        card: dp.workout?.type ? { type: dp.workout.type, name: itemName(dp.workout), line: workoutLine(data, dp.workout), item: dp.workout } : null,
+        card: dp.workout?.type ? { type: dp.workout.type, name: itemName(dp.workout), line: workoutLine(data, dp.workout, dp.cali), item: dp.workout } : null,
         tomorrow: dp.workout ? null : upcomingLine(dp.upcoming, today, fmtDayShort),
         onStart: pickPlanned,
         notice,

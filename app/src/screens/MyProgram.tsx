@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { LineChart } from '../components/Charts';
 import { CheckInIcon, TestIcon, TRAINING_ICON } from '../components/Icons';
 import { PhotoCompare, PhotoTile } from '../components/PhotoCompare';
-import { formatRun } from '../engine/apft';
+import { formatRun } from '../engine/testScore';
 import { bodyWeightPoints } from '../engine/body';
 import { dateOf, moveItem, weekFor } from '../engine/coach/adapt';
 import { testKindOf } from '../engine/coach/due';
@@ -36,6 +36,7 @@ import {
   type StripCell,
   type TestEvent,
 } from '../engine/coach/myProgram';
+import { caliPlanLabel, planCaliDrills } from '../engine/coach/caliPlan';
 import { pauseProgram, programSummary, resumeProgram } from '../engine/coach/program';
 import { answersSummary, explainProgramTemplate } from '../engine/coach/templates';
 import { defaultProfile, type CheckInRecord, type FitnessTestRecord, type PlannedWorkout, type ProgramWeek } from '../engine/coach/types';
@@ -101,6 +102,7 @@ export function MyProgram({
   const profile = coachProfile ?? defaultProfile(settings.weeklyGoal);
   const stored = useMemo(() => (program ? data.programWeeks.filter((w) => w.programId === program.id) : []), [program, data.programWeeks]);
   const weeks = useMemo(() => displayWeeks(stored, sessions, fitnessTests, checkIns), [stored, sessions, fitnessTests, checkIns]);
+  const cali = useMemo(() => planCaliDrills(weeks, profile, today), [weeks, profile, today]);
   const [open, setOpen] = useState<number | null | undefined>(undefined);
   const [moving, setMoving] = useState<{ weekN: number; itemId: string } | null>(null);
   const [confirm, setConfirm] = useState<'pause' | 'resume' | null>(null);
@@ -186,6 +188,7 @@ export function MyProgram({
         <span className="mp-item-text">
           <strong>{itemName(it)}</strong>
           <span className="muted tiny">
+            {cali.get(it.id) ? `${caliPlanLabel(cali.get(it.id)!)} · ` : ''}
             {fmtDayShort(date)} · {it.minutes} min{it.moved ? ' · moved' : ''}
           </span>
         </span>

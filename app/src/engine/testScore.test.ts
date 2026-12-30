@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { APFT } from '../data/apft';
-import { formatRun, parseRun, pushupPoints, runPoints, scoreTest, situpPoints } from './apft';
+import { SCORE_TABLES } from '../data/testScoreTables';
+import { formatRun, parseRun, pushupPoints, runPoints, scoreTest, situpPoints } from './testScore';
 import { AGE_GROUPS } from './coach/types';
 
 const mmss = (s: string) => parseRun(s) as number;
 
-describe('APFT anchors (DA Form 705)', () => {
+describe('Fitness test score anchors', () => {
   it('male 17-21', () => {
     expect(pushupPoints(71, '17-21', 'male')).toBe(100);
     expect(pushupPoints(42, '17-21', 'male')).toBe(60);
@@ -77,7 +77,7 @@ describe('table sanity', () => {
   it('is non-decreasing in reps, non-increasing in run time, within 0-100', () => {
     for (const g of AGE_GROUPS) {
       for (const s of ['male', 'female'] as const) {
-        const t = APFT[g][s];
+        const t = SCORE_TABLES[g][s];
         for (let i = 1; i < t.pushups.length; i++) expect(t.pushups[i]).toBeGreaterThanOrEqual(t.pushups[i - 1]);
         for (let i = 1; i < t.situps.length; i++) expect(t.situps[i]).toBeGreaterThanOrEqual(t.situps[i - 1]);
         for (let i = 1; i < t.run.length; i++) {

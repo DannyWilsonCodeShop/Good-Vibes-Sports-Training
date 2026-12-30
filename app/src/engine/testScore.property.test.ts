@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
-import { pushupPoints, situpPoints, runPoints, scoreTest, formatRun, parseRun } from './apft';
+import { pushupPoints, situpPoints, runPoints, scoreTest, formatRun, parseRun } from './testScore';
 import { AGE_GROUPS } from './coach/types';
 
-// Feature: ai-training-guide, Property 8: APFT scoring
+// Feature: ai-training-guide, Property 8: Fitness test scoring
 // **Validates: Requirements 7.5, 7.6**
 
 const ageGroup = fc.constantFrom(...AGE_GROUPS);
@@ -20,7 +20,7 @@ const raw = fc.record({
 const cfg = { numRuns: 100 };
 const inRange = (n: number) => n >= 0 && n <= 100;
 
-describe('Property 8: APFT scoring', () => {
+describe('Property 8: Fitness test scoring', () => {
   it('each event scores between 0 and 100', () => {
     fc.assert(
       fc.property(ageGroup, sex, reps, secs, (g, s, r, t) => {

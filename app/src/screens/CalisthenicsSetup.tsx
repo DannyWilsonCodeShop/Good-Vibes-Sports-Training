@@ -68,7 +68,6 @@ export function CalisthenicsSetup({ data, onBack }: { data: AppData; onBack: () 
             { heading: "What's in it", items: RUNNING.map((id) => DRILL_BY_ID[id].name) },
             { heading: 'When', body: 'Done right after the Preparation Drill, before the Conditioning Drill.' },
           ]}
-          footer="Based on U.S. Army Field Manual FM 7-22."
           onClose={() => setRunInfo(false)}
         />
       )}
@@ -80,7 +79,6 @@ export function CalisthenicsSetup({ data, onBack }: { data: AppData; onBack: () 
             { heading: "What's in it", items: drill.exercises.map((e) => e.name), ordered: true },
             { heading: 'How many', body: drill.reps },
           ]}
-          footer="Based on U.S. Army Field Manual FM 7-22."
           onClose={() => setInfo(null)}
         />
       )}

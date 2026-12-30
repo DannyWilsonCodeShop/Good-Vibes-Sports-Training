@@ -29,7 +29,7 @@ describe('buildCalisthenicsSession', () => {
     const s = buildCalisthenicsSession(['cd1', 'mmd2', 'recovery', 'mmd1', 'hsd', 'prep'], 'x', NOW);
     expect(orderDrills(['cd1', 'mmd2', 'recovery', 'mmd1', 'hsd', 'prep'])).toEqual(['prep', 'hsd', 'mmd1', 'mmd2', 'cd1', 'recovery']);
     const groups = s.items.map((i) => i.group).filter((g, i, a) => a.indexOf(g) === i);
-    expect(groups).toEqual(['Preparation Drill', 'Hip Stability Drill', 'Military Movement Drill 1', 'Military Movement Drill 2', 'Conditioning Drill 1', 'Recovery Drill']);
+    expect(groups).toEqual(['Preparation Drill', 'Hip Stability Drill', 'Running Drill 1', 'Running Drill 2', 'Conditioning Drill 1', 'Recovery Drill']);
     const hsd = s.items.filter((i) => i.key.startsWith('hsd:'));
     expect(hsd).toHaveLength(5);
     expect(hsd.every((i) => i.tracking === 'bodyweight')).toBe(true);

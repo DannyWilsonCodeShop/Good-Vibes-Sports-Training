@@ -14,6 +14,7 @@ import { fmtClock, fmtDate, fmtDayShort, fmtMinutes } from '../format';
 import type { AppData } from '../store';
 import { HeightForm, WeekStrip } from './JumpSetup';
 import { caliTotalReps } from '../engine/calisthenics';
+import { groupLabel } from '../data/calisthenics';
 import { setText } from './Summary';
 import { RunSummary } from '../run/RunSummary';
 import { OpenPlayDetails } from '../components/OpenPlayDetails';
@@ -110,7 +111,7 @@ export function SessionDetail({ data, session, onBack }: { data: AppData; sessio
               <span className="muted tiny">⏱ {fmtClock(it.activeSec)}</span>
             </div>
             <div className="muted small">
-              {it.group} · {it.sets.length ? setText(session, it) : 'Skipped'}
+              {groupLabel(it.group)} · {it.sets.length ? setText(session, it) : 'Skipped'}
             </div>
           </div>
         ))}

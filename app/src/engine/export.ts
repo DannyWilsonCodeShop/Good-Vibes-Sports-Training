@@ -3,7 +3,8 @@
  * vertical-jump measurement, with dates on every row.
  */
 import type { BodyWeight, JumpHeight, Session } from './types';
-import { formatRun } from './apft';
+import { formatRun } from './testScore';
+import { groupLabel } from '../data/calisthenics';
 import type { CheckInRecord, FitnessTestRecord } from './coach/types';
 import { breakMs, playMs } from './openplay';
 import { GOALS } from './weightEngine';
@@ -119,7 +120,7 @@ export function recordsCsv(
           TYPE_LABEL[s.type],
           s.title,
           s.goal ? GOALS[s.goal].label : '',
-          it.group,
+          groupLabel(it.group),
           it.name,
           set,
           weight,

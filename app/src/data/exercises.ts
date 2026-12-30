@@ -162,7 +162,7 @@ export interface ChecklistStep {
   detail?: string;
 }
 /**
- * Guided full body stretch (the Recovery Drill, U.S. Army FM 7-22, chapter 8): five stretches, each held in
+ * Guided full body stretch (the Recovery Drill): five stretches, each held in
  * two positions. Used for both the warm-up and the cool-down. Keys match the pictures in public/exercises/.
  */
 export interface StretchStep extends ChecklistStep {

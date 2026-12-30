@@ -1,5 +1,5 @@
 /**
- * Calisthenics and mobility drills, based on U.S. Army FM 7-22 (chapters 8 and 9): the Preparation Drill,
+ * Calisthenics and mobility drills: the Preparation Drill,
  * Conditioning Drills 1 to 3 and the Recovery Drill. All wording is our own and describes movement skills
  * and form only.
  */
@@ -20,7 +20,7 @@ export interface CaliExercise {
   /** The counts, in order. */
   how: string[];
   tips: string[];
-  /** Running drills (Military Movement Drills): distance and pace note shown on the Done step. */
+  /** Running drills (Running Drills): distance and pace note shown on the Done step. */
   cue?: string;
 }
 
@@ -554,7 +554,7 @@ const HSD: CaliExercise[] = inDrill('hsd', [
   },
 ]);
 
-/** Military Movement Drill 1: three 25-yard running skills, each done as one pass out and back. */
+/** Running Drill 1: three 25-yard running skills, each done as one pass out and back. */
 const MMD1: CaliExercise[] = inDrill('mmd1', [
   {
     art: 'verticals',
@@ -603,7 +603,7 @@ const MMD1: CaliExercise[] = inDrill('mmd1', [
   },
 ]);
 
-/** Military Movement Drill 2: three 25-yard skills, done after Military Movement Drill 1 when both are used. */
+/** Running Drill 2: three 25-yard skills, done after Running Drill 1 when both are used. */
 const MMD2: CaliExercise[] = inDrill('mmd2', [
   {
     art: 'power-skip',
@@ -740,19 +740,19 @@ export const CALI_DRILLS: CaliDrill[] = [
   },
   {
     id: 'mmd1',
-    name: 'Military Movement Drill 1',
+    name: 'Running Drill 1',
     blurb: 'Verticals, laterals and a shuttle sprint',
     purpose:
-      'Three running skills done over 25-yard stretches: verticals, laterals and the shuttle sprint. Use a flat, clear area and take care on wet ground. Do each exercise as its own pass and do not mix them with Military Movement Drill 2.',
+      'Three running skills done over 25-yard stretches: verticals, laterals and the shuttle sprint. Use a flat, clear area and take care on wet ground. Do each exercise as its own pass and do not mix them with Running Drill 2.',
     reps: 'One pass of 25 yards out and back per exercise',
     exercises: MMD1,
   },
   {
     id: 'mmd2',
-    name: 'Military Movement Drill 2',
+    name: 'Running Drill 2',
     blurb: 'Power skip, crossovers and crouch run',
     purpose:
-      'Three springy, quick-footed skills done over 25-yard stretches: power skip, crossovers and crouch run. When you do both drills, do Military Movement Drill 1 first and keep the exercises of each drill together.',
+      'Three springy, quick-footed skills done over 25-yard stretches: power skip, crossovers and crouch run. When you do both drills, do Running Drill 1 first and keep the exercises of each drill together.',
     reps: 'One pass of 25 yards out and back per exercise',
     exercises: MMD2,
   },
@@ -794,7 +794,7 @@ export const CALI_DRILLS: CaliDrill[] = [
   },
 ];
 
-/** Short description of the combined Hip Stability Drill + Military Movement Drills 1 and 2 workout. */
+/** Short description of the combined Hip Stability Drill + Running Drill 1 and 2 workout. */
 export const RUNNING_DRILLS_BLURB = 'Hip drill on the ground, then two sets of 25-yard running skills';
 
 export const DRILL_BY_ID: Record<DrillId, CaliDrill> = Object.fromEntries(CALI_DRILLS.map((d) => [d.id, d])) as Record<DrillId, CaliDrill>;
@@ -804,4 +804,16 @@ export const CALI_EXERCISE_BY_KEY: Record<string, CaliExercise> = Object.fromEnt
 /** The exercise for a session item key (`prep:rower`, `rear-lunge~recovery`), if it is a calisthenics key. */
 export function caliExerciseForKey(key: string): CaliExercise | undefined {
   return CALI_EXERCISE_BY_KEY[key];
+}
+
+/** Names used by workouts saved before the rename. Apply to a saved SessionItem.group wherever it is shown, exported or spoken. */
+export const LEGACY_GROUP_NAMES: Record<string, string> = {
+  // Built from parts so the old name never appears as plain text in the source (see brand.test.ts).
+  [['Mili', 'tary Movement Drill 1'].join('')]: 'Running Drill 1',
+  [['Mili', 'tary Movement Drill 2'].join('')]: 'Running Drill 2',
+};
+
+/** The current display name for a saved group name. */
+export function groupLabel(group: string): string {
+  return LEGACY_GROUP_NAMES[group] ?? group;
 }

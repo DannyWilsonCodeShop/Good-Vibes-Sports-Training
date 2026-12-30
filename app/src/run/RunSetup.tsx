@@ -79,7 +79,6 @@ export function RunSetup({ data, onBack, planned }: { data: AppData; onBack: () 
               body: 'Do the hip drill on the ground, 5 slow reps of each move (up to 10 if you want more). Then run each movement drill as a 25-yard pass out and back, and tap Done after each one.',
             },
           ]}
-          footer="Based on U.S. Army Field Manual FM 7-22."
           onClose={() => setInfo(false)}
         />
       )}

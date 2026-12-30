@@ -6,8 +6,10 @@ import { handleSpotifyCallback } from './music/spotify';
 import type { Session, TrainingType } from './engine/types';
 import { begin, finish } from './engine/wizard';
 import { buildHoops } from './engine/session';
-import { buildCalisthenicsSession, plannedDrills } from './engine/calisthenics';
+import { buildCalisthenicsSession } from './engine/calisthenics';
 import { startTarget, type StartTarget } from './engine/coach/startTarget';
+import { planCaliDrills } from './engine/coach/caliPlan';
+import { displayWeeks } from './engine/coach/myProgram';
 import type { PlannedWorkout } from './engine/coach/types';
 import { elapsedSec, simplify } from './engine/run';
 import { RunScreen } from './run/RunScreen';
@@ -31,7 +33,7 @@ import { mondayOf, type CoachStepId } from './screens/coachSteps';
 import { MyProgram } from './screens/MyProgram';
 import { rebuildFuture } from './engine/coach/program';
 import { COACH_LAUNCH_VERSION, shouldLaunchCoach } from './engine/coach/launch';
-import type { CoachProfile } from './engine/coach/types';
+import { defaultProfile, type CoachProfile } from './engine/coach/types';
 import { todayLocal } from './format';
 import { watchPhotoQueue } from './aws/photos';
 import { SetupWizard } from './screens/SetupWizard';
@@ -264,7 +266,10 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
 
   // Start a Planned_Workout directly, with no choice screen (Requirement 14).
   function startPlanned(item: PlannedWorkout) {
-    const target = startTarget(item, { strengthDay: data.plans.length ? nextDay(data.plans, data.sessions).name : undefined });
+    const prog = data.program;
+    const shown = prog ? displayWeeks(data.programWeeks.filter((w) => w.programId === prog.id), data.sessions, data.fitnessTests, data.checkIns) : [];
+    const cali = item.type === 'calisthenics' ? planCaliDrills(shown, data.coachProfile ?? defaultProfile(data.settings.weeklyGoal), todayLocal()).get(item.id) : undefined;
+    const target = startTarget(item, { strengthDay: data.plans.length ? nextDay(data.plans, data.sessions).name : undefined, cali });
     if (!target) return;
     setTodayOpen(false);
     setTab('train');
@@ -290,7 +295,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
         break;
       case 'calisthenics':
         unlockAudio();
-        data.setActive(begin(buildCalisthenicsSession(plannedDrills(data.sessions, target.runDrills), newId(), now), now.getTime()));
+        data.setActive(begin(buildCalisthenicsSession(target.drills, newId(), now, true), now.getTime()));
         setSetup(null);
         break;
       case 'run':
@@ -361,7 +366,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     );
   if (todayOpen) {
     const day = todayLocal();
-    const dp = dayPlan(data.program, data.programWeeks, data.sessions, data.fitnessTests, data.checkIns, day);
+    const dp = dayPlan(data.program, data.programWeeks, data.sessions, data.fitnessTests, data.checkIns, day, data.coachProfile);
     if (dp)
       return (
         <main className="wizard-main">

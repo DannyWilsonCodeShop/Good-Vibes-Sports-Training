@@ -53,7 +53,6 @@ export function CaliExerciseInfo({ ex, onClose }: { ex: CaliExercise; onClose: (
         { heading: "How it's done", items: ex.how.map(stripCount), ordered: true },
         { heading: 'Form tips', items: ex.tips },
       ]}
-      footer="Based on U.S. Army Field Manual FM 7-22."
       onClose={onClose}
     />
   );

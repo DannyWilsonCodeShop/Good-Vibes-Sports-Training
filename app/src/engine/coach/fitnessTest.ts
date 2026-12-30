@@ -1,8 +1,8 @@
 /**
  * Fitness_Test flow logic (pure, Requirement 7): wall-clock phases, the persisted in-progress state and its
- * reducer, spoken calls, which scoring to use, and the saved record. FM 7-22, Appendix A.
+ * reducer, spoken calls, which scoring to use, and the saved record.
  */
-import { scoreTest } from '../apft';
+import { scoreTest } from '../testScore';
 import type { RunData } from '../run';
 import { newRun } from '../run';
 import type { AgeGroup, FitnessTestRecord, ScoreSex } from './types';

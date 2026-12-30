@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { greeting } from '../coach/greeting';
 import { CheckInIcon, TRAINING_ICON, TestIcon, YogaIcon, type Icon as IconType } from '../components/Icons';
+import { caliPlanLabel, type CaliPlan } from '../engine/coach/caliPlan';
 import { itemName, PHASE_LABEL, TEST_KIND_LABEL } from '../engine/coach/myProgram';
 import { explainWeekTemplate } from '../engine/coach/templates';
 import type { TodayView } from '../engine/coach/today';
@@ -11,8 +12,8 @@ import type { AppData } from '../store';
 import { nextDay } from './StrengthSetup';
 
 /** The detail line under a planned workout's name: minutes, and the plan day for Strength. */
-export function workoutLine(data: AppData, item: PlannedWorkout): string {
-  const base = `${item.minutes} min`;
+export function workoutLine(data: AppData, item: PlannedWorkout, cali?: CaliPlan): string {
+  const base = cali ? `${caliPlanLabel(cali)} · ${item.minutes} min` : `${item.minutes} min`;
   return item.type === 'strength' && data.plans.length ? `${base} · ${nextDay(data.plans, data.sessions).name}` : base;
 }
 
@@ -71,7 +72,7 @@ export function Today({
     Icon = t ? TRAINING_ICON[t] : YogaIcon;
     label = "Today's workout";
     title = itemName(view.item);
-    sub = workoutLine(data, view.item);
+    sub = workoutLine(data, view.item, view.plan.cali);
     start = t ? { text: 'Start', run: () => onWorkout(item) } : null;
   } else {
     label = 'Rest day';

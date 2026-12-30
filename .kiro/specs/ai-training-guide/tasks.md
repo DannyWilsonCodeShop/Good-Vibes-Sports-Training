@@ -77,13 +77,26 @@ Build the Guide in layers: shared types and sync first, then the pure engines (A
   - [x] 7.1 Guardrail: outcome and purpose phrases in `coach-shared.ts` (app copy kept identical), stricter coach system prompt with allowed and forbidden example sentences, templates checked against the new rules, unit and property tests, deploy the coach Lambda and run a live check
     - _Requirements: 10.4, 10.4a, 11.2, 11.3_
 
-- [ ] 8. Launch for everyone and start sessions directly
+- [x] 8. Launch for everyone and start sessions directly
   - [x] 8.1 One-time Coach launch for all users (`COACH_LAUNCH_VERSION`, `settings.coachLaunch`, skip users with an active Program, keep saved settings, mark seen on finish or close), with unit tests
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5_
   - [x] 8.2 Start the planned session directly from Today and the Home card: variants on every Planned_Workout, direct start for Yoga, Basketball, Calisthenics (with running drills), Run and speed runs, Strength and Plyometrics; unit tests and a browser check
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8_
-  - [-] 8.3 Check, deploy, sync iOS, commit and push
+  - [x] 8.3 Check, deploy, sync iOS, commit and push
     - _Requirements: 13.1, 14.1_
+
+- [x] 9. Calisthenics drills follow the plan
+  - [x] 9.1 `engine/coach/caliPlan.ts`: `planCaliDrills` (phase orders, goal-based Peak order, easy items, taper and test weeks, the Conditioning Drill 3 day block, running drills, rotation advanced only by finished items) and `caliPlanLabel`; `startTarget` returns the planned drills; App starts them directly; labels on Today, the Home card and My Program; `withRunDrills` rule removed from `rules.ts`; "Calisthenics · Easy" title; unit tests and a browser check at 390×844 and 375×667
+    - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.7, 15.8, 15.9, 15.10, 15.11, 15.12, 15.13_
+  - [x] 9.2 Write property test for planned Calisthenics drills
+    - **Property 12: Calisthenics drills follow the plan**
+    - **Validates: Requirements 15.1, 15.2, 15.5, 15.6, 15.7, 15.8, 15.9**
+
+- [ ] 10. Remove outside names and ship
+  - [x] 10.1 Rename "Military Movement Drill 1/2" to "Running Drill 1/2" with legacy group-name mapping for saved workouts; remove the FM 7-22 footers; reword the fitness test and Settings lines; rename the `apft` files, constant, type and script; clean comments and the YMCA note; add `brand.test.ts` scanning the App, Lambdas, CDK, web page, Info.plist and README
+    - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6_
+  - [-] 10.2 Check, deploy, sync iOS, commit and push
+    - _Requirements: 15.10, 16.1_
 
 ## Notes
 
@@ -109,7 +122,10 @@ Build the Guide in layers: shared types and sync first, then the pure engines (A
     { "id": 10, "tasks": ["7.1"] },
     { "id": 11, "tasks": ["8.1"] },
     { "id": 12, "tasks": ["8.2"] },
-    { "id": 13, "tasks": ["8.3"] }
+    { "id": 13, "tasks": ["8.3"] },
+    { "id": 14, "tasks": ["9.1"] },
+    { "id": 15, "tasks": ["9.2", "10.1"] },
+    { "id": 16, "tasks": ["10.2"] }
   ]
 }
 ```

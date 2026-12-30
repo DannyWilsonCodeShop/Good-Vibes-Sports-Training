@@ -3,7 +3,7 @@
  */
 import { JUMP_EXERCISES } from '../data/plyometrics';
 import { HOOPS_SECTIONS } from '../data/basketball';
-import { caliExerciseForKey } from '../data/calisthenics';
+import { caliExerciseForKey, groupLabel } from '../data/calisthenics';
 import type { Session } from '../engine/types';
 import { GOALS, type Unit } from '../engine/weightEngine';
 
@@ -30,13 +30,13 @@ export function introPhrase(session: Session, idx: number, weight: number | null
     const sectionItems = session.items.filter((x) => x.group === it.group);
     const first = sectionItems[0] === it && it.sets.length === 0;
     const n = HOOPS_SECTIONS.findIndex((s) => s.name === it.group) + 1;
-    const head = first ? `Section ${n}, ${it.group}. ` : '';
+    const head = first ? `Section ${n}, ${groupLabel(it.group)}. ` : '';
     if (it.tracking === 'seconds') return `${head}${it.name}. ${setText} Tap start when ready.`.replace(/\s+/g, ' ').trim();
     if (it.tracking === 'count') return `${head}${it.name}. Count your makes.`;
     return `${head}${it.name}.`;
   }
 
-  // Military Movement Drills: the name and the distance sentence of the cue; the rest is on screen.
+  // Running Drills: the name and the distance sentence of the cue; the rest is on screen.
   if (it.tracking === 'check' && session.type === 'calisthenics' && /^mmd[12]:/.test(it.key) && it.detail) return `${it.name}. ${it.detail.split(/(?<=\.)\s/)[0]}`;
   if (it.tracking === 'check') return it.detail ? `${it.name}. ${it.detail.replace(/\.$/, "")}.` : `${it.name}.`;
 

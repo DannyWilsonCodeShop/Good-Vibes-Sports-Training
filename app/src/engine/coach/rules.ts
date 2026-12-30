@@ -313,7 +313,6 @@ function fixMinimums(mix: PlanType[], allowed: Set<PlanType>): void {
 interface Draft {
   type: PlanType;
   variant?: Variant;
-  withRunDrills?: boolean;
   minutes: number;
   intensity: Intensity;
 }
@@ -327,8 +326,6 @@ function finalize(types: PlanType[], profile: CoachProfile, phase: Phase): Draft
   const mins = profile.goals.includes('habit') ? Math.min(profile.minutes, 30) : profile.minutes;
   const yogaCount = types.filter((t) => t === 'yoga').length;
   const buildLike = phase === 'build' || phase === 'peak';
-  // Build weeks that have a Run add the running drills to Calisthenics (Requirement 14.4).
-  const runDrills = phase === 'build' && types.includes('run');
   let yogaSeen = 0;
   let hoopsSeen = 0;
   let runSeen = 0;
@@ -367,9 +364,7 @@ function finalize(types: PlanType[], profile: CoachProfile, phase: Phase): Draft
         }
         break;
     }
-    const draft: Draft = { type, variant, minutes, intensity: intensityOf(type, variant) };
-    if (type === 'calisthenics' && runDrills) draft.withRunDrills = true;
-    return draft;
+    return { type, variant, minutes, intensity: intensityOf(type, variant) };
   });
 }
 
@@ -575,7 +570,6 @@ export function planWeek(
         minutes: d.minutes,
       };
       if (d.variant) item.variant = d.variant;
-      if (d.withRunDrills) item.withRunDrills = true;
       items.push(item);
     }
   }
