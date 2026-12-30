@@ -95,6 +95,12 @@ export interface Session {
   openPlay?: OpenPlay;
   /** Yoga flow clock (see engine/yoga.ts). */
   yoga?: YogaState;
+  /** Wizard workouts: paused since this moment (epoch ms). Saved with the session, so a reopen is still paused. */
+  paused?: { at: number };
+  /** Total ms spent paused (earlier pauses). Not counted in the workout time. */
+  pausedMs?: number;
+  /** The user tapped "Start stretches" after the warm-up run. */
+  stretchStarted?: boolean;
 }
 
 export interface BodyWeight {

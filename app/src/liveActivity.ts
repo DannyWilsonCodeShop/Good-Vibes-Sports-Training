@@ -6,7 +6,7 @@ import { registerPlugin } from '@capacitor/core';
 import { isNative } from './native';
 
 interface VybeTimerPlugin {
-  show(o: { workout: string; title: string; detail: string; mode: 'exercise' | 'rest'; start: number; end?: number }): Promise<{ shown: boolean }>;
+  show(o: { workout: string; title: string; detail: string; mode: 'exercise' | 'rest' | 'paused'; start: number; end?: number }): Promise<{ shown: boolean }>;
   end(): Promise<void>;
 }
 

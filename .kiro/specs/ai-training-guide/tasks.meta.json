@@ -869,6 +869,52 @@
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798611754982
       }
+    ],
+    "15.1 Session pause state in the engine (paused time excluded from active time), always-visible Pause button and Paused panel in the guided workout screens and the Yoga player, all clocks and the voice stop, break notification cancelled and rescheduled, Lock Screen shows Paused, survives reopening; \"Ready for the stretches?\" screen after the warm-up run; unit tests and a browser check at 390x844 and 375x667": [
+      {
+        "executionId": "89a57338-07c7-4d97-9d92-58ccff932fba",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798615571650
+      },
+      {
+        "executionId": "20653801-7740-408d-9089-c1e900689e3e",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798615622016
+      },
+      {
+        "executionId": "2f6e58f0-b447-4480-b151-11565eda2547",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798635249348
+      },
+      {
+        "executionId": "2f6e58f0-b447-4480-b151-11565eda2547",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798637031855
+      }
+    ],
+    "15.2 Check, deploy, sync iOS, update the Documents copy, commit and push": [
+      {
+        "executionId": "89a57338-07c7-4d97-9d92-58ccff932fba",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798615571717
+      },
+      {
+        "executionId": "2f6e58f0-b447-4480-b151-11565eda2547",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798637044821
+      },
+      {
+        "executionId": "2f6e58f0-b447-4480-b151-11565eda2547",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798638879572
+      }
+    ],
+    "15. Pause at any time": [
+      {
+        "executionId": "2f6e58f0-b447-4480-b151-11565eda2547",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798638879620
+      }
     ]
   }
 }

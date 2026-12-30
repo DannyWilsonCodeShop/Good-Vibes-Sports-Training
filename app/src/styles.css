@@ -106,8 +106,15 @@ button.text-btn { width: 100%; background: none; border: 0; color: var(--muted);
 .gold-text { color: var(--gold-text); }
 
 /* ---------- wizard ---------- */
-.wiz-top { display: grid; grid-template-columns: 84px 1fr 84px; align-items: center; margin-bottom: 10px; }
-.wiz-top .title { text-align: center; font-weight: 600; }
+.wiz-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; align-items: center; margin-bottom: 10px; }
+.wiz-top .title { text-align: center; font-weight: 600; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wiz-top-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.pause-btn { background: var(--accent-tint); color: var(--accent-text); border: 0; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+.paused-panel { position: fixed; inset: 0; z-index: 15; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: calc(env(safe-area-inset-top) + 16px) 24px calc(env(safe-area-inset-bottom) + 16px); text-align: center; }
+.paused-panel h1 { font-size: 2.2rem; margin: 0; }
+.paused-panel .paused-actions { width: 100%; max-width: 360px; display: grid; gap: 10px; }
+.stretch-gate { align-items: center; text-align: center; }
+.stretch-gate .gate-title { font-size: clamp(1.4rem, 3.6vh, 2rem); font-weight: 800; margin: 2px 0 0; }
 .icon-btn { background: none; border: 0; color: var(--muted); font-size: 1.4rem; padding: 4px; text-align: left; }
 .timer { color: var(--accent-text); font-weight: 700; font-size: 0.95rem; font-variant-numeric: tabular-nums; text-align: right; }
 .progress { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 26px; }

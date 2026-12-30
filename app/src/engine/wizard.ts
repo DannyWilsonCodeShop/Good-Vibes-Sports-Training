@@ -43,7 +43,8 @@ export function totalSets(s: Session): number {
 
 function stintSec(s: Session, now: number): number {
   if (!s.timer) return 0;
-  return Math.min(STINT_CAP_SEC, Math.max(0, (now - s.timer.since) / 1000));
+  const t = s.paused ? Math.min(now, s.paused.at) : now; // frozen while paused
+  return Math.min(STINT_CAP_SEC, Math.max(0, (t - s.timer.since) / 1000));
 }
 
 /** Seconds on an item including the running clock. */
@@ -136,13 +137,16 @@ export function undoLastSet(s: Session, now: number): Session {
 }
 
 export function finish(s: Session, now: number): Session {
+  const pausedMs = (s.pausedMs ?? 0) + (s.paused ? Math.max(0, now - s.paused.at) : 0);
   const closed = step(s, now, () => {});
   return {
     ...closed,
+    paused: undefined,
+    pausedMs: pausedMs || undefined,
     timer: undefined,
     focus: undefined,
     finishedAt: new Date(now).toISOString(),
-    durationSec: Math.round((now - Date.parse(s.startedAt)) / 1000),
+    durationSec: Math.round((now - Date.parse(s.startedAt) - pausedMs) / 1000),
   };
 }
 

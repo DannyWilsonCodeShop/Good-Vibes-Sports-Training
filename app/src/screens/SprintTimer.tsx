@@ -22,14 +22,38 @@ const spokenSprint = (sec: number) => {
  * Timed sprint (17s): START -> 3-2-1 -> GO -> stopwatch -> STOP -> result (reward under a minute) -> logged.
  * Every sprint's time is shown as a split list with the best marked.
  */
-export function SprintTimer({ item, coach, onDone }: { item: SessionItem; coach: Coach; onDone: (seconds: number) => void }) {
+export function SprintTimer({ item, coach, onDone, paused = false }: { item: SessionItem; coach: Coach; onDone: (seconds: number) => void; paused?: boolean }) {
   const [phase, setPhase] = useState<'ready' | 'count' | 'run' | 'result'>('ready');
   const [count, setCount] = useState(3);
   const [startAt, setStartAt] = useState(0);
   const [result, setResult] = useState(0);
   const [now, setNow] = useState(Date.now());
+  const [pausedAt, setPausedAt] = useState<number | null>(paused ? Date.now() : null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  // Pause: the stopwatch holds and continues from where it stopped; a 3-2-1 that was counting starts over from START.
+  useEffect(() => {
+    if (paused) {
+      setPausedAt((p) => p ?? Date.now());
+      if (phase === 'count') {
+        timers.current.forEach(clearTimeout);
+        timers.current = [];
+        setPhase('ready');
+      }
+    } else if (pausedAt !== null) {
+      const gap = Date.now() - pausedAt;
+      setStartAt((s) => s + gap);
+      setPausedAt(null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paused]);
+  // After the result shows for a moment, log it (the moment does not run down while paused).
+  useEffect(() => {
+    if (phase !== 'result' || paused) return;
+    const t = setTimeout(() => onDone(result), 2600);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, paused]);
   useEffect(() => {
     if (phase !== 'run') return;
     const t = setInterval(() => setNow(Date.now()), 100);
@@ -69,10 +93,9 @@ export function SprintTimer({ item, coach, onDone }: { item: SessionItem; coach:
     const fast = sec < SPRINT_GOAL_SEC;
     coach.tone('done');
     coach.say(fast ? `${spokenSprint(sec)}. Under a minute!` : `${spokenSprint(sec)}.`);
-    timers.current.push(setTimeout(() => onDone(sec), 2600));
   }
 
-  const running = (now - startAt) / 1000;
+  const running = ((pausedAt ?? now) - startAt) / 1000;
 
   return (
     <div className="sprint">

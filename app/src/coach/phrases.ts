@@ -98,3 +98,10 @@ export function finishPhrase(count: number, goal: number): string {
     ? `Workout saved. That's ${count} of ${goal} this week. Weekly goal met.`
     : `Workout saved. That's ${count} of ${goal} this week.`;
 }
+/** Stretch start: the name (and the side or position) first, then "Get ready". */
+export const stretchReadyPhrase = (name: string, position: string) => `${name}, ${position}. Get ready.`;
+/** Yoga pose call-out: name first, then the side, then the cue. There is no "Get ready" in front of it. */
+export function yogaPosePhrase(name: string, side: string | null, cue?: string): string {
+  return `${name}.${side ? ` ${side} side.` : ''}${cue ? ` ${cue}.` : ''}`;
+}
+export const stretchGatePhrase = 'Ready for the stretches? Tap start when you are ready.';

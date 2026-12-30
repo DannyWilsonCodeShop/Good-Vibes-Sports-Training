@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { stretchReadyPhrase } from '../coach/phrases';
 import { STRETCH_HOLD_SEC, STRETCH_READY_SEC, STRETCH_SWITCH_SEC, type StretchStep } from '../data/exercises';
 import type { Coach } from './Wizard';
+import { useActiveMs } from './useActiveMs';
 
 interface Phase {
   kind: 'ready' | 'hold' | 'switch';
@@ -28,18 +30,11 @@ export function stretchAt(el: number): { index: number; left: number; frac: numb
 }
 
 /** Guided stretch. Starts on its own; Done (below) still skips ahead at any time. */
-export function StretchGuide({ stretch, coach, onDone }: { stretch: StretchStep; coach: Coach; onDone: () => void }) {
-  const [t0] = useState(() => Date.now());
-  const [now, setNow] = useState(Date.now());
+export function StretchGuide({ stretch, coach, onDone, paused = false }: { stretch: StretchStep; coach: Coach; onDone: () => void; paused?: boolean }) {
+  const activeMs = useActiveMs(paused);
   const said = useRef<Set<string>>(new Set());
   const finished = useRef(false);
-
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(id);
-  }, []);
-
-  const { index, left, frac } = stretchAt((now - t0) / 1000);
+  const { index, left, frac } = stretchAt(activeMs / 1000);
   const phase = STRETCH_PHASES[index];
 
   const cue = (id: string, fn: () => void) => {
@@ -48,6 +43,7 @@ export function StretchGuide({ stretch, coach, onDone }: { stretch: StretchStep;
     fn();
   };
   useEffect(() => {
+    if (paused) return;
     if (!phase) {
       if (!finished.current) {
         finished.current = true;
@@ -57,7 +53,7 @@ export function StretchGuide({ stretch, coach, onDone }: { stretch: StretchStep;
       }
       return;
     }
-    if (phase.kind === 'ready') cue('start-0', () => coach.say(`Get ready. ${stretch.name}. ${stretch.positions[0]} first.`));
+    if (phase.kind === 'ready') cue('start-0', () => coach.say(stretchReadyPhrase(stretch.name, `${stretch.positions[0]} first`)));
     if (phase.kind === 'hold') {
       cue(`start-${index}`, () => {
         coach.tone('go');
@@ -67,7 +63,7 @@ export function StretchGuide({ stretch, coach, onDone }: { stretch: StretchStep;
     if (phase.kind === 'switch') cue(`start-${index}`, () => coach.say(`Switch. ${stretch.positions[1]}.`));
     if (left <= 3 && left > 0) cue(`tick-${index}-${left}`, () => coach.tone('tick'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index, left]);
+  }, [index, left, paused]);
 
   const label = !phase
     ? 'Done'

@@ -366,3 +366,18 @@ The App is a progress-tracking tool. All guide wording is about scheduling, move
 10. ON the web App, Settings SHALL say "Reminders work in the iPhone app." and SHALL schedule nothing.
 11. THE existing fitness test reminders SHALL keep working, and a day with both SHALL get one workout reminder that names the test.
 12. THE reminder wording SHALL be about the schedule only, with no health claims, no promised results and no guilt wording.
+
+### Requirement 24: Pause at any time, and a break before the stretches
+
+**User Story:** As a user in a guided workout, I want to pause at any moment and to start the stretches when I am ready, so that I can catch my breath after the warm-up run.
+
+#### Acceptance Criteria
+
+1. EVERY guided workout screen (Strength, Plyometrics, Calisthenics, Basketball drills and the Yoga player) SHALL show a Pause button at all times, in the same place, including during holds, breaks, timed sets and sprints.
+2. WHILE paused, THE App SHALL stop every clock on the screen (the workout time, the exercise time, holds, breaks and sprint timers), stop the coach voice and beeps, cancel the pending break notification, and show a full-screen "Paused" panel with Resume and End workout.
+3. WHEN the user taps Resume, every clock SHALL continue from where it stopped, and paused time SHALL NOT count as active time in the saved workout.
+4. WHEN the user ends the warm-up run (taps Done), THE App SHALL show a "Ready for the stretches?" screen with the first stretch and a "Start stretches" button, and SHALL NOT start the first stretch hold until the user taps it.
+5. A paused workout SHALL stay paused when the App is closed and reopened, and THE Lock Screen timer SHALL show "Paused".
+6. THE GPS run and the Interval_Run SHALL keep their own Pause buttons as they are.
+7. FOR every stretch and timed hold, THE coach SHALL say the stretch name (and the side or position when there is one) before "Get ready", for example "Overhead Arm Pull, right arm. Get ready."
+8. ALL spoken words in the App SHALL use one voice, the coach voice chosen in Settings (or the default coach voice when none is chosen), and THE App SHALL never play two spoken lines at the same time; a new line SHALL stop the one before it.

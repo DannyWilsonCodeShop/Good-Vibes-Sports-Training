@@ -7,7 +7,7 @@ struct VybeTimerAttributes: ActivityAttributes {
     public struct ContentState: Codable, Hashable {
         var title: String      // exercise name, or "Rest"
         var detail: String     // "Set 2 of 3" or "Next: Bench Press · set 2 of 3"
-        var mode: String       // "exercise" (counts up) or "rest" (counts down)
+        var mode: String       // "exercise" (counts up), "rest" (counts down) or "paused" (shows the word Paused)
         var start: Date
         var end: Date?
     }
@@ -33,7 +33,9 @@ enum Palette {
 struct TimerText: View {
     let state: VybeTimerAttributes.ContentState
     var body: some View {
-        if state.mode == "rest", let end = state.end, end > state.start {
+        if state.mode == "paused" {
+            Text("Paused")
+        } else if state.mode == "rest", let end = state.end, end > state.start {
             Text(timerInterval: state.start...end, countsDown: true)
         } else {
             Text(state.start, style: .timer)

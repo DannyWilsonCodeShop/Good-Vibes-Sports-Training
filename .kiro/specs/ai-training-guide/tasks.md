@@ -134,6 +134,12 @@ Build the Guide in layers: shared types and sync first, then the pure engines (A
   - [x] 14.4 Check, deploy, sync iOS, update the Documents copy, commit and push
     - _Requirements: 22.1, 23.1_
 
+- [x] 15. Pause at any time
+  - [x] 15.1 Session pause state in the engine (paused time excluded from active time), always-visible Pause button and Paused panel in the guided workout screens and the Yoga player, all clocks and the voice stop, break notification cancelled and rescheduled, Lock Screen shows Paused, survives reopening; "Ready for the stretches?" screen after the warm-up run; unit tests and a browser check at 390x844 and 375x667
+    - _Requirements: 24.1, 24.2, 24.3, 24.4, 24.5, 24.6, 24.7, 24.8_
+  - [x] 15.2 Check, deploy, sync iOS, update the Documents copy, commit and push
+    - _Requirements: 24.1_
+
 ## Notes
 
 - Property tests use fast-check with at least 100 runs, tagged `// Feature: ai-training-guide, Property N`.
@@ -173,7 +179,9 @@ Build the Guide in layers: shared types and sync first, then the pure engines (A
     { "id": 25, "tasks": ["14.1"] },
     { "id": 26, "tasks": ["14.2"] },
     { "id": 27, "tasks": ["14.3"] },
-    { "id": 28, "tasks": ["14.4"] }
+    { "id": 28, "tasks": ["14.4"] },
+    { "id": 29, "tasks": ["15.1"] },
+    { "id": 30, "tasks": ["15.2"] }
   ]
 }
 ```

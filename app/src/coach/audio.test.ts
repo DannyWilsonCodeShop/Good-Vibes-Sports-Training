@@ -1,6 +1,63 @@
 import { describe, expect, it, vi } from 'vitest';
 import { forSpeech } from './audio';
 
+describe('one voice, one line at a time (native)', () => {
+  async function load(resolveDelayMs: number) {
+    vi.resetModules();
+    vi.useFakeTimers();
+    const spoken: { text: string; voice: number; queueStrategy: number }[] = [];
+    vi.doMock('@capacitor/core', () => ({ registerPlugin: () => ({ duck: async () => {}, unduck: async () => {} }) }));
+    vi.doMock('../native', () => ({ isNative: () => true }));
+    // The voice list is slow to load the first time: the saved voice (undefined) falls back to the default coach voice, index 7.
+    vi.doMock('./voices', () => ({
+      webVoice: () => undefined,
+      resolveSavedVoice: async (u?: string) => {
+        await new Promise((r) => setTimeout(r, resolveDelayMs));
+        return u ?? 'tessa';
+      },
+      nativeVoiceIndex: async (u?: string) => (u === 'tessa' ? 7 : u === 'daniel' ? 2 : -1),
+    }));
+    vi.doMock('@capacitor-community/text-to-speech', () => ({
+      QueueStrategy: { Flush: 0 },
+      TextToSpeech: { speak: async (o: { text: string; voice: number; queueStrategy: number }) => void spoken.push(o), stop: async () => {} },
+    }));
+    return { spoken, audio: await import('./audio') };
+  }
+
+  it('every line uses the same voice and flushes, including lines said before the voice list has loaded', async () => {
+    const { spoken, audio } = await load(500);
+    const a = audio.speak('first');
+    await vi.advanceTimersByTimeAsync(600);
+    await a;
+    const b = audio.speak('second');
+    await vi.advanceTimersByTimeAsync(600);
+    await b;
+    audio.setVoice('daniel');
+    const c = audio.speak('third');
+    await vi.advanceTimersByTimeAsync(600);
+    await c;
+    expect(spoken.map((s) => s.voice)).toEqual([7, 7, 2]);
+    expect(spoken.every((s) => s.queueStrategy === 0)).toBe(true);
+    vi.useRealTimers();
+  });
+
+  it('a line still waiting for the voice is dropped when a newer line or stopSpeaking arrives', async () => {
+    const { spoken, audio } = await load(500);
+    const old = audio.speak('old');
+    const newer = audio.speak('newer');
+    const cut = audio.speak('cut');
+    audio.stopSpeaking();
+    await vi.advanceTimersByTimeAsync(600);
+    await Promise.all([old, newer, cut]);
+    expect(spoken).toEqual([]);
+    const last = audio.speak('last');
+    await vi.advanceTimersByTimeAsync(600);
+    await last;
+    expect(spoken.map((s) => s.text)).toEqual(['last']);
+    vi.useRealTimers();
+  });
+});
+
 describe('forSpeech', () => {
   it('reads names naturally', () => {
     expect(forSpeech('Starting Plyometrics · Week 1.')).toBe('Starting Plyometrics, Week 1.');

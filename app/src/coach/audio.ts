@@ -110,16 +110,24 @@ function endDuck(n: number) {
   }, 400);
 }
 
+/**
+ * The one way the App speaks. One resolved voice for every line: the voice saved in Settings, else the default
+ * coach voice (Tessa, as the picker shows), else the device default. A new line stops the one before it, and a
+ * line that is still waiting for the voice or the audio session when a newer line (or stopSpeaking) arrives is
+ * dropped, so lines never overlap or play out of order.
+ */
 export async function speak(text: string, opts: { voice?: string } = {}): Promise<void> {
   const t = forSpeech(text);
   if (!t) return;
+  const n = ++speaking;
   const uri = await resolveSavedVoice(opts.voice || voiceURI).catch(() => undefined);
+  if (n !== speaking) return;
   if (isNative()) {
-    const n = ++speaking;
     if (unduckTimer) clearTimeout(unduckTimer);
     try {
       await VybeAudio.duck().catch(() => {});
       const voice = await nativeVoiceIndex(uri).catch(() => -1);
+      if (n !== speaking) return;
       await TextToSpeech.speak({ text: t, lang: 'en-US', rate: 1.0, voice, queueStrategy: QueueStrategy.Flush });
     } catch {
       // speech is optional
@@ -139,6 +147,7 @@ export async function speak(text: string, opts: { voice?: string } = {}): Promis
 }
 
 export function stopSpeaking(): void {
+  speaking++; // drop any line still waiting to start
   if (isNative()) {
     TextToSpeech.stop().catch(() => {});
     endDuck(speaking);

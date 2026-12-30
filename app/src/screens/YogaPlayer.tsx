@@ -9,6 +9,8 @@ import { endTimer, showTimer } from '../liveActivity';
 import { setKeepAwake, tapHaptic } from '../native';
 import type { AppData } from '../store';
 import { useCoach, useNow } from './Wizard';
+import { stopSpeaking } from '../coach/audio';
+import { yogaPosePhrase } from '../coach/phrases';
 
 /** The side a two-sided step is on: the first hold is the right side, the second the left. */
 const SIDE_NAME = { 1: 'Right', 2: 'Left' } as const;
@@ -34,7 +36,7 @@ export function YogaPoseInfo({ pose, onClose }: { pose: YogaPose; onClose: () =>
 export function YogaPlayer({ data, session, onFinish, onLeave }: { data: AppData; session: Session; onFinish: () => void; onLeave: () => void }) {
   const yoga = session.yoga!;
   const flow = flowFor(yoga.kind);
-  const coach = useCoach(data);
+  const coach = useCoach(data, yoga.pausedAt !== undefined);
   const now = useNow(250);
   const [info, setInfo] = useState(false);
   const said = useRef<Set<string>>(new Set());
@@ -81,7 +83,7 @@ export function YogaPlayer({ data, session, onFinish, onLeave }: { data: AppData
     if (done) return;
     const at = Date.now();
     if (paused) {
-      showTimer({ workout: session.title, title: 'Paused', detail: poseName, mode: 'exercise', start: at });
+      showTimer({ workout: session.title, title: 'Paused', detail: poseName, mode: 'paused', start: at });
     } else {
       const end = at + Math.max(0, phaseEndMs - elapsedMs(yoga, at));
       showTimer({ workout: session.title, title: poseName, detail: sideLabel, mode: 'rest', start: end - phaseLen * 1000, end });
@@ -108,8 +110,7 @@ export function YogaPlayer({ data, session, onFinish, onLeave }: { data: AppData
       cue(`switch-${index}`, () => coach.say('Switch sides.'));
     } else {
       cue(`start-${index}`, () => {
-        const sideText = two ? ` ${SIDE_NAME[side]} side.` : '';
-        coach.say(`${poseName}.${sideText}${phase === 'move' && step.cue ? ` ${step.cue}.` : ''}`);
+        coach.say(yogaPosePhrase(poseName, two ? SIDE_NAME[side] : null, phase === 'move' ? step.cue : undefined));
       });
       if ((phase === 'hold1' || phase === 'hold2') && left <= 3 && left > 0) cue(`tick-${index}-${phase}-${left}`, () => coach.tone('tick'));
     }
@@ -119,6 +120,7 @@ export function YogaPlayer({ data, session, onFinish, onLeave }: { data: AppData
   const save = (next: typeof yoga) => data.setActive({ ...session, yoga: next });
   const togglePause = () => {
     tapHaptic();
+    if (!paused) stopSpeaking();
     save(paused ? resumeYoga(yoga, Date.now()) : pauseYoga(yoga, Date.now()));
   };
   const skip = () => {
@@ -156,6 +158,20 @@ export function YogaPlayer({ data, session, onFinish, onLeave }: { data: AppData
           Skip pose
         </button>
       </div>
+      {paused && !done && (
+        <div className="paused-panel" role="dialog" aria-label="Paused">
+          <h1>Paused</h1>
+          <p className="muted">{session.title}. The clocks are stopped.</p>
+          <div className="paused-actions">
+            <button className="primary big" onClick={togglePause}>
+              Resume
+            </button>
+            <button className="secondary" onClick={onFinish}>
+              End workout
+            </button>
+          </div>
+        </div>
+      )}
       {info && pose && <YogaPoseInfo pose={pose} onClose={() => setInfo(false)} />}
     </div>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { beep, speak, stopSpeaking, unlockAudio, type BeepKind } from '../coach/audio';
-import { allDonePhrase, introPhrase, levelUpPhrase, noRestPhrase, restPhrase, setupPhrase, skipPhrase, startPhrase, warmupPhrase } from '../coach/phrases';
+import { allDonePhrase, introPhrase, levelUpPhrase, noRestPhrase, restPhrase, setupPhrase, skipPhrase, startPhrase, stretchGatePhrase, warmupPhrase } from '../coach/phrases';
 import { startGreeting } from '../coach/greeting';
 import { ExerciseArt, artKey } from '../components/ExerciseArt';
 import { SprintTimer } from './SprintTimer';
@@ -12,6 +12,7 @@ import { COACHING_KEYS, HOOPS_SECTIONS } from '../data/basketball';
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { JUMP_EXERCISES } from '../data/plyometrics';
 import { breakAfterLog } from '../engine/breaks';
+import { effectiveNow, isPaused, needsStretchGate, pauseSession, restLeftSec, resumeSession } from '../engine/pause';
 import { WARMUP_REPS, bestWorkingWeight, levelUpFor, recommendAfter, startFor, suggestedWeight, warmupWeight } from '../engine/session';
 import type { LoggedSet, Session, SessionItem } from '../engine/types';
 import {
@@ -52,11 +53,12 @@ export interface Coach {
   tone: (kind: BeepKind) => void;
 }
 
-export function useCoach(data: AppData): Coach {
+/** The coach's voice and beeps. Both are silent while the workout is paused. */
+export function useCoach(data: AppData, paused = false): Coach {
   const { voice, beeps } = data.settings;
   return {
-    say: (t) => voice && speak(t),
-    tone: (k) => beeps && beep(k),
+    say: (t) => voice && !paused && speak(t),
+    tone: (k) => beeps && !paused && beep(k),
   };
 }
 
@@ -70,8 +72,11 @@ interface Props {
 }
 
 export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress }: Props) {
-  const now = useNow(250);
-  const coach = useCoach(data);
+  const realNow = useNow(250);
+  const paused = isPaused(session);
+  // Every clock on this screen reads this time, so they all stand still while paused.
+  const now = effectiveNow(session, realNow);
+  const coach = useCoach(data, paused);
   const [sheet, setSheet] = useState<'list' | 'exit' | null>(null);
   const update = (s: Session) => data.setActive(s);
   // Back: undo the last tap (log, skip, do now). Kept in memory for this workout screen.
@@ -91,7 +96,8 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
   const clock = item ? liveActiveSec(session, idx, now) : (now - Date.parse(session.startedAt)) / 1000;
   const soundOn = data.settings.voice || data.settings.beeps;
 
-  const intro = (s: Session, i = currentIndex(s)) => (i === -1 ? '' : introPhrase(s, i, suggestedWeight(data.sessions, s, i).weight));
+  const intro = (s: Session, i = currentIndex(s)) =>
+    i === -1 ? '' : i === currentIndex(s) && needsStretchGate(s) ? stretchGatePhrase : introPhrase(s, i, suggestedWeight(data.sessions, s, i).weight);
   const announce = (s: Session, prefix = '') => {
     if (currentIndex(s) === -1) {
       coach.tone('done');
@@ -103,7 +109,7 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
   const opened = useRef(false);
   useEffect(() => {
     setKeepAwake(true);
-    if (!session.rest && !opened.current) {
+    if (!session.rest && !opened.current && !paused) {
       opened.current = true;
       const resumed = session.items.some((i) => i.sets.length > 0);
       // One utterance (speech replaces the previous line): greeting, start line, first step. Not on resume.
@@ -128,6 +134,7 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
       lastCue.current = null;
       return;
     }
+    if (paused) return;
     if (remaining <= 0) {
       const next = { ...session, rest: undefined };
       update(next);
@@ -142,7 +149,7 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
       if (remaining <= 3) coach.tone('tick');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [remaining, rest?.until]);
+  }, [remaining, rest?.until, paused]);
 
   // Lock Screen / Dynamic Island timer: countdown during a break, time on the exercise otherwise.
   useEffect(() => {
@@ -151,13 +158,16 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
       return;
     }
     const setText = item.targetSets > 1 ? `Set ${item.sets.length + 1} of ${item.targetSets}` : groupLabel(item.group);
-    if (rest) {
+    if (paused) {
+      // The Lock Screen shows the word Paused instead of a running clock (mode "paused", VybeTimerLiveActivity.swift).
+      showTimer({ workout: session.title, title: 'Paused', detail: item.name, mode: 'paused', start: session.paused?.at ?? Date.now() });
+    } else if (rest) {
       showTimer({ workout: session.title, title: rest.setup ? 'Get set up' : 'Rest', detail: `Next: ${item.name} · ${setText}`, mode: 'rest', start: rest.until - rest.total * 1000, end: rest.until });
     } else if (session.timer) {
       showTimer({ workout: session.title, title: item.name, detail: setText, mode: 'exercise', start: session.timer.since - item.activeSec * 1000 });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [idx, item?.sets.length, rest?.until, session.timer?.since]);
+  }, [idx, item?.sets.length, rest?.until, session.timer?.since, paused]);
   useEffect(() => () => endTimer(), []);
 
   // What to load for an item: the warm-up weight while a warm-up is pending, else the suggested working weight.
@@ -279,6 +289,29 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
     data.setSettings({ ...data.settings, voice: on, beeps: on });
   }
 
+  // Pause: every clock stops (they read `now` above), the voice stops, the break notification is cancelled.
+  function onPause() {
+    tapHaptic();
+    stopSpeaking();
+    cancelRestReminder();
+    update(pauseSession(session, Date.now()));
+  }
+  function onResume() {
+    unlockAudio();
+    tapHaptic();
+    const t = Date.now();
+    const next = resumeSession(session, t);
+    update(next);
+    const ni = currentIndex(next);
+    if (next.rest && ni !== -1) scheduleRestReminder(restLeftSec(next, t), next.items[ni].name);
+  }
+  function onStartStretches() {
+    unlockAudio();
+    tapHaptic();
+    update({ ...session, stretchStarted: true });
+  }
+  const stretchGate = !!item && needsStretchGate(session);
+
   return (
     <div className="wizard">
       <div className="wiz-top">
@@ -291,8 +324,13 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
           </button>
         </div>
         <div className="title">{session.title}</div>
-        <div className="timer" title="Time on this exercise">
-          ⏱ {fmtClock(clock)}
+        <div className="wiz-top-right">
+          <button className="pause-btn" onClick={onPause}>
+            ⏸ Pause
+          </button>
+          <div className="timer" title="Time on this exercise">
+            ⏱ {fmtClock(clock)}
+          </div>
         </div>
       </div>
       <div className="progress">
@@ -351,7 +389,22 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
         </div>
       )}
 
-      {item && rest?.setup ? null : item ? (
+      {item && rest?.setup ? null : stretchGate && item ? (
+        <div className="wiz-body stretch-gate">
+          <h1 className="gate-title">Ready for the stretches?</h1>
+          <div className="wiz-name">{item.name}</div>
+          {(() => {
+            const k = artKey(session, item);
+            return k ? <ExerciseArt key={`gate-art-${k}`} artKey={k} name={item.name} /> : null;
+          })()}
+          <p className="note">{item.detail}</p>
+          <div className="wiz-actions">
+            <button className="primary big" onClick={onStartStretches}>
+              Start stretches
+            </button>
+          </div>
+        </div>
+      ) : item ? (
         <Step
           key={`${idx}-${item.sets.length}-${item.warmup ? 'w' : 'n'}`}
           data={data}
@@ -361,6 +414,8 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
           now={now}
           coach={coach}
           resting={!!rest}
+          paused={paused}
+          pausedMs={session.pausedMs ?? 0}
           canBack={canBack}
           onBack={onBack}
           onLog={onLog}
@@ -396,6 +451,21 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
             {levelUp.to} {levelUp.unit}, up from {levelUp.from}
           </span>
         </button>
+      )}
+
+      {paused && (
+        <div className="paused-panel" role="dialog" aria-label="Paused">
+          <h1>Paused</h1>
+          <p className="muted">{session.title}. The clocks are stopped.</p>
+          <div className="paused-actions">
+            <button className="primary big" onClick={onResume}>
+              Resume
+            </button>
+            <button className="secondary" onClick={() => setSheet('exit')}>
+              End workout
+            </button>
+          </div>
+        </div>
       )}
 
       {sheet === 'list' && (
@@ -485,6 +555,8 @@ interface StepProps {
   now: number;
   coach: Coach;
   resting: boolean;
+  paused: boolean;
+  pausedMs: number;
   canBack: boolean;
   onBack: () => void;
   onLog: (set: Omit<LoggedSet, 'at'>) => void;
@@ -492,7 +564,7 @@ interface StepProps {
   onSkip: () => void;
 }
 
-function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, onLog, onWarmup, onSkip }: StepProps) {
+function Step({ data, session, idx, item, now, coach, resting, paused, pausedMs, canBack, onBack, onLog, onWarmup, onSkip }: StepProps) {
   const unit = session.unit ?? data.settings.unit;
   const goal = session.goal ?? 'strength';
   const range = GOALS[goal].range;
@@ -520,9 +592,9 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
 
   // The coach introduces the warm-up set when its step appears (not while a break is running).
   useEffect(() => {
-    if (warm && !resting) coach.say(warmupPhrase(item.name, initialWeight, unit));
+    if (warm && !resting && !paused) coach.say(warmupPhrase(item.name, initialWeight, unit));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [warm, resting]);
+  }, [warm, resting, paused]);
 
   // Timed holds and sprints: Start -> 3, 2, 1 beeps -> "Go" -> stopwatch.
   const timedEntry = item.tracking === 'timed' || item.tracking === 'seconds';
@@ -532,6 +604,20 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
   const [goAt, setGoAt] = useState<number | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  // Pause: a 3-2-1 that was counting is cancelled (tap Start again); a running timer holds, then continues from where it stopped.
+  const seenPausedMs = useRef(pausedMs);
+  useEffect(() => {
+    if (paused) {
+      timers.current.forEach(clearTimeout);
+      timers.current = [];
+      setCountdown(null);
+    } else {
+      const gap = pausedMs - seenPausedMs.current;
+      if (gap > 0) setGoAt((g) => (g ? g + gap : g));
+    }
+    seenPausedMs.current = pausedMs;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paused, pausedMs]);
   function startTimer() {
     unlockAudio();
     timers.current.forEach(clearTimeout);
@@ -659,10 +745,10 @@ function Step({ data, session, idx, item, now, coach, resting, canBack, onBack, 
         </div>
       )}
 
-      {stretch && <StretchGuide key={`guide-${item.key}`} stretch={stretch} coach={coach} onDone={() => onLog({ weight: 0, reps: 1 })} />}
+      {stretch && <StretchGuide key={`guide-${item.key}`} stretch={stretch} coach={coach} paused={paused} onDone={() => onLog({ weight: 0, reps: 1 })} />}
       {item.tracking === 'check' && !stretch && !moveCue && <div className="big-clock huge">{fmtClock(liveActiveSec(session, idx, now))}</div>}
 
-      {sprint && <SprintTimer item={item} coach={coach} onDone={(sec) => onLog({ weight: 0, reps: sec })} />}
+      {sprint && <SprintTimer item={item} coach={coach} paused={paused} onDone={(sec) => onLog({ weight: 0, reps: sec })} />}
 
       {timedEntry && !sprint && (
         <div className="center" style={{ marginTop: 18 }}>
