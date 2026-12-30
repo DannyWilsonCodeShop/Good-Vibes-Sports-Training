@@ -49,6 +49,12 @@ describe('coach steps', () => {
     expect(resumeCoachStep(s, 'nope')).toBe('welcome');
     expect(resumeCoachStep(visibleCoachSteps({ ...base, existing: true }), 'name')).toBe('welcome');
   });
+  it('has no yoga-day step, and a saved removed step resumes at the next one', () => {
+    const s = visibleCoachSteps(base);
+    expect(ALL_COACH_STEPS as string[]).not.toContain('run');
+    expect(s.indexOf('adjust')).toBe(s.indexOf('avoid') + 1);
+    expect(resumeCoachStep(s, 'run')).toBe('adjust');
+  });
   it('finds the Monday of a date', () => {
     expect(mondayOf('2026-01-05')).toBe('2026-01-05');
     expect(mondayOf('2026-01-11')).toBe('2026-01-05');

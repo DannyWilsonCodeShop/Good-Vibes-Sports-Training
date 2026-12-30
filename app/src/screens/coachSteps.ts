@@ -14,7 +14,6 @@ export type CoachStepId =
   | 'equipment'
   | 'sport'
   | 'avoid'
-  | 'run'
   | 'adjust'
   | 'weekly'
   | 'program'
@@ -40,7 +39,6 @@ export const ALL_COACH_STEPS: CoachStepId[] = [
   'equipment',
   'sport',
   'avoid',
-  'run',
   'adjust',
   'weekly',
   'program',
@@ -93,7 +91,8 @@ export function prevCoachStep(steps: CoachStepId[], cur: CoachStepId): CoachStep
  * The confirmation step needs an AI result that is not saved, so it resumes at the free-text step.
  */
 export function resumeCoachStep(steps: CoachStepId[], saved?: string): CoachStepId {
-  const s = saved === 'confirm' ? 'note' : saved;
+  // The removed yoga-day step resumes at the next step.
+  const s = saved === 'confirm' ? 'note' : saved === 'run' ? 'adjust' : saved;
   return steps.find((x) => x === s) ?? steps[0];
 }
 

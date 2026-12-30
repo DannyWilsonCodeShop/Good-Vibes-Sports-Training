@@ -321,3 +321,17 @@ The App is a progress-tracking tool. All guide wording is about scheduling, move
 10. FOR "I want to learn or get better", every Basketball workout SHALL be Skill development drills; FOR "Yes, off season", Basketball workouts SHALL alternate drills and Open play as they do now.
 11. THE summary SHALL show the answers in the same words as the questions.
 12. THE new answers SHALL apply when a Program is built or its future weeks are rebuilt; past and finished weeks SHALL NOT change, and the Planner SHALL stay deterministic.
+
+### Requirement 21: Only questions that change the plan
+
+**User Story:** As a user going through the Coach, I want every question to matter, so that I do not answer anything twice or for nothing.
+
+#### Acceptance Criteria
+
+1. THE Coach SHALL NOT ask "Include a weekly yoga or stretch day?"; THE step that held it SHALL be removed, and saved `yogaDay` values SHALL be kept and ignored.
+2. THE Coach SHALL NOT show the "Skip these movements" list; THE single question "Anything to leave out?" SHALL list Strength, Plyometrics, Calisthenics, Yoga, Basketball and Run. Saved `skip` values SHALL still be applied, so existing plans keep their meaning.
+3. WHEN the goals include "Get stronger" and not "Build muscle", THE Strength workouts SHALL use the strength goal; WHEN they include "Build muscle" and not "Get stronger", THE Strength workouts SHALL use the muscle goal; THE Strength start screen SHALL then show that goal without asking for it, with Change still available. WITH both or neither, THE Strength screen SHALL behave as it does now.
+4. THE equipment question SHALL offer one choice for lifting, "Gym with weights and machines", in place of "Gym with a barbell" and "Dumbbells", plus "Bodyweight only", "Basketball court", "Running route" and "Yoga mat". THE choice SHALL be stored as `equipment.gym`; saved profiles with `dumbbells` SHALL still allow Strength.
+5. THE goal "Build a consistent habit" SHALL read "Build a consistent habit (workouts up to 30 min)", and WHEN that goal is chosen, THE workout length step SHALL say "Your habit goal keeps workouts to 30 minutes." and the summary SHALL show "Up to 30 min a workout (habit goal)".
+6. THE goal "General fitness" SHALL stay as it is.
+7. THE summary SHALL no longer show the removed answers.

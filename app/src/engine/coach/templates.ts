@@ -231,8 +231,6 @@ export function answersSummary(answers: Partial<IntakeAnswers>): string[] {
     out.push(`Basketball: ${sportWords({ ...answers.sport, basketball: answers.sport.basketball ?? !!answers.sport.learn })}`);
   }
   if (answers.avoid?.length) out.push(`Avoid: ${answers.avoid.map((t) => TYPE_WORDS[t]).join(', ')}`);
-  if (answers.skip?.length) out.push(`Skip: ${answers.skip.join(', ')}`);
-  if (answers.yogaDay !== undefined) out.push(answers.yogaDay ? 'Include a yoga day' : 'No yoga day');
   if (answers.adjust !== undefined) out.push(answers.adjust ? 'Missed workouts: move them' : 'Missed workouts: leave them');
   if (answers.note) out.push(`Note: ${answers.note}`);
   return out;

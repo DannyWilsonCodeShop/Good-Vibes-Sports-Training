@@ -5,6 +5,7 @@ import type { Session } from '../engine/types';
 import { unlockAudio } from '../coach/audio';
 import { begin } from '../engine/wizard';
 import { GOALS, type GoalId } from '../engine/weightEngine';
+import { coachStrengthGoal } from '../engine/coach/strengthGoal';
 import { fmtDayShort } from '../format';
 import { newId, type AppData } from '../store';
 import { PlanEditor } from './PlanEditor';
@@ -25,6 +26,8 @@ export function StrengthSetup({ data, onBack, initialDayName }: { data: AppData;
   const [picking, setPicking] = useState(false);
   const [editing, setEditing] = useState(false);
   const [goalOpen, setGoalOpen] = useState(false);
+  // A Coach Program with one clear strength goal sets the goal; the user's Change overrides it for this screen.
+  const [goal, setGoal] = useState<GoalId>(() => (data.program?.status === 'active' ? coachStrengthGoal(data.coachProfile) : null) ?? settings.goal);
   const plan = plans.find((p) => p.id === dayId) ?? suggested;
   const count = plan.groups.reduce((n, g) => n + g.exerciseIds.length, 0);
 
@@ -34,7 +37,7 @@ export function StrengthSetup({ data, onBack, initialDayName }: { data: AppData;
   function start() {
     unlockAudio();
     const now = new Date();
-    const s = buildStrength({ id: newId(), plan, goal: settings.goal, unit: settings.unit, history: sessions, now });
+    const s = buildStrength({ id: newId(), plan, goal, unit: settings.unit, history: sessions, now });
     setActive(begin(s, now.getTime()));
   }
 
@@ -66,7 +69,7 @@ export function StrengthSetup({ data, onBack, initialDayName }: { data: AppData;
 
       <div className="row" style={{ marginTop: 12 }}>
         <span className="small">
-          <strong>Goal:</strong> {GOALS[settings.goal].label} · {GOALS[settings.goal].range.min}-{GOALS[settings.goal].range.max} reps
+          <strong>Goal:</strong> {GOALS[goal].label} · {GOALS[goal].range.min}-{GOALS[goal].range.max} reps
         </span>
         <button className="link" onClick={() => setGoalOpen(true)}>
           Change
@@ -86,8 +89,9 @@ export function StrengthSetup({ data, onBack, initialDayName }: { data: AppData;
             {(Object.keys(GOALS) as GoalId[]).map((id) => (
               <button
                 key={id}
-                className={`card ${settings.goal === id ? 'selected' : ''}`}
+                className={`card ${goal === id ? 'selected' : ''}`}
                 onClick={() => {
+                  setGoal(id);
                   setSettings({ ...settings, goal: id });
                   setGoalOpen(false);
                 }}

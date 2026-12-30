@@ -117,6 +117,12 @@ Build the Guide in layers: shared types and sync first, then the pure engines (A
   - [x] 12.2 Check, deploy, sync iOS, commit and push
     - _Requirements: 19.1, 20.1_
 
+- [x] 13. Only questions that change the plan
+  - [x] 13.1 Remove the yoga-day step and the Skip movements list (saved values kept); one leave-out list of all six types; Coach goal sets the Strength goal when it is clearly strength or muscle; one "Gym with weights and machines" equipment choice; habit goal label, length note and summary; unit tests and a browser check at 390x844 and 375x667
+    - _Requirements: 21.1, 21.2, 21.3, 21.4, 21.5, 21.6, 21.7_
+  - [x] 13.2 Check, deploy, sync iOS, update the Documents copy, commit and push
+    - _Requirements: 21.1_
+
 ## Notes
 
 - Property tests use fast-check with at least 100 runs, tagged `// Feature: ai-training-guide, Property N`.
@@ -150,7 +156,9 @@ Build the Guide in layers: shared types and sync first, then the pure engines (A
     { "id": 19, "tasks": ["11.4"] },
     { "id": 20, "tasks": ["12.1"] },
     { "id": 21, "tasks": ["12.3"] },
-    { "id": 22, "tasks": ["12.2"] }
+    { "id": 22, "tasks": ["12.2"] },
+    { "id": 23, "tasks": ["13.1"] },
+    { "id": 24, "tasks": ["13.2"] }
   ]
 }
 ```

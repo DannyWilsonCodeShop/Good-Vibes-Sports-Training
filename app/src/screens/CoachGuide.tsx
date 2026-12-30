@@ -5,6 +5,7 @@ import { PhotoSlot, usePendingIds } from '../components/PhotoSlot';
 import { TrainIcon } from '../components/Icons';
 import { validBodyWeight } from '../engine/body';
 import { buildProgram } from '../engine/coach/program';
+import { HABIT_GOAL_LABEL, HABIT_LENGTH_NOTE, HABIT_SUMMARY } from '../engine/coach/strengthGoal';
 import { COACH_LAUNCH_VERSION } from '../engine/coach/launch';
 import {
   answersSummary,
@@ -58,7 +59,7 @@ const GOAL_LABELS: Record<Goal, string> = {
   sport: 'Jump higher or play basketball',
   general: 'General fitness',
   mobility: 'Mobility and balance',
-  habit: 'Build a consistent habit',
+  habit: HABIT_GOAL_LABEL,
 };
 const LEVELS: { id: Level; label: string }[] = [
   { id: 'new', label: 'Starting out' },
@@ -78,10 +79,9 @@ const SPORT_CHOICES: { title: string; sport: { basketball: boolean; inSeason: bo
 ];
 const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const MINUTES: CoachProfile['minutes'][] = [30, 45, 60, 90];
-type EqId = 'gym' | 'dumbbells' | 'body' | 'court' | 'route' | 'mat';
+type EqId = 'gym' | 'body' | 'court' | 'route' | 'mat';
 const EQUIPMENT: { id: EqId; label: string }[] = [
-  { id: 'gym', label: 'Gym with a barbell' },
-  { id: 'dumbbells', label: 'Dumbbells' },
+  { id: 'gym', label: 'Gym with weights and machines' },
   { id: 'body', label: 'Bodyweight only' },
   { id: 'court', label: 'Basketball court' },
   { id: 'route', label: 'Running route' },
@@ -94,12 +94,6 @@ const AVOID_TYPES: { id: PlanType; label: string }[] = [
   { id: 'yoga', label: 'Yoga' },
   { id: 'hoops', label: 'Basketball' },
   { id: 'run', label: 'Run' },
-];
-const SKIPS: { id: CoachProfile['skip'][number]; label: string }[] = [
-  { id: 'jumping', label: 'Jumping' },
-  { id: 'floor', label: 'Floor work' },
-  { id: 'running', label: 'Running' },
-  { id: 'lifting', label: 'Lifting' },
 ];
 const ANGLES: PhotoRecord['angle'][] = ['front', 'side', 'back'];
 
@@ -140,23 +134,6 @@ function Seg<T extends string | number>({ value, options, onPick, label }: { val
           {o.label}
         </button>
       ))}
-    </div>
-  );
-}
-
-function YesNo({ label, value, onPick }: { label: string; value: boolean; onPick: (v: boolean) => void }) {
-  return (
-    <div className="cg-line">
-      <span>{label}</span>
-      <Seg
-        label={label}
-        value={value ? 'yes' : 'no'}
-        options={[
-          { id: 'yes', label: 'Yes' },
-          { id: 'no', label: 'No' },
-        ]}
-        onPick={(v) => onPick(v === 'yes')}
-      />
     </div>
   );
 }
@@ -361,9 +338,11 @@ export function CoachGuide({
     if (age && sex) commit({ scoring: { ageGroup: age, sex } });
     else if (!age && !sex) commit({ scoring: null });
   }
-  const eqOn = (id: EqId) => (id === 'body' ? !p.equipment.gym && !p.equipment.dumbbells : p.equipment[id]);
+  // Saved `dumbbells` counts as the one lifting choice; picking it sets gym and keeps dumbbells as saved.
+  const eqOn = (id: EqId) => (id === 'body' ? !p.equipment.gym && !p.equipment.dumbbells : id === 'gym' ? p.equipment.gym || p.equipment.dumbbells : p.equipment[id]);
   function toggleEq(id: EqId) {
     if (id === 'body') commit({ equipment: { ...p.equipment, gym: false, dumbbells: false } });
+    else if (id === 'gym') commit({ equipment: eqOn('gym') ? { ...p.equipment, gym: false, dumbbells: false } : { ...p.equipment, gym: true } });
     else commit({ equipment: { ...p.equipment, [id]: !p.equipment[id] } });
   }
   function setUnit(u: Unit) {
@@ -502,7 +481,6 @@ export function CoachGuide({
     equipment: 'What do you have to work with?',
     sport: 'VYBE trains for basketball and running.',
     avoid: 'Anything I should leave out of your plan?',
-    run: 'One more: a weekly yoga or stretch day?',
     adjust: 'If you miss a workout, what should I do?',
     weekly: 'How many workouts a week do you want to aim for?',
     program: 'How long should the program run, and when do we start?',
@@ -527,7 +505,6 @@ export function CoachGuide({
     equipment: 'Equipment and places',
     sport: 'Do you play basketball?',
     avoid: 'Never suggest',
-    run: 'Yoga day',
     adjust: 'Missed workouts',
     weekly: 'Weekly goal',
     program: 'Program length and start',
@@ -562,9 +539,8 @@ export function CoachGuide({
     { k: 'Goals', v: (goalsShown.length ? goalsShown : p.goals).map((g) => GOAL_LABELS[g]).join(', '), to: 'goals' },
     { k: 'Experience', v: `Lifting: ${LEVEL_WORDS[p.level.lifting]} · Running: ${LEVEL_WORDS[p.level.running]} · Yoga: ${LEVEL_WORDS[p.level.yoga]}`, to: 'experience' },
     { k: 'Days', v: `${dayText}${p.backToBack ? '' : ' · no back-to-back'}`, to: 'days' },
-    { k: 'Session', v: `Up to ${p.minutes} min a workout · ${eqText}`, to: 'length' },
-    { k: 'Sport', v: `Basketball: ${sportWords(p.sport)}${p.avoid.length ? ` · no ${p.avoid.join(', ')}` : ''}${p.skip.length ? ` · skip ${p.skip.join(', ')}` : ''}`, to: 'sport' },
-    { k: 'Options', v: `Weekly yoga or stretch day: ${p.yogaDay ? 'yes' : 'no'}`, to: 'run' },
+    { k: 'Session', v: `${p.goals.includes('habit') ? HABIT_SUMMARY : `Up to ${p.minutes} min a workout`} · ${eqText}`, to: 'length' },
+    { k: 'Sport', v: `Basketball: ${sportWords(p.sport)}${p.avoid.length ? ` · no ${p.avoid.join(', ')}` : ''}`, to: 'sport' },
     { k: 'Missed', v: p.adjust ? 'Missed workouts: move them' : 'Missed workouts: leave them', to: 'adjust' },
     { k: 'Program', v: `${weeks} weeks · ${weekly} a week · starts ${startDate} · test ${draft.testChoice === 'before' ? 'before' : 'in week 1'}`, to: 'weekly' },
     { k: 'Extras', v: `${p.note ? 'note added' : 'no note'} · ${draft.photos.length} photo${draft.photos.length === 1 ? '' : 's'}${existing ? '' : ` · voice ${voice ? 'on' : 'off'}`}`, to: 'note' },
@@ -693,6 +669,7 @@ export function CoachGuide({
           <>
             <Seg label="Workout length" value={p.minutes} options={MINUTES.map((m) => ({ id: m, label: `${m} min` }))} onPick={(m) => commit({ minutes: m })} />
             <p className="cg-help">This is the most time a workout will take. Some workouts are shorter.</p>
+            {goalsShown.includes('habit') && <p className="cg-help">{HABIT_LENGTH_NOTE}</p>}
           </>
         )}
 
@@ -728,20 +705,6 @@ export function CoachGuide({
                 </Chip>
               ))}
             </div>
-            <div className="cg-sub">Skip these movements</div>
-            <div className="cg-chips" role="group" aria-label="Skip movements">
-              {SKIPS.map((t) => (
-                <Chip key={t.id} on={p.skip.includes(t.id)} onClick={() => commit({ skip: flip(p.skip, t.id) })}>
-                  {t.label}
-                </Chip>
-              ))}
-            </div>
-          </>
-        )}
-
-        {step === 'run' && (
-          <>
-            <YesNo label="Include a weekly yoga or stretch day?" value={p.yogaDay} onPick={(v) => commit({ yogaDay: v })} />
           </>
         )}
 

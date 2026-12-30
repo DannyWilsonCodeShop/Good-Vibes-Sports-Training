@@ -753,6 +753,47 @@
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798607789345
       }
+    ],
+    "13.1 Remove the yoga-day step and the Skip movements list (saved values kept); one leave-out list of all six types; Coach goal sets the Strength goal when it is clearly strength or muscle; one \"Gym with weights and machines\" equipment choice; habit goal label, length note and summary; unit tests and a browser check at 390x844 and 375x667": [
+      {
+        "executionId": "99729b46-60fe-487e-86b2-36ff13bdcb8c",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798608190774
+      },
+      {
+        "executionId": "99729b46-60fe-487e-86b2-36ff13bdcb8c",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798608208814
+      },
+      {
+        "executionId": "99729b46-60fe-487e-86b2-36ff13bdcb8c",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798609155694
+      }
+    ],
+    "13.2 Check, deploy, sync iOS, update the Documents copy, commit and push": [
+      {
+        "executionId": "99729b46-60fe-487e-86b2-36ff13bdcb8c",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798608190823
+      },
+      {
+        "executionId": "99729b46-60fe-487e-86b2-36ff13bdcb8c",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798609166811
+      },
+      {
+        "executionId": "99729b46-60fe-487e-86b2-36ff13bdcb8c",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798609706725
+      }
+    ],
+    "13. Only questions that change the plan": [
+      {
+        "executionId": "99729b46-60fe-487e-86b2-36ff13bdcb8c",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798609706764
+      }
     ]
   }
 }
