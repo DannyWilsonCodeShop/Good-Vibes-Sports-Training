@@ -8,10 +8,11 @@ import { KeepAwake } from '@capacitor-community/keep-awake';
 import { Capacitor } from '@capacitor/core';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { LocalNotifications } from '@capacitor/local-notifications';
+import { idsOf, INTERVAL_RANGE, OLD_INTERVAL_RANGE, REST_ID } from './notificationIds';
 
 export const isNative = () => Capacitor.isNativePlatform();
 
-const REST_NOTIFICATION_ID = 1001;
+const REST_NOTIFICATION_ID = REST_ID;
 
 export async function tapHaptic(): Promise<void> {
   if (!isNative()) return;
@@ -53,8 +54,9 @@ export async function cancelRestReminder(): Promise<void> {
   await LocalNotifications.cancel({ notifications: [{ id: REST_NOTIFICATION_ID }] }).catch(() => {});
 }
 
-const INTERVAL_ID_BASE = 2000;
-const INTERVAL_MAX = 40;
+const INTERVAL_ID_BASE = INTERVAL_RANGE.first;
+const INTERVAL_MAX = INTERVAL_RANGE.count;
+const OLD_INTERVAL_FLAG = 'vybe.oldIntervalIdsCleared';
 
 /** Replace the pending part-start alerts of an interval run (they fire with the phone locked). */
 export async function scheduleIntervalAlerts(alerts: { inMs: number; title: string; body: string }[]): Promise<void> {
@@ -79,6 +81,16 @@ export async function scheduleIntervalAlerts(alerts: { inMs: number; title: stri
 
 export async function cancelIntervalAlerts(): Promise<void> {
   if (!isNative()) return;
-  const ids = Array.from({ length: INTERVAL_MAX }, (_, i) => ({ id: INTERVAL_ID_BASE + i }));
+  const ids = idsOf(INTERVAL_RANGE).map((id) => ({ id }));
+  // Older builds scheduled interval alerts at 2000-2039, which overlaps the test reminder range. Cancel that once
+  // (not on every call, or it would wipe the test reminders); test reminders are re-scheduled on program changes.
+  try {
+    if (localStorage.getItem(OLD_INTERVAL_FLAG) !== '1') {
+      ids.push(...idsOf(OLD_INTERVAL_RANGE).map((id) => ({ id })));
+      localStorage.setItem(OLD_INTERVAL_FLAG, '1');
+    }
+  } catch {
+    // Storage unavailable: skip the one-time cleanup.
+  }
   await LocalNotifications.cancel({ notifications: ids }).catch(() => {});
 }

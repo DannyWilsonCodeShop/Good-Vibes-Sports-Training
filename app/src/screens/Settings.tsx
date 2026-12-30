@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ReminderDays } from '../components/ReminderDays';
+import type { Weekday } from '../engine/coach/types';
+import type { WorkoutReminderSettings } from '../engine/workoutReminders';
+import { askReminderPermission, DENIED_TEXT, openPhoneSettings, reminderPermission, WEB_LINE, type ReminderPermission } from '../workoutReminderSchedule';
 import { recordsCsv, saveFile } from '../engine/export';
 import { STEP, type Unit } from '../engine/weightEngine';
 import { todayLocal } from '../format';
@@ -36,6 +40,31 @@ export function SettingsScreen({ data, onSignOut, onDeleted, onCoach, onPractice
     );
   }
 
+  const rem: WorkoutReminderSettings = settings.workoutReminders ?? { on: false, time: '07:00' };
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+  const [perm, setPerm] = useState<ReminderPermission>('web');
+  const [perDayOpen, setPerDayOpen] = useState(false);
+  useEffect(() => {
+    reminderPermission().then(setPerm);
+    // Back from the iPhone settings: check again.
+    const again = () => document.visibilityState === 'visible' && reminderPermission().then(setPerm);
+    document.addEventListener('visibilitychange', again);
+    return () => document.removeEventListener('visibilitychange', again);
+  }, []);
+  function saveRem(next: WorkoutReminderSettings) {
+    setSettings({ ...settings, workoutReminders: next });
+  }
+  async function toggleRem() {
+    const on = !rem.on;
+    saveRem({ ...rem, on });
+    if (!on) return;
+    const r = await askReminderPermission();
+    setPerm(r);
+    // Save again so the reminders are scheduled now that they are allowed.
+    if (r === 'granted') setSettings({ ...settingsRef.current, workoutReminders: { ...rem, on: true } });
+  }
+  const trainDays: Weekday[] = data.coachProfile?.days?.length ? data.coachProfile.days : [0, 1, 2, 3, 4, 5, 6];
   async function exportCsv() {
     await saveFile(`vybe-sports-records-${todayLocal()}.csv`, 'text/csv', recordsCsv(sessions, heights, data.bodyWeights, data.fitnessTests, data.checkIns));
     setExportMsg(`Exported ${finished} workouts, ${heights.length} jump measurements, ${data.fitnessTests.length} fitness tests and ${data.bodyWeights.length} weigh-ins.`);
@@ -138,6 +167,35 @@ export function SettingsScreen({ data, onSignOut, onDeleted, onCoach, onPractice
       <div className="caps section-title">Weekly goal</div>
       <GoalPicker value={settings.weeklyGoal} onPick={(n) => setSettings({ ...settings, weeklyGoal: n })} />
 
+      <div className="caps section-title">Workout reminders</div>
+      <div className="switch-row">
+        <span>
+          Remind me to train
+          <div className="muted tiny">{rem.on ? 'On your training days' : 'Off'}</div>
+        </span>
+        <button className={`switch ${rem.on ? 'on' : ''}`} aria-label="Workout reminders" aria-pressed={rem.on} onClick={toggleRem} />
+      </div>
+      {rem.on && (
+        <>
+          <label className="rm-time">
+            <span className="muted small">Time</span>
+            <input type="time" aria-label="Reminder time" value={rem.time} onChange={(e) => e.target.value && saveRem({ ...rem, time: e.target.value })} />
+          </label>
+          <button type="button" className="link" style={{ marginTop: 8 }} aria-expanded={perDayOpen} onClick={() => setPerDayOpen(!perDayOpen)}>
+            Different time on some days
+          </button>
+          {perDayOpen && <ReminderDays value={rem} days={trainDays} onChange={saveRem} />}
+        </>
+      )}
+      {perm === 'web' && <p className="muted small">{WEB_LINE}</p>}
+      {rem.on && perm === 'denied' && (
+        <div className="row">
+          <span className="muted small">{DENIED_TEXT}</span>
+          <button className="link" onClick={openPhoneSettings}>
+            Open iPhone settings
+          </button>
+        </div>
+      )}
       <div className="caps section-title">Audio coach</div>
       <div className="switch-row">
         <span>

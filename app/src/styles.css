@@ -567,6 +567,10 @@ button.info-btn { flex: none; width: 28px; height: 28px; min-height: 0; padding:
 .cg-sum .k { flex: none; width: 82px; font-size: 0.74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .cg-sum .v { flex: 1; min-width: 0; font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cg-sum .chev { font-size: 1.1rem; line-height: 1; }
+.cg-wsteps { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.cg-wsteps li { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; font-size: 0.9rem; font-weight: 600; line-height: 1.3; }
+.cg-wsteps .n { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-tint); color: var(--accent-text); border: 1.5px solid var(--accent); font-size: 0.8rem; font-weight: 800; }
+.cg-welcome .cg-help { margin-top: 8px; }
 .cg-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .cg-list li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; font-size: 0.9rem; font-weight: 600; }
 @media (max-height: 700px) {
@@ -694,6 +698,12 @@ button.mp-btn { width: auto; min-height: 0; padding: 6px 12px; border-radius: 12
 .dash-notice .link { flex: none; font-size: 0.8rem; }
 /* A notice and the weigh-in card together: drop the badge line, and the day dots on short phones. */
 .dash.tighter .dash-badge { display: none; }
+/* Workout reminders: per-day time rows (two columns so seven days stay short) */
+.rm-days { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin-top: 6px; }
+.rm-day { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 3px 8px; font-size: 0.82rem; font-weight: 700; }
+.rm-day input { width: 6.4rem; min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 3px 4px; font-size: 0.85rem; color: var(--text); }
+.rm-time { margin-top: 8px; display: flex; align-items: center; gap: 8px; }
+.rm-time input { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; font-size: 1rem; color: var(--text); }
 @media (max-height: 700px) {
   .dash.tighter .dash-days { display: none; }
 }

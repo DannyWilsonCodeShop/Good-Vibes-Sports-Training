@@ -10,6 +10,7 @@ export type CoachStepId =
   | 'goals'
   | 'experience'
   | 'days'
+  | 'reminders'
   | 'length'
   | 'equipment'
   | 'sport'
@@ -35,6 +36,7 @@ export const ALL_COACH_STEPS: CoachStepId[] = [
   'goals',
   'experience',
   'days',
+  'reminders',
   'length',
   'equipment',
   'sport',

@@ -55,6 +55,14 @@ describe('coach steps', () => {
     expect(s.indexOf('adjust')).toBe(s.indexOf('avoid') + 1);
     expect(resumeCoachStep(s, 'run')).toBe('adjust');
   });
+  it('asks about reminders right after the training days', () => {
+    for (const o of [base, { native: true, existing: true, hasNote: false }]) {
+      const s = visibleCoachSteps(o);
+      expect(s.indexOf('reminders')).toBe(s.indexOf('days') + 1);
+      expect(nextCoachStep(s, 'days')).toBe('reminders');
+      expect(resumeCoachStep(s, 'reminders')).toBe('reminders');
+    }
+  });
   it('finds the Monday of a date', () => {
     expect(mondayOf('2026-01-05')).toBe('2026-01-05');
     expect(mondayOf('2026-01-11')).toBe('2026-01-05');

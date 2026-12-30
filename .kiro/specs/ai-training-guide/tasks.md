@@ -123,6 +123,17 @@ Build the Guide in layers: shared types and sync first, then the pure engines (A
   - [x] 13.2 Check, deploy, sync iOS, update the Documents copy, commit and push
     - _Requirements: 21.1_
 
+- [x] 14. Coach introduction and workout reminders
+  - [x] 14.1 Coach welcome screen with the four steps, privacy and skip lines, one button, existing-user greeting; fits at 390x844 and 375x667; unit tests and a browser check
+    - _Requirements: 22.1, 22.2, 22.3, 22.4, 22.5_
+  - [x] 14.2 `engine/workoutReminders.ts` (pure): reminder list for the next 14 days from the Program or the training days, per-day times, session text, check-in and test wording, cancel when done, paused and finished Programs; Coach reminder step; Settings Workout reminders section; scheduling with local notifications, permission flow, tap opens Today; synced settings; unit tests and a browser check
+    - _Requirements: 23.1, 23.2, 23.3, 23.4, 23.5, 23.6, 23.7, 23.8, 23.9, 23.10, 23.11, 23.12_
+  - [x] 14.3 Write property test for workout reminders
+    - **Property 14: Workout reminders match the plan**
+    - **Validates: Requirements 23.3, 23.4, 23.5, 23.6**
+  - [x] 14.4 Check, deploy, sync iOS, update the Documents copy, commit and push
+    - _Requirements: 22.1, 23.1_
+
 ## Notes
 
 - Property tests use fast-check with at least 100 runs, tagged `// Feature: ai-training-guide, Property N`.
@@ -158,7 +169,11 @@ Build the Guide in layers: shared types and sync first, then the pure engines (A
     { "id": 21, "tasks": ["12.3"] },
     { "id": 22, "tasks": ["12.2"] },
     { "id": 23, "tasks": ["13.1"] },
-    { "id": 24, "tasks": ["13.2"] }
+    { "id": 24, "tasks": ["13.2"] },
+    { "id": 25, "tasks": ["14.1"] },
+    { "id": 26, "tasks": ["14.2"] },
+    { "id": 27, "tasks": ["14.3"] },
+    { "id": 28, "tasks": ["14.4"] }
   ]
 }
 ```

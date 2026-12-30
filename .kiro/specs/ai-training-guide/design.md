@@ -260,3 +260,7 @@ The same inputs always give the same result. Marking a past item as missed shift
 ### Property 13: Interval plans and timing
 *For any* phase, week and minutes, `intervalPlanFor` returns 4 to 8 sprints whose total time fits the minutes (when the minutes allow 4 sprints). `segments` starts with the warm-up, alternates sprint and rest with no rest after the last sprint, ends with the cool-down, and its durations sum to the total. For any elapsed time, `positionAt` returns the segment containing that time, and the time left is never negative.
 **Validates: Requirements 17.2, 17.3, 17.8**
+
+### Property 14: Workout reminders match the plan
+*For any* Program, weeks, finished sessions, reminder settings and current time, `workoutReminders` returns at most one reminder per day in the next 14 days, only on days with an undone planned workout or test (or, without an active Program, on the chosen training days), each at that day time setting and after the current time, none for a day whose planned workout is finished, and none when the Program is paused or complete or reminders are off.
+**Validates: Requirements 23.3, 23.4, 23.5, 23.6**

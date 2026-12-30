@@ -6,8 +6,9 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import type { TestReminder } from './engine/coach/due';
 import { isNative } from './native';
 
-const FIRST_ID = 2000;
-const MAX = 20;
+import { TEST_REMINDER_RANGE } from './notificationIds';
+const FIRST_ID = TEST_REMINDER_RANGE.first;
+const MAX = TEST_REMINDER_RANGE.count;
 const KIND_WORD = { pre: 'pre-test', mid: 'mid-test', post: 'post-test' } as const;
 
 export function reminderText(r: TestReminder): { title: string; body: string } {

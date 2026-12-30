@@ -794,6 +794,81 @@
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798609706764
       }
+    ],
+    "14.1 Coach welcome screen with the four steps, privacy and skip lines, one button, existing-user greeting; fits at 390x844 and 375x667; unit tests and a browser check": [
+      {
+        "executionId": "b2943518-9698-4fec-a057-d7c4ff5698da",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798609892568
+      },
+      {
+        "executionId": "b2943518-9698-4fec-a057-d7c4ff5698da",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798609907446
+      },
+      {
+        "executionId": "b2943518-9698-4fec-a057-d7c4ff5698da",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798610054147
+      }
+    ],
+    "14.2 `engine/workoutReminders.ts` (pure): reminder list for the next 14 days from the Program or the training days, per-day times, session text, check-in and test wording, cancel when done, paused and finished Programs; Coach reminder step; Settings Workout reminders section; scheduling with local notifications, permission flow, tap opens Today; synced settings; unit tests and a browser check": [
+      {
+        "executionId": "b2943518-9698-4fec-a057-d7c4ff5698da",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798609892630
+      },
+      {
+        "executionId": "b2943518-9698-4fec-a057-d7c4ff5698da",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798610078555
+      },
+      {
+        "executionId": "b2943518-9698-4fec-a057-d7c4ff5698da",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798610582458
+      }
+    ],
+    "14.3 Write property test for workout reminders": [
+      {
+        "executionId": "b2943518-9698-4fec-a057-d7c4ff5698da",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798609892659
+      },
+      {
+        "executionId": "b2943518-9698-4fec-a057-d7c4ff5698da",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798610594094
+      },
+      {
+        "executionId": "b2943518-9698-4fec-a057-d7c4ff5698da",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798610887736
+      }
+    ],
+    "14.4 Check, deploy, sync iOS, update the Documents copy, commit and push": [
+      {
+        "executionId": "b2943518-9698-4fec-a057-d7c4ff5698da",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798609892691
+      },
+      {
+        "executionId": "b2943518-9698-4fec-a057-d7c4ff5698da",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798610899726
+      },
+      {
+        "executionId": "b2943518-9698-4fec-a057-d7c4ff5698da",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798611754871
+      }
+    ],
+    "14. Coach introduction and workout reminders": [
+      {
+        "executionId": "b2943518-9698-4fec-a057-d7c4ff5698da",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798611754982
+      }
     ]
   }
 }

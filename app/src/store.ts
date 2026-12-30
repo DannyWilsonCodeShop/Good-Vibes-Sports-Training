@@ -1,3 +1,4 @@
+import type { WorkoutReminderSettings } from './engine/workoutReminders';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchAll, putDocs, type Doc } from './aws/api';
 import { SessionExpired, updateProfile, type User } from './aws/auth';
@@ -55,6 +56,8 @@ export interface Settings {
   coachLaunch?: number;
   /** First and last name (also stored on the Cognito user). */
   profile?: { firstName: string; lastName: string };
+  /** Workout reminders (Requirement 23); off unless the Coach or Settings turns them on. */
+  workoutReminders?: WorkoutReminderSettings;
 }
 
 export const DEFAULT_SETTINGS: Settings = { unit: 'lb', goal: 'strength', barWeight: 45, jumpRun: 1, weeklyGoal: 5, voice: true, beeps: true, restSec: 90, appleHealth: false };

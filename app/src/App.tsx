@@ -45,6 +45,8 @@ import { FitnessTest } from './screens/FitnessTest';
 import { loadTestState, type TestKind } from './engine/coach/fitnessTest';
 import { testReminders } from './engine/coach/due';
 import { scheduleTestReminders } from './testReminders';
+import { workoutReminders } from './engine/workoutReminders';
+import { listenForReminderTap, scheduleWorkoutReminders } from './workoutReminderSchedule';
 import { OpenPlay } from './screens/OpenPlay';
 import { finishOpenPlaySession } from './engine/openplay';
 import { Summary } from './screens/Summary';
@@ -217,6 +219,44 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     scheduleTestReminders(testReminders(data.program, data.programWeeks, new Date()));
   }, [loaded, data.program, data.programWeeks]);
 
+  // Workout reminders for the next 14 days (Requirement 23). Rescheduled when the plan, settings, Program status,
+  // finished sessions or the day change. `dayStamp` changes when the app comes back on a new day.
+  const [dayStamp, setDayStamp] = useState(todayLocal());
+  useEffect(() => {
+    const check = () => setDayStamp(todayLocal());
+    const sub = CapApp.addListener('appStateChange', (s) => s.isActive && check());
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      document.removeEventListener('visibilitychange', check);
+      sub.then((h) => h.remove()).catch(() => {});
+    };
+  }, []);
+  const finishedCount = data.sessions.reduce((n, s) => n + (s.finishedAt ? 1 : 0), 0);
+  useEffect(() => {
+    if (!data.loaded) return;
+    scheduleWorkoutReminders(
+      workoutReminders({
+        program: data.program,
+        weeks: data.programWeeks,
+        sessions: data.sessions,
+        checkIns: data.checkIns,
+        tests: data.fitnessTests,
+        profileDays: data.coachProfile?.days ?? [],
+        settings: data.settings.workoutReminders,
+        now: new Date(),
+      }),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.loaded, data.program, data.programWeeks, data.coachProfile, data.settings.workoutReminders, finishedCount, data.checkIns, data.fitnessTests, dayStamp]);
+  // Tapping a workout reminder opens the Today screen.
+  useEffect(
+    () =>
+      listenForReminderTap(() => {
+        setMyProgramOpen(false);
+        setTodayOpen(true);
+      }),
+    [],
+  );
   useEffect(() => {
     // Braces matter: newer browsers return a Promise from scrollTo, which React rejects as a cleanup.
     window.scrollTo(0, 0);

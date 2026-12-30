@@ -48,6 +48,10 @@ import {
   type CoachStepId,
 } from './coachSteps';
 import { VoicePicker } from './VoicePicker';
+import { ReminderDays } from '../components/ReminderDays';
+import { reminderValue, timeLabel, type WorkoutReminderSettings } from '../engine/workoutReminders';
+import { askReminderPermission, DENIED_TEXT, PERMISSION_REASON, WEB_LINE } from '../workoutReminderSchedule';
+import { WELCOME_BUTTON, WELCOME_KEPT_LINE, WELCOME_PRIVACY_LINE, WELCOME_SKIP_LINE, WELCOME_STEPS, welcomeMessage } from './welcomeCopy';
 
 const DISCLAIMER = "VYBE is a tracking tool and doesn't give medical advice.";
 const MAX_NOTE = 500;
@@ -77,6 +81,7 @@ const SPORT_CHOICES: { title: string; sport: { basketball: boolean; inSeason: bo
   { title: 'I want to learn or get better', sport: { basketball: true, inSeason: false, learn: true } },
   { title: 'No', sport: { basketball: false, inSeason: false, learn: false } },
 ];
+const QUICK_TIMES = ['06:00', '07:00', '12:00', '17:30', '19:00'];
 const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const MINUTES: CoachProfile['minutes'][] = [30, 45, 60, 90];
 type EqId = 'gym' | 'body' | 'court' | 'route' | 'mat';
@@ -354,6 +359,25 @@ export function CoachGuide({
     commit({ perWeek: n });
   }
 
+  // ---- workout reminders -----------------------------------------------------------------------------------------
+  const rem = settings.workoutReminders;
+  const [otherTime, setOtherTime] = useState(() => !!rem?.on && !QUICK_TIMES.includes(rem.time));
+  const [perDayOpen, setPerDayOpen] = useState(false);
+  const [remMsg, setRemMsg] = useState<string | null>(null);
+  function saveReminders(next: WorkoutReminderSettings) {
+    patchSettings({ workoutReminders: next });
+  }
+  /** Choosing a time turns reminders on and asks for notification permission (iPhone app). */
+  async function pickTime(time: string, other = false) {
+    setOtherTime(other);
+    saveReminders({ on: true, time, perDay: sref.current.workoutReminders?.perDay });
+    setRemMsg(null);
+    if (!native) return;
+    const r = await askReminderPermission();
+    if (r === 'denied') setRemMsg(`${DENIED_TEXT}. You can turn them on in Settings.`);
+    // Save again so the reminders are scheduled now that they are allowed.
+    else if (sref.current.workoutReminders?.on) saveReminders({ ...sref.current.workoutReminders });
+  }
   async function toggleHealth() {
     setHealthMsg(null);
     if (health) {
@@ -465,11 +489,10 @@ export function CoachGuide({
   }
 
   // ---- view ------------------------------------------------------------------------------------------------------
-  const nm = first.trim() ? `, ${first.trim()}` : '';
   const goalsShown = goalsTouched ? p.goals : [];
 
   const MESSAGE: Record<CoachStepId, string> = {
-    welcome: `Hi${nm}! I'm your VYBE coach. A few quick questions, then I'll build your plan.`,
+    welcome: welcomeMessage(first, existing),
     name: 'First, what should I call you?',
     units: 'Which unit do you use for weight?',
     weight: 'Your starting weight is optional. It is saved as a number you can track.',
@@ -477,6 +500,7 @@ export function CoachGuide({
     goals: 'What are you training for? Pick up to two.',
     experience: 'Where are you right now?',
     days: 'Which days can you train?',
+    reminders: 'When should I remind you to train?',
     length: 'How much time do you have for a workout?',
     equipment: 'What do you have to work with?',
     sport: 'VYBE trains for basketball and running.',
@@ -501,6 +525,7 @@ export function CoachGuide({
     goals: 'Your goals',
     experience: 'Your level today',
     days: 'Available days',
+    reminders: 'Reminder time',
     length: 'Workout length',
     equipment: 'Equipment and places',
     sport: 'Do you play basketball?',
@@ -519,7 +544,7 @@ export function CoachGuide({
 
   const primaryLabel =
     step === 'welcome'
-      ? "Let's go"
+      ? WELCOME_BUTTON
       : step === 'summary'
         ? busy
           ? 'Building…'
@@ -539,6 +564,7 @@ export function CoachGuide({
     { k: 'Goals', v: (goalsShown.length ? goalsShown : p.goals).map((g) => GOAL_LABELS[g]).join(', '), to: 'goals' },
     { k: 'Experience', v: `Lifting: ${LEVEL_WORDS[p.level.lifting]} · Running: ${LEVEL_WORDS[p.level.running]} · Yoga: ${LEVEL_WORDS[p.level.yoga]}`, to: 'experience' },
     { k: 'Days', v: `${dayText}${p.backToBack ? '' : ' · no back-to-back'}`, to: 'days' },
+    { k: 'Reminders', v: reminderValue(rem, p.days), to: 'reminders' },
     { k: 'Session', v: `${p.goals.includes('habit') ? HABIT_SUMMARY : `Up to ${p.minutes} min a workout`} · ${eqText}`, to: 'length' },
     { k: 'Sport', v: `Basketball: ${sportWords(p.sport)}${p.avoid.length ? ` · no ${p.avoid.join(', ')}` : ''}`, to: 'sport' },
     { k: 'Missed', v: p.adjust ? 'Missed workouts: move them' : 'Missed workouts: leave them', to: 'adjust' },
@@ -569,9 +595,26 @@ export function CoachGuide({
       </div>
 
       <div className="cg-body">
-        <h1 className="cg-q">{QUESTION[step]}</h1>
+        {step !== 'welcome' && <h1 className="cg-q">{QUESTION[step]}</h1>}
 
-        {step === 'welcome' && <p className="cg-help">{DISCLAIMER}</p>}
+        {step === 'welcome' && (
+          <div className="cg-welcome">
+            <ol className="cg-wsteps">
+              {WELCOME_STEPS.map((t, i) => (
+                <li key={t}>
+                  <span className="n" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="cg-help">{WELCOME_SKIP_LINE}</p>
+            <p className="cg-help">{WELCOME_PRIVACY_LINE}</p>
+            {existing && <p className="cg-help">{WELCOME_KEPT_LINE}</p>}
+            <p className="cg-help">{DISCLAIMER}</p>
+          </div>
+        )}
 
         {step === 'name' && (
           <label className="field" style={{ marginBottom: 0 }}>
@@ -665,6 +708,46 @@ export function CoachGuide({
           </>
         )}
 
+        {step === 'reminders' && (
+          <>
+            <div className="cg-chips" role="group" aria-label="Reminder time">
+              {QUICK_TIMES.map((t) => (
+                <Chip key={t} on={!!rem?.on && !otherTime && rem.time === t} onClick={() => pickTime(t)}>
+                  {timeLabel(t)}
+                </Chip>
+              ))}
+              <Chip on={!!rem?.on && otherTime} onClick={() => pickTime(rem?.on ? rem.time : '08:00', true)}>
+                Other time
+              </Chip>
+              <Chip
+                on={rem?.on === false}
+                onClick={() => {
+                  setOtherTime(false);
+                  setPerDayOpen(false);
+                  setRemMsg(null);
+                  saveReminders({ on: false, time: rem?.time ?? '07:00' });
+                }}
+              >
+                No reminders
+              </Chip>
+            </div>
+            {rem?.on && otherTime && (
+              <div className="rm-time">
+                <input type="time" aria-label="Reminder time" value={rem.time} onChange={(e) => e.target.value && pickTime(e.target.value, true)} />
+              </div>
+            )}
+            {rem?.on && p.days.length > 0 && (
+              <>
+                <button type="button" className="link" style={{ marginTop: 8 }} aria-expanded={perDayOpen} onClick={() => setPerDayOpen(!perDayOpen)}>
+                  Different time on some days
+                </button>
+                {perDayOpen && <ReminderDays value={rem} days={p.days} onChange={saveReminders} />}
+              </>
+            )}
+            <p className="cg-help">{native ? PERMISSION_REASON : WEB_LINE}</p>
+            {remMsg && <p className="cg-help">{remMsg}</p>}
+          </>
+        )}
         {step === 'length' && (
           <>
             <Seg label="Workout length" value={p.minutes} options={MINUTES.map((m) => ({ id: m, label: `${m} min` }))} onPick={(m) => commit({ minutes: m })} />

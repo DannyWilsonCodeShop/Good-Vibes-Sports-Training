@@ -335,3 +335,34 @@ The App is a progress-tracking tool. All guide wording is about scheduling, move
 5. THE goal "Build a consistent habit" SHALL read "Build a consistent habit (workouts up to 30 min)", and WHEN that goal is chosen, THE workout length step SHALL say "Your habit goal keeps workouts to 30 minutes." and the summary SHALL show "Up to 30 min a workout (habit goal)".
 6. THE goal "General fitness" SHALL stay as it is.
 7. THE summary SHALL no longer show the removed answers.
+
+### Requirement 22: Coach introduction
+
+**User Story:** As a user opening the Coach, I want a short welcome that explains what we are about to do, so that I know why the questions are asked and what I get at the end.
+
+#### Acceptance Criteria
+
+1. BEFORE the first question, THE Coach SHALL show a welcome screen with the coach message "Welcome to VYBE. I'm your coach. Here's what we'll do together." and four short steps: "A few questions about you, your time and your gear (about 3 minutes)", "Your 3-month or 6-month plan, built from your answers", "A fitness test at the start and the end, so you can compare", "Each day, your next workout is ready when you open the App".
+2. THE welcome screen SHALL say "You can skip any question and change your answers later in Settings." and "Your answers and photos stay private in your account."
+3. THE welcome screen SHALL have one button, "Let's get started", and SHALL fit on one screen at 390x844 and 375x667 with no scrolling.
+4. FOR an existing user (the one-time launch or "Meet your coach"), THE welcome SHALL greet them by first name and SHALL say that saved settings are kept.
+5. THE welcome wording SHALL contain no health claims or promised results.
+
+### Requirement 23: Workout reminders
+
+**User Story:** As a user, I want to pick a time and get a reminder on my workout days, so that I train at the time I planned.
+
+#### Acceptance Criteria
+
+1. AFTER the training days question, THE Coach SHALL ask "When should I remind you to train?" with quick times (6:00 AM, 7:00 AM, 12:00 PM, 5:30 PM, 7:00 PM), "Other time" with a time picker, and "No reminders".
+2. THE Coach and Settings SHALL let the user set a different time for any single training day ("Different time on some days").
+3. ON each day that has a planned workout or fitness test, THE App SHALL send a local notification at the set time, titled "Time to train", with the body naming the planned session and its length (for example "Today: Strength, up to 45 min" or "Today: Fitness test"), and adding "Weekly check-in today" when a Check_In is due that day.
+4. WITHOUT an active Program, THE App SHALL send "Time to train" on the chosen training days at the set time.
+5. WHEN the planned workout of a day is finished before its reminder time, THE App SHALL cancel that day reminder.
+6. WHEN the plan, the reminder times, the Program status or the day changes, THE App SHALL reschedule reminders for the next 14 days; paused and finished Programs SHALL get no workout reminders.
+7. TAPPING a reminder SHALL open the App on the Today screen for that day.
+8. THE App SHALL ask for notification permission when the user turns reminders on, with the reason "So I can remind you at the time you picked"; WHEN permission is denied, Settings SHALL say "Notifications are off for VYBE" with a button that opens the iPhone settings.
+9. Settings SHALL have a "Workout reminders" section with On or Off, the time, and the per-day times; THE reminder settings SHALL sync with the account.
+10. ON the web App, Settings SHALL say "Reminders work in the iPhone app." and SHALL schedule nothing.
+11. THE existing fitness test reminders SHALL keep working, and a day with both SHALL get one workout reminder that names the test.
+12. THE reminder wording SHALL be about the schedule only, with no health claims, no promised results and no guilt wording.
