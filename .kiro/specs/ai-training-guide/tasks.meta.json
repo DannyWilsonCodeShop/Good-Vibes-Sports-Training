@@ -431,6 +431,18 @@
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798592459988
       }
+    ],
+    "7.1 Guardrail: outcome and purpose phrases in `coach-shared.ts` (app copy kept identical), stricter coach system prompt with allowed and forbidden example sentences, templates checked against the new rules, unit and property tests, deploy the coach Lambda and run a live check": [
+      {
+        "executionId": "874905e4-e348-4a3d-8657-59cfef6bc3b3",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798593874106
+      },
+      {
+        "executionId": "874905e4-e348-4a3d-8657-59cfef6bc3b3",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798593899652
+      }
     ]
   }
 }

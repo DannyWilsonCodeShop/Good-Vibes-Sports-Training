@@ -178,6 +178,8 @@ Yoga holds are static, so each pose is **one picture**, not a start and end pair
 
 # Running and movement drills: 20 pictures to create
 
+> **Status:** all 20 pictures were delivered in `VYBE_Running_and_Movement_Drill_Assets.zip` and are installed in `app/public/exercises/`.
+
 Source: FM 7-22 chapter 6 (Hip Stability Drill) and chapter 10 (Military Movement Drills 1 and 2). Same style as the Calisthenics pictures: 320 × 320 px transparent PNG, same athlete (purple T-shirt, dark gray shorts, white shoes with orange accents), `<key>-start.png` and `<key>-end.png` in `app/public/exercises/`, same framing and ground line in both. Until they exist the app shows "Picture not available" and keeps working.
 
 The Hip Stability Drill's fifth exercise, Single-Leg Over, reuses the existing `single-leg-over` pictures.
