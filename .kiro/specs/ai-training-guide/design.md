@@ -78,7 +78,7 @@ Defaults (`defaultProfile()`) for skipped answers: `perWeek` from the weekly goa
   - Phase split for 12 weeks: Foundation 1 to 4, Build 5 to 8, Peak 9 to 10, taper 11, post-test week 12; for 26 weeks: Foundation 1 to 8, Build 9 to 17, Peak 18 to 24, taper 25, post-test week 26; mid-test in week 13 (26-week only). The taper week uses `ceil(perWeek / 2)`.
   - Phase effects (selected through `opts.phase`): Foundation lowers Hard_Type counts and uses calisthenics drills and easy runs; Build adds the speed-running variant once a week on a Run day (when the user can run 20 minutes) and the running drills as a Calisthenics add-on on Run weeks; Peak weights the user's goal types; the Calisthenics rep target in the plan notes rises from 5 (Foundation) to 8 (Build) to 10 (Peak). Rep targets are shown as notes only; they do not change the workout.
   - `focus` lines are fixed templates per phase and goal.
-- `adjustProgram(program, weeks, profile, sessions, today): { weeks, changes }` as in Requirement 6, working on the current week only and never moving tests; `pauseProgram` and `resumeProgram` shift the remaining weeks by the paused whole weeks.
+- `adjustProgram(program, weeks, profile, sessions, today): { weeks, changes }` as in Requirement 6, working on the current week, except that a missed test with no legal day left this week is carried to the first legal day of the next Program week (making room by moving or dropping one workout there); if there is no next week (the last week), the test is placed on `today` with a note "Your fitness test is due; take it when you're ready", which is the only case where a test may share a day with a workout already finished that day; `pauseProgram` and `resumeProgram` shift the remaining weeks by the paused whole weeks.
 - `todayItem(program, weeks, sessions, today): { week, item } | null` returns the first undone item whose day is today.
 - `markDone(week, session)`, `weekProgress(week, sessions)`.
 
@@ -172,7 +172,7 @@ Defaults (`defaultProfile()`) for skipped answers: `perWeek` from the weekly goa
 **Validates: Requirements 4.1, 4.2, 4.3, 4.5**
 
 ### Property 6: Adjusting is safe
-*For any* program, finished sessions and `today`, `adjustProgram` leaves no undone workout before `today` in the current week, keeps every moved item on an available free day with no violations, never exceeds `perWeek` counting finished workouts, never moves or drops a test, and returns the weeks unchanged when `adjust` is off.
+*For any* program, finished sessions and `today`, `adjustProgram` leaves no undone workout or test dated before `today`, keeps every moved item on an available free day with no new violations, never exceeds `perWeek` counting finished workouts, never drops a test (a missed test is either in the current week on or after `today`, or carried to the next Program week, and only the next week may change, only by receiving that test and moving or dropping one workout for it; in the last week with no legal day the test is placed on `today` and may share the day with a finished workout), and returns the weeks unchanged when `adjust` is off.
 **Validates: Requirements 6.1, 6.2, 6.3**
 
 ### Property 7: Today resolution

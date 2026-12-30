@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { currentUser, signOut, type User } from './aws/auth';
 import { App as CapApp } from '@capacitor/app';
 import { loadConfig } from './aws/config';
@@ -13,25 +13,42 @@ import { CalisthenicsSetup } from './screens/CalisthenicsSetup';
 import { HoopsSetup } from './screens/HoopsSetup';
 import { YogaSetup } from './screens/YogaSetup';
 import { YogaPlayer } from './screens/YogaPlayer';
-import { finishYogaSession } from './engine/yoga';
+import { buildYogaSession, finishYogaSession } from './engine/yoga';
+import { Today } from './screens/Today';
+import { useProgramDaily } from './useProgramDaily';
+import { localDate, markDone, weekFor } from './engine/coach/adapt';
+import { dayPlan, isNewDay, showsToday, TODAY_FLAG_KEY, todayView } from './engine/coach/today';
 import { JumpSetup } from './screens/JumpSetup';
 import { ExerciseProgress, ProgressTab, SessionDetail } from './screens/Progress';
 import { SettingsScreen } from './screens/Settings';
+import { CheckIn } from './screens/CheckIn';
+import { Photos } from './screens/Photos';
+import { mondayOf, type CoachStepId } from './screens/coachSteps';
+import { MyProgram } from './screens/MyProgram';
+import { rebuildFuture } from './engine/coach/program';
+import type { CoachProfile } from './engine/coach/types';
+import { todayLocal } from './format';
+import { watchPhotoQueue } from './aws/photos';
 import { SetupWizard } from './screens/SetupWizard';
+import { CoachGuide } from './screens/CoachGuide';
 import { StrengthSetup } from './screens/StrengthSetup';
+import { FitnessTest } from './screens/FitnessTest';
+import { loadTestState, type TestKind } from './engine/coach/fitnessTest';
+import { testReminders } from './engine/coach/due';
+import { scheduleTestReminders } from './testReminders';
 import { OpenPlay } from './screens/OpenPlay';
 import { finishOpenPlaySession } from './engine/openplay';
 import { Summary } from './screens/Summary';
 import { TrainHome } from './screens/TrainHome';
 import { Wizard } from './screens/Wizard';
-import { beep, setVoice, speak } from './coach/audio';
+import { beep, setVoice, speak, unlockAudio } from './coach/audio';
 import { badgeLine, finishGreeting } from './coach/greeting';
 import { weeklyStats } from './engine/weekly';
 import { BADGES, earnedBadges, newBadges } from './engine/awards';
 import { Awards } from './screens/Awards';
 import { saveToHealth } from './health';
 import { cancelRestReminder } from './native';
-import { useAppData } from './store';
+import { newId, useAppData } from './store';
 import { ProgressIcon, SettingsIcon, TrainIcon } from './components/Icons';
 
 type Tab = 'train' | 'progress' | 'settings';
@@ -92,15 +109,45 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
 
   // Setup wizard mode, decided once settings have loaded: the full wizard for new users, only the name
   // step for existing users without a first name, none otherwise. Locked while the wizard is open.
-  const [setupMode, setSetupMode] = useState<'full' | 'name' | null | undefined>(undefined);
+  // 'coach' = the Coach conversation (brand-new users, and resuming it); 'full' = the older setup wizard ("Run setup again").
+  const [setupMode, setSetupMode] = useState<'coach' | 'full' | 'name' | null | undefined>(undefined);
+  const [coachOpen, setCoachOpen] = useState(false);
+  // My Program, and the Coach step it opens at ('program' = build a new program).
+  const [myProgramOpen, setMyProgramOpen] = useState(false);
+  const [coachStart, setCoachStart] = useState<CoachStepId | undefined>(undefined);
+  // Set when the answers are being edited from My Program: the program and answers at that moment.
+  const editRef = useRef<{ programId: string; key: string } | null>(null);
+  const answersKey = (p: CoachProfile) => JSON.stringify({ ...p, step: undefined, updatedAt: undefined });
+  const closeCoach = () => {
+    setCoachOpen(false);
+    setCoachStart(undefined);
+  };
+  const editAnswers = () => {
+    editRef.current = data.program && data.coachProfile ? { programId: data.program.id, key: answersKey(data.coachProfile) } : null;
+    setCoachStart(undefined);
+    setCoachOpen(true);
+  };
+  const newProgram = () => {
+    editRef.current = null;
+    setCoachStart('program');
+    setCoachOpen(true);
+  };
+  // The weekly check-in that is open (opened from Today, My Program or Settings) and the progress photos view.
+  const [checkInFor, setCheckInFor] = useState<{ weekStart: string; kind: 'start' | 'weekly' | 'end' } | null>(null);
+  const [photosOpen, setPhotosOpen] = useState(false);
+  // Upload queued progress photos now, and again when the device comes online or the app returns to the foreground.
+  useEffect(() => watchPhotoQueue(), []);
+  // The fitness test that is open (pre, mid, post or practice); a test left mid-way resumes after a reload.
+  const [testKind, setTestKind] = useState<TestKind | null>(() => loadTestState(user.sub)?.kind ?? null);
   const { settings: st, loaded, sessions, heights, bodyWeights, hasSavedSettings, firstName } = data;
   useEffect(() => {
     if (!loaded) return;
     if (setupMode === undefined) {
       if (st.setupDone) setSetupMode(null);
+      else if (st.setupStep === 'coach') setSetupMode('coach'); // resuming the Coach
       else if (st.setupDone === false || st.setupStep) setSetupMode('full'); // "Run setup again" or resuming
       else if (sessions.length || heights.length || bodyWeights.length || hasSavedSettings) setSetupMode(firstName ? null : 'name');
-      else setSetupMode('full');
+      else setSetupMode('coach');
     } else if (setupMode === null && st.setupDone === false) setSetupMode('full');
   }, [loaded, setupMode, st.setupDone, st.setupStep, sessions.length, heights.length, bodyWeights.length, hasSavedSettings, firstName]);
 
@@ -108,10 +155,50 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     setVoice(data.settings.voiceURI);
   }, [data.settings.voiceURI]);
 
+  // Daily Program upkeep, and the Today screen once per calendar day on app open (Requirement 5.1, 5.5).
+  const daily = useProgramDaily(data);
+  const [todayOpen, setTodayOpen] = useState(false);
+  const todayDecided = useRef(false);
+  useEffect(() => {
+    if (!loaded || !daily.ready || setupMode === undefined || todayDecided.current) return;
+    todayDecided.current = true;
+    if (setupMode !== null || data.active || testKind) return;
+    const day = todayLocal();
+    try {
+      if (!isNewDay(localStorage.getItem(TODAY_FLAG_KEY(user.sub)), day)) return;
+      const dp = dayPlan(data.program, data.programWeeks, data.sessions, data.fitnessTests, data.checkIns, day);
+      if (!dp || !showsToday(todayView(dp))) return;
+      localStorage.setItem(TODAY_FLAG_KEY(user.sub), day);
+      setTodayOpen(true);
+    } catch {
+      /* storage unavailable: skip Today */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, daily.ready, setupMode]);
+  // After the answers were edited from My Program, rebuild the weeks that have not started (Requirements 2.4, 6.4).
+  // Runs when the Coach closes, so it sees the saved answers. A new program (different id) is left alone.
+  useEffect(() => {
+    const e = editRef.current;
+    if (coachOpen || !e) return;
+    editRef.current = null;
+    const { program, coachProfile, programWeeks } = data;
+    if (!program || program.id !== e.programId || !coachProfile || answersKey(coachProfile) === e.key) return;
+    const ws = programWeeks.filter((w) => w.programId === program.id);
+    const next = rebuildFuture(program, ws, coachProfile, data.sessions, todayLocal());
+    const changed = next.filter((w, i) => JSON.stringify(w) !== JSON.stringify(ws[i]));
+    if (changed.length) data.saveProgramWeeks(changed);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [coachOpen]);
+  // Reminders for scheduled fitness tests: 8:00 the day before and the day of (iPhone app).
+  useEffect(() => {
+    if (!loaded) return;
+    scheduleTestReminders(testReminders(data.program, data.programWeeks, new Date()));
+  }, [loaded, data.program, data.programWeeks]);
+
   useEffect(() => {
     // Braces matter: newer browsers return a Promise from scrollTo, which React rejects as a cleanup.
     window.scrollTo(0, 0);
-  }, [tab, setup, summary, exKey, openSession, awardsOpen, hidden, data.active?.id]);
+  }, [tab, setup, summary, exKey, openSession, awardsOpen, hidden, data.active?.id, myProgramOpen]);
 
   // `override` is an Open play session already finished by its notes step.
   function finishActive(override?: Session) {
@@ -145,19 +232,106 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     if (data.settings.appleHealth) saveToHealth(done);
     setSummary({ session: done, before: data.sessions, newBadgeIds: gained });
     data.saveSession(done);
+    // A finished workout of the planned type marks that Planned_Workout done; an unplanned one marks nothing (5.7).
+    const { program: prog, programWeeks } = data;
+    if (prog && prog.status === 'active' && done.finishedAt) {
+      const w = weekFor(programWeeks.filter((x) => x.programId === prog.id), localDate(done.finishedAt));
+      const marked = w && markDone(w, done);
+      if (w && marked && marked !== w) data.saveProgramWeeks([marked]);
+    }
     data.setActive(null);
     setSetup(null);
     setHidden(false);
   }
 
-  if (!loaded || setupMode === undefined) return null;
+  if (!loaded || setupMode === undefined || !daily.ready) return null;
+  if (setupMode === 'coach')
+    return (
+      <main className="wizard-main" style={{ padding: 0 }}>
+        <CoachGuide data={data} onDone={() => setSetupMode(null)} />
+      </main>
+    );
   if (setupMode)
     return (
       <main className="wizard-main" style={{ padding: 0 }}>
         <SetupWizard data={data} steps={setupMode === 'name' ? ['name'] : undefined} onDone={() => setSetupMode(null)} />
       </main>
     );
+  if (coachOpen)
+    return (
+      <main className="wizard-main" style={{ padding: 0 }}>
+        <CoachGuide data={data} existing initialStep={coachStart} onDone={closeCoach} onExit={closeCoach} />
+      </main>
+    );
 
+  if (checkInFor)
+    return (
+      <main className="wizard-main">
+        <CheckIn data={data} weekStart={checkInFor.weekStart} kind={checkInFor.kind} onDone={() => setCheckInFor(null)} onExit={() => setCheckInFor(null)} />
+      </main>
+    );
+  if (photosOpen)
+    return (
+      <main>
+        <Photos data={data} onBack={() => setPhotosOpen(false)} />
+      </main>
+    );
+  if (testKind)
+    return (
+      <main className="wizard-main">
+        <FitnessTest data={data} kind={testKind} onDone={() => setTestKind(null)} onExit={() => setTestKind(null)} />
+      </main>
+    );
+  if (myProgramOpen)
+    return (
+      <main>
+        <MyProgram
+          data={data}
+          onBack={() => setMyProgramOpen(false)}
+          onTest={setTestKind}
+          onCheckIn={(weekStart, kind) => setCheckInFor({ weekStart, kind })}
+          onPhotos={() => setPhotosOpen(true)}
+          onEditAnswers={editAnswers}
+          onNewProgram={newProgram}
+        />
+      </main>
+    );
+  if (todayOpen) {
+    const day = todayLocal();
+    const dp = dayPlan(data.program, data.programWeeks, data.sessions, data.fitnessTests, data.checkIns, day);
+    if (dp)
+      return (
+        <main className="wizard-main">
+          <Today
+            data={data}
+            view={todayView(dp)}
+            notes={daily.notes}
+            onDismissNotes={daily.dismiss}
+            onTest={(k) => {
+              setTodayOpen(false);
+              setTestKind(k);
+            }}
+            onCheckIn={(weekStart, kind) => {
+              setTodayOpen(false);
+              setCheckInFor({ weekStart, kind });
+            }}
+            onWorkout={(t) => {
+              setTodayOpen(false);
+              setTab('train');
+              setSetupDay(undefined);
+              setSetup(t);
+            }}
+            onShortYoga={() => {
+              unlockAudio();
+              data.setActive(buildYogaSession('short', newId(), new Date()));
+              setTodayOpen(false);
+              setTab('train');
+            }}
+            onHome={() => setTodayOpen(false)}
+          />
+        </main>
+      );
+  }
   let screen;
   let wizard = false;
   if (exKey) {
@@ -222,6 +396,12 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
     else screen = <TrainHome
         data={data}
         onAwards={() => setAwardsOpen(true)}
+        onCoach={() => setCoachOpen(true)}
+        onMyProgram={() => setMyProgramOpen(true)}
+        notes={daily.notes}
+        onDismissNotes={daily.dismiss}
+        onPlanTest={setTestKind}
+        onPlanCheckIn={(weekStart, kind) => setCheckInFor({ weekStart, kind })}
         onSetup={(t, dayName) => {
           setSetupDay(dayName);
           setSetup(t);
@@ -238,7 +418,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
   } else if (tab === 'progress') {
     screen = <ProgressTab data={data} onExercise={setExKey} onSession={setOpenSession} />;
   } else {
-    screen = <SettingsScreen data={data} onSignOut={() => signOut().finally(onSignedOut)} onDeleted={onSignedOut} />;
+    screen = <SettingsScreen data={data} onCoach={() => setCoachOpen(true)} onMyProgram={() => setMyProgramOpen(true)} onCheckIn={() => setCheckInFor({ weekStart: mondayOf(todayLocal()), kind: 'weekly' })} onPhotos={() => setPhotosOpen(true)} onPracticeTest={() => setTestKind('practice')} onSignOut={() => signOut().finally(onSignedOut)} onDeleted={onSignedOut} />;
   }
 
   return (

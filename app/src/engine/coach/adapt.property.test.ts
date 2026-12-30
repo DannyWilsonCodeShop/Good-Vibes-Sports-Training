@@ -56,13 +56,21 @@ function arbScenario(outside: boolean): fc.Arbitrary<Scenario> {
       todayOff: fc.integer({ min: outside ? -10 : 0, max: outside ? 12 * 7 + 10 : 12 * 7 - 1 }),
       picks: fc.array(fc.record({ pick: fc.nat(), lag: fc.integer({ min: 0, max: 2 }), skip: fc.boolean() }), { maxLength: 8 }),
       extras: fc.array(fc.record({ type: fc.constantFrom(...TYPES), off: fc.integer({ min: -1, max: 7 }) }), { maxLength: 3 }),
+      // Push today to the last day of its week and finish what is planned for today, so a missed test has nowhere to go.
+      endOfWeek: fc.boolean(),
+      blockToday: fc.boolean(),
     })
-    .map(({ profile, start, testChoice, todayOff, picks, extras }) => {
+    .map(({ profile, start, testChoice, todayOff: off, picks, extras, endOfWeek, blockToday }) => {
       const { program, weeks } = buildProgram(profile, [], start, 12, testChoice, 'p');
+      const todayOff = endOfWeek && !outside ? Math.floor(off / 7) * 7 + 6 : off;
       const today = addDays(program.firstWeekStart, todayOff);
       const cur = weekFor(weeks, today);
       const sessions: Session[] = [];
       let n = 0;
+      if (cur && blockToday) {
+        const day = dayIndex(cur.weekStart, today);
+        for (const it of cur.items) if (it.kind === 'workout' && it.day === day) sessions.push(sess(`s${n++}`, it.type as TrainingType, today));
+      }
       if (cur) {
         const planned = cur.items.filter((i) => i.kind === 'workout');
         if (planned.length) {
@@ -104,19 +112,50 @@ describe('adapting properties', () => {
           return;
         }
         const cur = weekFor(weeks, today) as ProgramWeek;
+        const curIdx = weeks.indexOf(cur);
         const todayIdx = dayIndex(cur.weekStart, today);
-        // Other weeks unchanged.
+        // Only the current week and the next week may change.
         expect(r.weeks.length).toBe(weeks.length);
         weeks.forEach((w, i) => {
-          if (w !== cur) expect(r.weeks[i]).toEqual(w);
+          if (i !== curIdx && i !== curIdx + 1) expect(r.weeks[i]).toEqual(w);
         });
-        const after = applied(r.weeks[weeks.indexOf(cur)], sessions);
+        const after = applied(r.weeks[curIdx], sessions);
         const was = applied(cur, sessions);
+        const next = weeks[curIdx + 1] as ProgramWeek | undefined;
+        const nextAfter = r.weeks[curIdx + 1] as ProgramWeek | undefined;
 
-        // Nothing undone before today (workouts and tests).
+        // Nothing undone before today in the current week (workouts and tests).
         for (const i of after.items) if (i.kind !== 'checkin' && !i.done) expect(i.day).toBeGreaterThanOrEqual(todayIdx);
-        // Tests never dropped.
-        expect(tests(after).map((t) => t.id).sort()).toEqual(tests(was).map((t) => t.id).sort());
+        // Tests never dropped, counted across the current and the next week.
+        const allTests = (a?: ProgramWeek, b?: ProgramWeek) =>
+          [...(a ? tests(a) : []), ...(b ? tests(b) : [])].map((t) => t.id).sort();
+        expect(allTests(after, nextAfter)).toEqual(allTests(was, next));
+        // The next week changes only by gaining the carried tests and moving or dropping at most one workout per test.
+        let carried: PlannedWorkout[] = [];
+        if (next && nextAfter) {
+          const had = new Set(next.items.map((i) => i.id));
+          carried = nextAfter.items.filter((i) => !had.has(i.id));
+          expect(carried.every((c) => c.kind === 'test' && c.moved === true)).toBe(true);
+          for (const c of carried) {
+            const origin = was.items.find((o) => o.id === c.id) as PlannedWorkout;
+            expect(origin).toBeDefined();
+            expect({ id: c.id, kind: c.kind, variant: c.variant }).toEqual({ id: origin.id, kind: origin.kind, variant: origin.variant });
+          }
+          expect({ ...nextAfter, items: [] }).toEqual({ ...next, items: [] });
+          const rest = nextAfter.items.filter((i) => had.has(i.id));
+          const dropped = next.items.filter((o) => !rest.some((i) => i.id === o.id));
+          const changed = rest.filter((i) => JSON.stringify(i) !== JSON.stringify(next.items.find((o) => o.id === i.id)));
+          expect(dropped.length + changed.length).toBeLessThanOrEqual(carried.length);
+          for (const c of changed) {
+            expect(c.kind).toBe('workout');
+            expect(c.moved).toBe(true);
+            expect(profile.days).toContain(c.day);
+          }
+          const oldNext = new Set(violations(next));
+          for (const v of violations(nextAfter)) expect(oldNext.has(v)).toBe(true);
+        } else if (nextAfter) {
+          expect(nextAfter).toEqual(next);
+        }
         // Check-ins stay.
         expect(after.items.filter((i) => i.kind === 'checkin').map((i) => i.id).sort()).toEqual(
           was.items.filter((i) => i.kind === 'checkin').map((i) => i.id).sort(),
@@ -135,9 +174,18 @@ describe('adapting properties', () => {
             expect(others.some((o) => o.kind === 'test')).toBe(false);
           }
         }
-        // No new broken rules.
+        // No new broken rules. The one exception: a test that could not be carried (last week) goes on today and may
+        // share the day with a workout finished today (or sit next to a hard one finished yesterday).
         const old = new Set(violations(was));
-        for (const v of violations(after)) expect(old.has(v)).toBe(true);
+        const dueToday = after.items.find((i) => i.kind === 'test' && i.moved && i.day === todayIdx && !was.items.some((o) => o.id === i.id && o.day === i.day));
+        const finishedToday = after.items.filter((i) => i.kind !== 'checkin' && i.done && i.day === todayIdx);
+        const hardFinished = after.items.some((i) => i.kind === 'workout' && i.done && i.intensity === 'hard' && (i.day === todayIdx || i.day === todayIdx - 1));
+        const tolerated = new Set<string>();
+        if (dueToday && carried.length === 0) {
+          if (finishedToday.length > 0) tolerated.add('One workout per day');
+          if (hardFinished) tolerated.add('No hard workout on a test day or the day before');
+        }
+        for (const v of violations(after)) expect(old.has(v) || tolerated.has(v)).toBe(true);
         // Weekly goal is not exceeded by re-planning.
         const finished = sessions.filter((s) => {
           const i = dayIndex(cur.weekStart, (s.finishedAt as string).slice(0, 10));

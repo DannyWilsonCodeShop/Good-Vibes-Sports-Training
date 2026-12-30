@@ -11,7 +11,7 @@ import { speak, unlockAudio } from '../coach/audio';
 import { GoalPicker } from './WeeklyGoal';
 import { VoicePicker } from './VoicePicker';
 
-export function SettingsScreen({ data, onSignOut, onDeleted }: { data: AppData; onSignOut: () => void; onDeleted: () => void }) {
+export function SettingsScreen({ data, onSignOut, onDeleted, onCoach, onPracticeTest, onCheckIn, onPhotos, onMyProgram }: { data: AppData; onSignOut: () => void; onDeleted: () => void; onCoach?: () => void; onPracticeTest?: () => void; onCheckIn?: () => void; onPhotos?: () => void; onMyProgram?: () => void }) {
   const { settings, setSettings, active, sync, user, sessions, heights } = data;
   const [exportMsg, setExportMsg] = useState<string | null>(null);
   const finished = sessions.filter((s) => s.finishedAt).length;
@@ -37,8 +37,8 @@ export function SettingsScreen({ data, onSignOut, onDeleted }: { data: AppData; 
   }
 
   async function exportCsv() {
-    await saveFile(`vybe-sports-records-${todayLocal()}.csv`, 'text/csv', recordsCsv(sessions, heights, data.bodyWeights));
-    setExportMsg(`Exported ${finished} workouts and ${heights.length} jump measurements.`);
+    await saveFile(`vybe-sports-records-${todayLocal()}.csv`, 'text/csv', recordsCsv(sessions, heights, data.bodyWeights, data.fitnessTests, data.checkIns));
+    setExportMsg(`Exported ${finished} workouts, ${heights.length} jump measurements, ${data.fitnessTests.length} fitness tests and ${data.bodyWeights.length} weigh-ins.`);
   }
 
   const syncText =
@@ -98,6 +98,43 @@ export function SettingsScreen({ data, onSignOut, onDeleted }: { data: AppData; 
         </button>
       </div>
 
+      {onCoach && (
+        <>
+          <div className="caps section-title">Training guide</div>
+          <div className="row">
+            <span className="muted small">{data.program ? 'Answer the coach questions again and build a new program.' : 'Answer a few questions and get a plan.'}</span>
+            <button className="link" onClick={onCoach}>
+              {data.program ? 'Meet your coach' : 'Plan my training'}
+            </button>
+          </div>
+          {data.program && onMyProgram && (
+            <div className="row" style={{ marginTop: 10 }}>
+              <span className="muted small">Weeks, tests, weigh-ins, photos and answers.</span>
+              <button className="link" onClick={onMyProgram}>
+                My Program
+              </button>
+            </div>
+          )}
+        </>
+      )}
+
+      {onPracticeTest && (
+        <div className="row" style={{ marginTop: 10 }}>
+          <span className="muted small">Push-ups, sit-ups and a 2-mile run, as in FM 7-22.</span>
+          <button className="link" onClick={onPracticeTest}>
+            Take a practice fitness test
+          </button>
+        </div>
+      )}
+      {(onCheckIn || onPhotos) && (
+        <div className="row" style={{ marginTop: 10 }}>
+          <span className="muted small">Weight and photos, once a week.</span>
+          <span style={{ display: 'flex', gap: 14 }}>
+            {onCheckIn && <button className="link" onClick={onCheckIn}>Weekly check-in</button>}
+            {onPhotos && <button className="link" onClick={onPhotos}>Progress photos</button>}
+          </span>
+        </div>
+      )}
       <div className="caps section-title">Weekly goal</div>
       <GoalPicker value={settings.weeklyGoal} onPick={(n) => setSettings({ ...settings, weeklyGoal: n })} />
 
@@ -142,9 +179,9 @@ export function SettingsScreen({ data, onSignOut, onDeleted }: { data: AppData; 
       <div className="caps section-title">Export all records</div>
       <div className="card">
         <p className="muted small" style={{ marginTop: 0 }}>
-          Every set, drill and vertical jump with its date, weight, reps and time. The spreadsheet file opens in Excel, Numbers or Google Sheets.
+          Every set, drill, vertical jump, fitness test and weigh-in with its date and numbers. The spreadsheet file opens in Excel, Numbers or Google Sheets.
         </p>
-        <button className="primary" onClick={exportCsv} disabled={finished === 0 && heights.length === 0}>
+        <button className="primary" onClick={exportCsv} disabled={finished === 0 && heights.length === 0 && data.fitnessTests.length === 0 && data.bodyWeights.length === 0}>
           Export all records (CSV)
         </button>
         {exportMsg && <p className="small done-text">{exportMsg}</p>}

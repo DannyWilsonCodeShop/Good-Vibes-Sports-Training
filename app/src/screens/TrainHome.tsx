@@ -4,16 +4,21 @@ import type { TrainingType } from '../engine/types';
 import { unlockAudio } from '../coach/audio';
 import { isComplete } from '../engine/wizard';
 import { playMs } from '../engine/openplay';
-import { fmtMinutes } from '../format';
+import { fmtDayShort, fmtMinutes, todayLocal } from '../format';
 import type { AppData } from '../store';
 import { nextDay } from './StrengthSetup';
 import { WeeklyGoalSheet } from './WeeklyGoal';
 import { BodyWeightSheet } from './BodyWeightSheet';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { greeting } from '../coach/greeting';
 import { nextConditioning } from '../engine/calisthenics';
-import { TypeWheel } from '../components/TypeWheel';
-import { HomeDashboard } from '../components/HomeDashboard';
+import { startWheelOnce, TypeWheel } from '../components/TypeWheel';
+import { HomeDashboard, type PlanSlot } from '../components/HomeDashboard';
+import type { TestKind } from '../engine/coach/fitnessTest';
+import { itemName, TEST_KIND_LABEL } from '../engine/coach/myProgram';
+import { dayPlan, upcomingLine, wheelIndexFor } from '../engine/coach/today';
+import type { CheckInRecord } from '../engine/coach/types';
+import { workoutLine } from './Today';
 import { TrophyIcon } from '../components/Icons';
 const WHEEL_ORDER: { type: TrainingType; name: string }[] = [
   { type: 'strength', name: 'Strength' },
@@ -23,7 +28,7 @@ const WHEEL_ORDER: { type: TrainingType; name: string }[] = [
   { type: 'hoops', name: 'Basketball' },
   { type: 'run', name: 'Run' },
 ];
-export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwards }: { data: AppData; onAwards: () => void; onSetup: (t: TrainingType, dayName?: string) => void; onResume: () => void; onFinish: () => void; onDiscard: () => void }) {
+export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwards, onCoach, onMyProgram, notes, onDismissNotes, onPlanTest, onPlanCheckIn }: { data: AppData; notes?: string[]; onDismissNotes?: () => void; onPlanTest?: (kind: TestKind) => void; onPlanCheckIn?: (weekStart: string, kind: CheckInRecord['kind']) => void; onAwards: () => void; onCoach?: () => void; onMyProgram?: () => void; onSetup: (t: TrainingType, dayName?: string) => void; onResume: () => void; onFinish: () => void; onDiscard: () => void }) {
   const { sessions, settings, plans, active } = data;
   const now = new Date();
   const slot = nextSlot(jumpProgress(sessions, settings.jumpRun));
@@ -36,6 +41,13 @@ export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwar
     run: 'GPS distance and pace',
   };
   const wheelItems = WHEEL_ORDER.map((w) => ({ ...w, status: status[w.type] }));
+  // The Program's plan for today (Requirement 5.6): the wheel starts on today's type, once per day.
+  const today = todayLocal();
+  const dp = useMemo(
+    () => dayPlan(data.program, data.programWeeks, sessions, data.fitnessTests, data.checkIns, today),
+    [data.program, data.programWeeks, sessions, data.fitnessTests, data.checkIns, today],
+  );
+  if (dp?.workout?.type) startWheelOnce(wheelIndexFor(dp.workout.type, WHEEL_ORDER.map((w) => w.type)), today);
   const [weighOpen, setWeighOpen] = useState(false);
   const [goalOpen, setGoalOpen] = useState(false);
   const hello = greeting(data.firstName, now);
@@ -81,21 +93,48 @@ export function TrainHome({ data, onSetup, onResume, onFinish, onDiscard, onAwar
       onSetup(t, day);
     }
   };
+  let notice: PlanSlot['notice'] = null;
+  if (dp?.test && onPlanTest) {
+    const t = dp.test;
+    notice = { text: `${TEST_KIND_LABEL[t.kind]} due`, action: { label: 'Start', run: () => onPlanTest(t.kind) } };
+  } else if (dp?.checkIn && onPlanCheckIn) {
+    const c = dp.checkIn;
+    notice = { text: 'Weekly check-in due', action: { label: 'Start', run: () => onPlanCheckIn(c.weekStart, c.kind) } };
+  } else if (notes && notes.length) {
+    notice = { text: notes.slice(0, 2).join(' '), dismiss: onDismissNotes };
+  }
+  const planSlot: PlanSlot | null = dp
+    ? {
+        card: dp.workout?.type ? { type: dp.workout.type, name: itemName(dp.workout), line: workoutLine(data, dp.workout) } : null,
+        tomorrow: dp.workout ? null : upcomingLine(dp.upcoming, today, fmtDayShort),
+        onStart: (t) => pick(t),
+        notice,
+      }
+    : null;
   return (
     <div className="home">
       <div className="home-head">
         <span className="logo-chip">
           <img className="logo" src="/logo-dark.png" alt="VYBE Sports" />
         </span>
-        <button className="home-trophy" aria-label="Awards" onClick={onAwards}>
-          <TrophyIcon size={26} />
-        </button>
+        <span className="home-head-actions">
+          {data.program && onMyProgram && (
+            <button className="home-chip" onClick={onMyProgram}>
+              My Program
+            </button>
+          )}
+          <button className="home-trophy" aria-label="Awards" onClick={onAwards}>
+            <TrophyIcon size={26} />
+          </button>
+        </span>
       </div>
       <div className="home-hello gold-text">{hello}</div>
       <TypeWheel items={wheelItems} onOpen={(t) => pick(t)} />
       <HomeDashboard
         data={data}
         active={active ? { title: active.title, progress, onResume: resume, onFinish: finish, onDiscard: () => setConfirm(true) } : null}
+        onCoach={onCoach}
+        plan={planSlot}
         onStartAgain={(last) => pick(last.type, last.type === 'strength' ? last.title : undefined)}
         onOpenGoal={() => setGoalOpen(true)}
         onWeigh={() => setWeighOpen(true)}

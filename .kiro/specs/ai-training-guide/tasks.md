@@ -55,22 +55,22 @@ Build the Guide in layers: shared types and sync first, then the pure engines (A
     - **Property 11: Photo links stay inside the caller's area**
     - **Validates: Requirements 10.4, 10.2, 2.2, 8.6, 8.8, 11.2, 11.3**
 
-- [ ] 5. Screens
+- [x] 5. Screens
   - [x] 5.1 Capacitor camera plugin (`@capacitor/camera`), `Info.plist` usage descriptions, web file-input fallback, sync to iOS
     - _Requirements: 8.3, 8.10_
-  - [~] 5.2 `screens/CoachGuide.tsx`: the conversation for new users (all questions in order, quick answers, free text with AI parse and confirmation, resume, summary, "Start my program"), "Meet your coach" entries for existing users, reuse of the remaining Setup_Wizard steps, fit at both phone sizes
+  - [x] 5.2 `screens/CoachGuide.tsx`: the conversation for new users (all questions in order, quick answers, free text with AI parse and confirmation, resume, summary, "Start my program"), "Meet your coach" entries for existing users, reuse of the remaining Setup_Wizard steps, fit at both phone sizes
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 2.1, 2.2, 2.3, 2.4, 10.2, 11.1_
-  - [~] 5.3 `screens/FitnessTest.tsx`: intro, push-up and sit-up events with tap counter and countdowns, rest timers, 2-mile run (GPS auto-stop or manual time), results with points, save the record, scheduling reminders, Lock Screen timer, info pop-ups with the manual's rules; practice tests from My Program
+  - [x] 5.3 `screens/FitnessTest.tsx`: intro, push-up and sit-up events with tap counter and countdowns, rest timers, 2-mile run (GPS auto-stop or manual time), results with points, save the record, scheduling reminders, Lock Screen timer, info pop-ups with the manual's rules; practice tests from My Program
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 11.1, 11.5_
-  - [~] 5.4 `screens/CheckIn.tsx` and `components/PhotoCompare.tsx`: weekly weigh-in, three photo slots with guidance, retake, offline queue, timeline and compare views, full-screen view with share, delete
+  - [x] 5.4 `screens/CheckIn.tsx` and `components/PhotoCompare.tsx`: weekly weigh-in, three photo slots with guidance, retake, offline queue, timeline and compare views, full-screen view with share, delete
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.7, 8.8, 8.9, 8.10, 11.1_
-  - [~] 5.5 `screens/MyProgram.tsx`: weeks and phases, tests with comparison, weigh-in graph, photos, answers, pause and resume, move sheet, "Program complete" summary, CSV additions for tests and check-in weigh-ins
+  - [x] 5.5 `screens/MyProgram.tsx`: weeks and phases, tests with comparison, weigh-in graph, photos, answers, pause and resume, move sheet, "Program complete" summary, CSV additions for tests and check-in weigh-ins
     - _Requirements: 4.6, 4.8, 4.9, 5.8, 9.1, 9.2, 9.3, 9.5_
-  - [~] 5.6 `screens/Today.tsx` once per day on open, Home "Today's plan" card and "Meet your coach" card, wheel start at today's type, mark done on finish, due test and check-in banners, "This week" note; fit at both phone sizes
+  - [x] 5.6 `screens/Today.tsx` once per day on open, Home "Today's plan" card and "Meet your coach" card, wheel start at today's type, mark done on finish, due test and check-in banners, "This week" note; fit at both phone sizes
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 10.3_
 
-- [ ] 6. Final checkpoint
-  - [~] 6.1 Type check, all tests, browser runs at 390×844 and 375×667, iOS build, deploy infra and web app, verify the AI_Service and Photo_Service on AWS, sync iOS, commit and push
+- [x] 6. Final checkpoint
+  - [x] 6.1 Type check, all tests, browser runs at 390×844 and 375×667, iOS build, deploy infra and web app, verify the AI_Service and Photo_Service on AWS, sync iOS, commit and push
     - _Requirements: 1.8, 5.6, 7.10, 12.4_
 
 ## Notes

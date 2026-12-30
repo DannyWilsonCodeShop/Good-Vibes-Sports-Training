@@ -35,3 +35,8 @@ export async function resizeToJpeg(
     bmp.close();
   }
 }
+
+/** S3 key for a photo: photos/<sub>/<id>.jpg (the server builds the same key from the caller's sub). */
+export function photoKey(sub: string, id: string): string {
+  return `photos/${sub}/${id}.jpg`;
+}

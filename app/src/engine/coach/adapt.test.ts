@@ -169,10 +169,57 @@ describe('adjustProgram', () => {
     expect(item(free.weeks[0], 't')?.day).toBe(1);
     expect(free.changes).toEqual(['Moved Fitness test from Monday to Tuesday.']);
   });
+  it('drops a moderate workout on today to make room for a missed test', () => {
+    const p: CoachProfile = { ...defaultProfile(1), perWeek: 1, days: [3, 6] };
+    const week = wk([checkin('k', 3), test('t', 3), cali('c', 6)]);
+    const r = adjustProgram(program, [week], p, [], SUN);
+    expect(item(r.weeks[0], 't')?.day).toBe(6);
+    expect(item(r.weeks[0], 'c')).toBeUndefined();
+    expect(item(r.weeks[0], 'k')?.day).toBe(3);
+    expect(r.changes.join(' ')).toContain('Dropped Calisthenics on Sunday to make room for your fitness test.');
+  });
   it('never drops a test', () => {
     const week = wk([test('t', 0), strength('s', 6)]);
     const r = adjustProgram(program, [week], profile, [], SUN);
     expect(item(r.weeks[0], 't')).toBeDefined();
+  });
+  it('carries a missed test to next week when a finished workout blocks the last day, moving the workout there', () => {
+    const p: CoachProfile = { ...profile, days: [0, 1, 2, 3, 4, 5, 6] };
+    const cur = wk([test('t', 0), cali('c', 6)]);
+    const nextWs = '2025-01-13';
+    const next = wk([strength('s', 0), yoga('y', 3)], nextWs);
+    const r = adjustProgram(program, [cur, next], p, [sess('x', 'calisthenics', SUN)], SUN);
+    expect(item(r.weeks[0], 't')).toBeUndefined();
+    expect(item(r.weeks[0], 'c')?.done).toBe('x');
+    const t = item(r.weeks[1], 't');
+    expect(t).toMatchObject({ day: 0, kind: 'test', variant: 'pre', moved: true });
+    expect(item(r.weeks[1], 's')).toMatchObject({ day: 1, moved: true });
+    expect(item(r.weeks[1], 'y')?.day).toBe(3);
+    expect(r.changes).toEqual(['Moved Fitness test to Monday, 2025-01-13 (next week). Moved Strength to Tuesday.']);
+    expect(next.items).toHaveLength(2);
+  });
+  it('carries a missed test to next week and drops the workout there when no day is free', () => {
+    const p: CoachProfile = { ...profile, days: [0, 1, 2, 3, 4, 5, 6] };
+    const cur = wk([test('t', 0), cali('c', 6)]);
+    const next = wk([0, 1, 2, 3, 4, 5, 6].map((d) => (d % 2 ? yoga(`n${d}`, d) : cali(`n${d}`, d))), '2025-01-13');
+    const r = adjustProgram(program, [cur, next], p, [sess('x', 'calisthenics', SUN)], SUN);
+    expect(item(r.weeks[1], 't')?.day).toBe(0);
+    expect(item(r.weeks[1], 'n0')).toBeUndefined();
+    expect(r.weeks[1].items).toHaveLength(7);
+    expect(r.changes).toEqual(['Moved Fitness test to Monday, 2025-01-13 (next week). Dropped Calisthenics on Monday to make room.']);
+  });
+  it('puts the test on today in the last week, next to the finished workout', () => {
+    const cur = wk([test('t', 0), cali('c', 6)]);
+    const r = adjustProgram(program, [cur], profile, [sess('x', 'calisthenics', SUN)], SUN);
+    expect(item(r.weeks[0], 't')).toMatchObject({ day: 6, moved: true });
+    expect(item(r.weeks[0], 'c')).toMatchObject({ day: 6, done: 'x' });
+    expect(r.changes).toEqual(["Your fitness test is due; take it when you're ready."]);
+  });
+  it('never leaves a missed test in the past', () => {
+    const cur = wk([test('t', 0), strength('s', 6)]);
+    const r = adjustProgram(program, [cur], profile, [sess('x', 'strength', SUN)], SUN);
+    expect(item(r.weeks[0], 't')?.day).toBe(6);
+    expect(r.changes.join(' ')).not.toContain('still waiting');
   });
   it('leaves everything alone when adjusting is off, and ignores other weeks', () => {
     const week = wk([strength('s', 0)]);

@@ -45,7 +45,7 @@ export function weekFor(weeks: ProgramWeek[], date: string): ProgramWeek | undef
   });
 }
 
-function localDate(iso: string): string {
+export function localDate(iso: string): string {
   const d = new Date(iso);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
@@ -207,35 +207,99 @@ function noNewViolations(before: ProgramWeek, after: ProgramWeek): boolean {
   return violations(after).every((v) => old.has(v));
 }
 
-function moveTest(week: ProgramWeek, test: PlannedWorkout, todayIdx: number, profile: CoachProfile): { week: ProgramWeek; msg: string } {
-  const stay = { week, msg: `${label(test)} is still waiting. Do it when you can.` };
-  const rest = week.items.filter((i) => i.id !== test.id);
+/** What happened to the workout that was on the test's new day. */
+type Displaced = { kind: 'none' } | { kind: 'moved'; workout: PlannedWorkout; to: number } | { kind: 'dropped'; workout: PlannedWorkout };
+
+/**
+ * Put `test` on day `d` of `target` (the test must not be in `target.items` yet). Any unfinished workout on that day is
+ * moved to a later free available day, or else dropped. Returns null when the day cannot be used without a new violation.
+ */
+function placeTest(
+  target: ProgramWeek,
+  test: PlannedWorkout,
+  d: number,
+  profile: CoachProfile,
+): { week: ProgramWeek; displaced: Displaced } | null {
+  const rest = target.items;
+  if (rest.some((i) => i.day === d && i.kind === 'test')) return null;
+  const there = rest.filter((i) => i.day === d && i.kind === 'workout');
+  const placed = { ...test, day: d as Weekday, moved: true };
+  if (there.length === 0) {
+    const cand = withItems(target, [...rest, placed]);
+    return noNewViolations(target, cand) ? { week: cand, displaced: { kind: 'none' } } : null;
+  }
+  // A workout is in the way: send it to a later free day, or drop it (tests take priority).
+  if (there.length !== 1 || there[0].done) return null;
+  const w = there[0];
+  for (let e = d + 1; e <= 6; e++) {
+    if (!profile.days.includes(e as Weekday)) continue;
+    if (rest.some((i) => i.id !== w.id && i.day === e && i.kind !== 'checkin')) continue;
+    const cand = withItems(target, [...rest.filter((i) => i.id !== w.id), placed, { ...w, day: e as Weekday, moved: true }]);
+    if (noNewViolations(target, cand)) return { week: cand, displaced: { kind: 'moved', workout: w, to: e } };
+  }
+  const dropped = withItems(target, [...rest.filter((i) => i.id !== w.id), placed]);
+  return noNewViolations(target, dropped) ? { week: dropped, displaced: { kind: 'dropped', workout: w } } : null;
+}
+
+const DUE_MSG = "Your fitness test is due; take it when you're ready.";
+
+/**
+ * A missed test is moved to the first legal day from today, else carried to the first legal day of the next Program
+ * week, else (last week) placed on today. Tests are never dropped and never left in the past.
+ */
+function moveTest(
+  week: ProgramWeek,
+  next: ProgramWeek | undefined,
+  test: PlannedWorkout,
+  todayIdx: number,
+  profile: CoachProfile,
+): { week: ProgramWeek; next?: ProgramWeek; msgs: string[] } {
+  const rest: ProgramWeek = withItems(week, week.items.filter((i) => i.id !== test.id));
+  const from = DAY_NAMES[test.day];
+
+  // 1. A legal day left in this week (judged against the week without the test).
   for (let d = Math.max(0, todayIdx); d <= 6; d++) {
-    if (rest.some((i) => i.day === d && i.kind === 'test')) continue;
-    const there = rest.filter((i) => i.day === d && i.kind === 'workout');
-    const placed = { ...test, day: d as Weekday, moved: true };
-    if (there.length === 0) {
-      const cand = withItems(week, [...rest, placed]);
-      if (noNewViolations(week, cand)) return { week: cand, msg: `Moved ${label(test)} from ${DAY_NAMES[test.day]} to ${DAY_NAMES[d]}.` };
-      continue;
+    const r = placeTest(rest, test, d, profile);
+    if (!r) continue;
+    const to = DAY_NAMES[d];
+    const x = r.displaced;
+    if (x.kind === 'none') return { week: r.week, msgs: [`Moved ${label(test)} from ${from} to ${to}.`] };
+    if (x.kind === 'moved') {
+      return { week: r.week, msgs: [`Moved ${label(test)} from ${from} to ${to} and ${label(x.workout)} to ${DAY_NAMES[x.to]}.`] };
     }
-    // A hard workout is in the way: swap by sending it to the next free day.
-    if (there.length === 1 && there[0].intensity === 'hard' && !there[0].done) {
-      const w = there[0];
-      for (let e = d + 1; e <= 6; e++) {
-        if (!profile.days.includes(e as Weekday)) continue;
-        if (rest.some((i) => i.id !== w.id && i.day === e && i.kind !== 'checkin')) continue;
-        const cand = withItems(week, [...rest.filter((i) => i.id !== w.id), placed, { ...w, day: e as Weekday, moved: true }]);
-        if (noNewViolations(week, cand)) {
-          return {
-            week: cand,
-            msg: `Moved ${label(test)} from ${DAY_NAMES[test.day]} to ${DAY_NAMES[d]} and ${label(w)} to ${DAY_NAMES[e]}.`,
-          };
-        }
-      }
+    return {
+      week: r.week,
+      msgs: [`Moved ${label(test)} from ${from} to ${to}. Dropped ${label(x.workout)} on ${to} to make room for your fitness test.`],
+    };
+  }
+
+  // 2. Carry it to the next week: first available day, else any day.
+  if (next) {
+    const preferred = [0, 1, 2, 3, 4, 5, 6].filter((d) => profile.days.includes(d as Weekday));
+    const others = [0, 1, 2, 3, 4, 5, 6].filter((d) => !profile.days.includes(d as Weekday));
+    for (const d of [...preferred, ...others]) {
+      const r = placeTest(next, test, d, profile);
+      if (!r) continue;
+      const to = DAY_NAMES[d];
+      let msg = `Moved ${label(test)} to ${to}, ${dateOf(next.weekStart, d)} (next week).`;
+      if (r.displaced.kind === 'dropped') msg += ` Dropped ${label(r.displaced.workout)} on ${to} to make room.`;
+      if (r.displaced.kind === 'moved') msg += ` Moved ${label(r.displaced.workout)} to ${DAY_NAMES[r.displaced.to]}.`;
+      return { week: rest, next: r.week, msgs: [msg] };
     }
   }
-  return stay;
+
+  // 3. Last week (or nowhere to go): today, even next to a finished workout. Undone workouts in the way are dropped.
+  const d = Math.max(0, todayIdx);
+  const msgs: string[] = [];
+  const hardNear = (i: PlannedWorkout) => i.kind === 'workout' && !i.done && i.intensity === 'hard' && i.day === d + 1;
+  const inWay = (i: PlannedWorkout) => i.kind === 'workout' && !i.done && i.day === d;
+  for (const i of rest.items) {
+    if (inWay(i)) msgs.push(`Dropped ${label(i)} on ${DAY_NAMES[d]} to make room for your fitness test.`);
+    else if (hardNear(i)) msgs.push(`Dropped ${label(i)} on ${DAY_NAMES[i.day]} (too close to your fitness test).`);
+  }
+  const items = rest.items.filter((i) => !inWay(i) && !hardNear(i));
+  const placed = { ...test, day: d as Weekday, moved: true };
+  return { week: withItems(week, [...items, placed]), msgs: [DUE_MSG, ...msgs] };
 }
 
 /**
@@ -255,6 +319,8 @@ export function adjustProgram(
   if (!cur) return none;
   const todayIdx = dayIndex(cur.weekStart, today);
   let week = applySessions(cur, sessions);
+  const nextOrig: ProgramWeek | undefined = weeks[weeks.indexOf(cur) + 1];
+  let next = nextOrig;
   const changes: string[] = [];
 
   const finished = sessions.filter((s) => {
@@ -267,9 +333,10 @@ export function adjustProgram(
 
   // Tests first: they are never dropped.
   for (const t of week.items.filter((i) => i.kind === 'test' && isMissed(i)).sort((a, b) => a.day - b.day)) {
-    const r = moveTest(week, t, todayIdx, profile);
+    const r = moveTest(week, next, t, todayIdx, profile);
     week = r.week;
-    if (r.msg.startsWith('Moved')) changes.push(r.msg);
+    if (r.next) next = r.next;
+    changes.push(...r.msgs);
   }
 
   const missed = week.items.filter((i) => i.kind === 'workout' && isMissed(i)).sort((a, b) => a.day - b.day);
@@ -303,7 +370,7 @@ export function adjustProgram(
   }
 
   if (changes.length === 0) return none;
-  return { weeks: weeks.map((w) => (w === cur ? week : w)), changes };
+  return { weeks: weeks.map((w) => (w === cur ? week : w === nextOrig && next ? next : w)), changes };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

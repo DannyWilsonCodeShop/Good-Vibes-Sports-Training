@@ -140,6 +140,21 @@
         "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798588395710
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798589862769
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798589873484
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798590227013
       }
     ],
     "3.6 Write property tests for adjusting and today resolution": [
@@ -283,6 +298,16 @@
         "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798587424460
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798588569412
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798589174475
       }
     ],
     "5.3 `screens/FitnessTest.tsx`: intro, push-up and sit-up events with tap counter and countdowns, rest timers, 2-mile run (GPS auto-stop or manual time), results with points, save the record, scheduling reminders, Lock Screen timer, info pop-ups with the manual's rules; practice tests from My Program": [
@@ -290,6 +315,16 @@
         "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798587424531
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798589202534
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798589981296
       }
     ],
     "5.4 `screens/CheckIn.tsx` and `components/PhotoCompare.tsx`: weekly weigh-in, three photo slots with guidance, retake, offline queue, timeline and compare views, full-screen view with share, delete": [
@@ -297,6 +332,16 @@
         "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798587424598
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798589221833
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798589981373
       }
     ],
     "5.5 `screens/MyProgram.tsx`: weeks and phases, tests with comparison, weigh-in graph, photos, answers, pause and resume, move sheet, \"Program complete\" summary, CSV additions for tests and check-in weigh-ins": [
@@ -304,6 +349,16 @@
         "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798587424657
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798590247068
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798591273094
       }
     ],
     "5.6 `screens/Today.tsx` once per day on open, Home \"Today's plan\" card and \"Meet your coach\" card, wheel start at today's type, mark done on finish, due test and check-in banners, \"This week\" note; fit at both phone sizes": [
@@ -311,6 +366,16 @@
         "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798587424725
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798591314748
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798592160918
       }
     ],
     "6.1 Type check, all tests, browser runs at 390×844 and 375×667, iOS build, deploy infra and web app, verify the AI_Service and Photo_Service on AWS, sync iOS, commit and push": [
@@ -318,6 +383,11 @@
         "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798587424772
+      },
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798592459915
       }
     ],
     "1. Foundations": [
@@ -346,6 +416,20 @@
         "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798588531727
+      }
+    ],
+    "5. Screens": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798592160977
+      }
+    ],
+    "6. Final checkpoint": [
+      {
+        "executionId": "916d0f34-ffa1-4f44-bd47-c90f69b4f7b5",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798592459988
       }
     ]
   }

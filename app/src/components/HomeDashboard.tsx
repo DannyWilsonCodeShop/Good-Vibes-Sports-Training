@@ -5,7 +5,8 @@ import { needsWeighIn } from '../engine/body';
 import { weekDays } from '../engine/upnext';
 import { todayLocal } from '../format';
 import type { AppData } from '../store';
-import { TRAINING_ICON } from './Icons';
+import type { TrainingType } from '../engine/types';
+import { TRAINING_ICON, TrainIcon } from './Icons';
 
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
@@ -17,6 +18,17 @@ export interface ActiveCardProps {
   onDiscard: () => void;
 }
 
+/** What the Program adds to Home (Requirement 5.6): today's plan card, a "Tomorrow" line and one notice. */
+export interface PlanSlot {
+  /** Today's workout when it is not done; replaces the Last workout card. */
+  card: { type: TrainingType; name: string; line: string } | null;
+  /** "Tomorrow: Run", shown next to the label when today is done or a rest day. */
+  tomorrow: string | null;
+  onStart: (type: TrainingType) => void;
+  /** A due test or check-in, or what the daily adjusting changed. */
+  notice: { text: string; action?: { label: string; run: () => void }; dismiss?: () => void } | null;
+}
+
 /** The three blocks under the wheel: Last workout (or the active workout), Your week, Next badge. */
 export function HomeDashboard({
   data,
@@ -24,8 +36,12 @@ export function HomeDashboard({
   onStartAgain,
   onOpenGoal,
   onWeigh,
+  onCoach,
+  plan,
 }: {
   data: AppData;
+  plan?: PlanSlot | null;
+  onCoach?: () => void;
   active: ActiveCardProps | null;
   onStartAgain: (last: LastWorkout) => void;
   onOpenGoal: () => void;
@@ -41,8 +57,26 @@ export function HomeDashboard({
   const badge = nextBadge(sessions, heights, bodyWeights, settings.unit, now, settings.weeklyGoal);
   const weighIn = !active && needsWeighIn(bodyWeights, todayLocal());
   const Icon = last ? TRAINING_ICON[last.type] : null;
+  const notice = !active ? plan?.notice ?? null : null;
+  const card = plan?.card ?? null;
+  const CardIcon = card ? TRAINING_ICON[card.type] : null;
   return (
-    <div className={`dash${weighIn ? ' tight' : ''}`}>
+    <div className={`dash${weighIn || notice ? ' tight' : ''}${weighIn && notice ? ' tighter' : ''}`}>
+      {notice && (
+        <div className="card dash-notice" role="status">
+          <span className="dash-notice-text">{notice.text}</span>
+          {notice.action && (
+            <button className="secondary dash-again" onClick={notice.action.run}>
+              {notice.action.label}
+            </button>
+          )}
+          {notice.dismiss && (
+            <button className="link" onClick={notice.dismiss}>
+              Dismiss
+            </button>
+          )}
+        </div>
+      )}
       {active ? (
         <div className="card accent up-card active-card" aria-label="Unfinished workout">
           <div className="up-text">
@@ -62,9 +96,44 @@ export function HomeDashboard({
             </button>
           </div>
         </div>
+      ) : onCoach && !data.program ? (
+        <>
+          <div className="caps dash-label">Your coach</div>
+          <div className="card dash-last" aria-label="Meet your coach">
+            <span className="dash-icon">
+              <TrainIcon size={24} strokeWidth={1.8} />
+            </span>
+            <div className="dash-last-text">
+              <div className="dash-last-title">Meet your coach</div>
+              <div className="muted small dash-last-line">A plan built around your week</div>
+            </div>
+            <button className="secondary dash-again" onClick={onCoach}>
+              Start
+            </button>
+          </div>
+        </>
+      ) : card && CardIcon ? (
+        <>
+          <div className="caps dash-label">Today's plan</div>
+          <div className="card accent dash-last" aria-label="Today's plan">
+            <span className="dash-icon">
+              <CardIcon size={24} strokeWidth={1.8} />
+            </span>
+            <div className="dash-last-text">
+              <div className="dash-last-title">{card.name}</div>
+              <div className="muted small dash-last-line">{card.line}</div>
+            </div>
+            <button className="primary dash-start" onClick={() => plan?.onStart(card.type)}>
+              Start
+            </button>
+          </div>
+        </>
       ) : (
         <>
-          <div className="caps dash-label">Last workout</div>
+          <div className="caps dash-label dash-label-row">
+            <span>Last workout</span>
+            {plan?.tomorrow && <span className="dash-next">{plan.tomorrow}</span>}
+          </div>
           {last && Icon ? (
             <div className="card dash-last" aria-label="Last workout">
               <span className="dash-icon">

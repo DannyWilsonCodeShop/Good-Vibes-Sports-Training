@@ -76,6 +76,10 @@ export const FlameIcon = make(
 export const TrophyIcon = make(
   <path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4" />,
 );
+/** A flag: a fitness test. */
+export const TestIcon = make(<path d="M6 21V4M6 4h11l-2.5 4L17 12H6" />);
+/** A scale: the weekly check-in. */
+export const CheckInIcon = make(<path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 10a4 4 0 0 1 8 0M12 10l1.8-2" />);
 export const DrillsIcon = make(<path d="M2.5 20.5h9M12.5 20.5h9M4.8 20.5l2.7-14h1l2.7 14M5.7 15.5h4.8M14.8 20.5l2.7-14h1l2.7 14M15.7 15.5h4.8" />);
 export const OpenPlayIcon = make(
   <path d="M4 2.5h16v10H4zM9 5.5h6v5H9zM7 12.5h10M7.5 12.5l2 8h5l2-8M12 12.5v8M8.8 16.5h6.4" />,

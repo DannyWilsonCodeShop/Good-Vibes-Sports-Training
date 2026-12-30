@@ -109,7 +109,8 @@ export class GoodVibesStack extends Stack {
     api.addRoutes({ path: '/account', methods: [HttpMethod.DELETE], integration, authorizer });
 
     // ---------- AI coach: POST /coach -> Bedrock (Claude Haiku via US inference profile) ----------
-    const coachModelId = 'us.anthropic.claude-haiku-5-5';
+    // Haiku 4.5 works in this account today. Haiku 5.5 needs a one-time AWS Marketplace subscription first.
+    const coachModelId = 'us.anthropic.claude-haiku-4-5-20251001-v1:0';
     const coachFoundationModelId = coachModelId.replace(/^us\./, '');
     const coachFn = new NodejsFunction(this, 'CoachFn', {
       entry: join(here, '../lambda/coach.ts'),

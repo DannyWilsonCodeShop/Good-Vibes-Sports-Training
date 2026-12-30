@@ -112,7 +112,7 @@ The App is a progress-tracking tool. All guide wording is about scheduling, move
 #### Acceptance Criteria
 
 1. WHEN adjusting is on and a Planned_Workout's day has passed undone, THE Planner SHALL move it to the next day in the same week that satisfies Requirement 3, or drop it if none does, and SHALL tell the user what changed.
-2. THE adjusting SHALL never schedule a workout in the past, never exceed the Weekly_Goal for the week (counting finished workouts), and never move or drop a Fitness_Test (a missed test SHALL be offered again on the next available day).
+2. THE adjusting SHALL never schedule a workout in the past, never exceed the Weekly_Goal for the week (counting finished workouts), and never drop a Fitness_Test; a missed test SHALL be moved to the next available day that keeps Requirement 3, in the same week when possible, and otherwise to the first such day of the next Program week (a workout planned on that day may be moved or dropped to make room).
 3. WHEN adjusting is off, THE Planner SHALL leave the Plan as built and SHALL show missed days as missed.
 4. WHEN the user's answers or Weekly_Goal change, THE Planner SHALL rebuild the weeks that have not started and keep the finished weeks.
 

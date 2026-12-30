@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { TrainingType } from '../engine/types';
+import { createDailyOnce } from '../engine/coach/today';
 import { wheelSlot, wheelStep, type WheelSlot } from '../engine/wheel';
 import { TRAINING_ICON } from './Icons';
 
@@ -11,6 +12,12 @@ export interface WheelItem {
 
 // The wheel keeps its position while the app stays open and starts on the first item at launch.
 let savedIndex = 0;
+const wheelOnce = createDailyOnce();
+
+/** Put the wheel on `index` the first time it is called on a calendar day; later calls (and manual turning) win. */
+export function startWheelOnce(index: number, today: string): void {
+  if (wheelOnce(today)) savedIndex = index;
+}
 
 const BASE = 270; // centre card width (px) the slot math is written for
 // Where the athlete sits in each 16:9 photo, so object-fit: cover keeps them in frame.

@@ -3,6 +3,8 @@
  * vertical-jump measurement, with dates on every row.
  */
 import type { BodyWeight, JumpHeight, Session } from './types';
+import { formatRun } from './apft';
+import type { CheckInRecord, FitnessTestRecord } from './coach/types';
 import { breakMs, playMs } from './openplay';
 import { GOALS } from './weightEngine';
 
@@ -32,6 +34,15 @@ export const CSV_HEADER = [
   'break_minutes',
   'focus',
   'notes',
+  // Fitness test rows only; empty on every other row.
+  'test_kind',
+  'pushups',
+  'situps',
+  'run_time',
+  'points_pushups',
+  'points_situps',
+  'points_run',
+  'points_total',
 ];
 
 const mins = (ms: number) => Math.round(ms / 6000) / 10;
@@ -58,7 +69,15 @@ const VALUE_TYPE: Record<string, string> = {
   check: 'done',
 };
 
-export function recordsCsv(sessions: Session[], heights: JumpHeight[], bodyWeights: BodyWeight[] = []): string {
+const TEST_LABEL = { pre: 'Pre-test', mid: 'Mid-test', post: 'Post-test', practice: 'Practice test' } as const;
+
+export function recordsCsv(
+  sessions: Session[],
+  heights: JumpHeight[],
+  bodyWeights: BodyWeight[] = [],
+  tests: FitnessTestRecord[] = [],
+  checkIns: CheckInRecord[] = [],
+): string {
   const rows: string[][] = [];
   const finished = sessions.filter((s) => s.finishedAt).sort((a, b) => a.startedAt.localeCompare(b.startedAt));
   for (const s of finished) {
@@ -130,8 +149,28 @@ export function recordsCsv(sessions: Session[], heights: JumpHeight[], bodyWeigh
       [h.date, '', 'Plyometrics', 'Vertical jump', '', '', 'Vertical jump', '', '', '', h.inches, 'inches', '', '', '', '', '', 'measured'].map(cell),
     );
   }
+  // Weigh-ins that belong to a weekly check-in are marked "check-in"; the others stay "measured".
+  const checkInWeights = new Set(checkIns.map((c) => c.bodyWeightId).filter((x): x is string => !!x));
   for (const b of [...bodyWeights].sort((a, c) => a.date.localeCompare(c.date))) {
-    rows.push([b.date, '', 'Body weight', 'Body weight', '', '', 'Body weight', '', b.weight, b.unit, b.weight, b.unit, '', '', '', '', '', 'measured'].map(cell));
+    rows.push([b.date, '', 'Body weight', 'Body weight', '', '', 'Body weight', '', b.weight, b.unit, b.weight, b.unit, '', '', '', '', '', checkInWeights.has(b.id) ? 'check-in' : 'measured'].map(cell));
+  }
+  // Fitness tests: one row each. Columns up to "status" keep their meaning (value = total points); the test columns are at the end.
+  for (const t of [...tests].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))) {
+    const p = t.points;
+    rows.push(
+      [
+        t.date, '', 'Fitness test', TEST_LABEL[t.kind], '', '', '', '', '', '', p ? p.total : '', p ? 'points' : '', '', '', '', '', '', 'done',
+        '', '', '', '',
+        t.kind,
+        t.raw.pushups ?? '',
+        t.raw.situps ?? '',
+        t.raw.runSeconds == null ? '' : formatRun(t.raw.runSeconds),
+        p ? p.pushups : '',
+        p ? p.situps : '',
+        p ? p.run : '',
+        p ? p.total : '',
+      ].map(cell),
+    );
   }
   // Sort all rows by date and time so the file reads in order.
   rows.sort((a, b) => (a[0] + a[1]).localeCompare(b[0] + b[1]));

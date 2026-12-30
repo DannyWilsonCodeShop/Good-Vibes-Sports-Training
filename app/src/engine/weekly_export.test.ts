@@ -75,7 +75,7 @@ describe('recordsCsv', () => {
     expect(lines[0]).toBe(CSV_HEADER.join(','));
     expect(lines).toHaveLength(5);
     expect(lines[1]).toContain('2027-01-18,10:00,Strength,Push Day,Strength,Chest,Bench Press,1,120,lb,8,reps');
-    expect(lines.some((l) => l.includes('"Dips, weighted ""x"""') && l.endsWith('skipped,,,,'))).toBe(true);
+    expect(lines.some((l) => l.includes('"Dips, weighted ""x"""') && l.endsWith('skipped' + ','.repeat(CSV_HEADER.length - 18)))).toBe(true);
     expect(lines[4]).toContain('2027-01-19,,Plyometrics,Vertical jump');
     expect(lines[4]).toContain('24.5,inches');
   });
@@ -117,9 +117,9 @@ describe('recordsCsv', () => {
     const lines = recordsCsv([s], []).trim().split('\r\n');
     expect(lines).toHaveLength(3);
     expect(lines[1]).toContain('Bench Press,W,60,lb,10,reps');
-    expect(lines[1].endsWith('warm-up,,,,')).toBe(true);
+    expect(lines[1].endsWith('warm-up' + ','.repeat(CSV_HEADER.length - 18))).toBe(true);
     expect(lines[2]).toContain('Bench Press,1,120,lb,8,reps');
-    expect(lines[2].endsWith('done,,,,')).toBe(true);
+    expect(lines[2].endsWith('done' + ','.repeat(CSV_HEADER.length - 18))).toBe(true);
   });
 
   it('writes no row for a skipped warm-up', () => {
@@ -133,7 +133,43 @@ describe('recordsCsv', () => {
     const csv = recordsCsv([], [], [{ id: 'b', date: '2027-01-20', weight: 150.5, unit: 'lb' }]);
     const lines = csv.trim().split('\r\n');
     expect(lines).toHaveLength(2);
-    expect(lines[1]).toBe('2027-01-20,,Body weight,Body weight,,,Body weight,,150.5,lb,150.5,lb,,,,,,measured,,,,');
+    expect(lines[1]).toBe('2027-01-20,,Body weight,Body weight,,,Body weight,,150.5,lb,150.5,lb,,,,,,measured,,,,,,,,,,,,');
+  });
+  it('marks body weights that belong to a check-in', () => {
+    const w = [
+      { id: 'a', date: '2027-01-20', weight: 150.5, unit: 'lb' as const },
+      { id: 'b', date: '2027-01-27', weight: 151, unit: 'lb' as const },
+    ];
+    const lines = recordsCsv([], [], w, [], [{ weekStart: '2027-01-25', kind: 'weekly', bodyWeightId: 'b', photoIds: [], doneAt: 'x' }]).trim().split('\r\n');
+    const status = (l: string) => l.split(',')[CSV_HEADER.indexOf('status')];
+    expect(status(lines[1])).toBe('measured');
+    expect(status(lines[2])).toBe('check-in');
+  });
+  it('keeps the original columns in place and adds the fitness test columns at the end', () => {
+    expect(CSV_HEADER.slice(0, 22).join(',')).toBe(
+      'date,time,training,workout,goal,group,exercise,set,weight,unit,value,value_type,target_reps,exercise_time_sec,exercise_started,exercise_ended,workout_minutes,status,play_minutes,break_minutes,focus,notes',
+    );
+    expect(CSV_HEADER.slice(22)).toEqual(['test_kind', 'pushups', 'situps', 'run_time', 'points_pushups', 'points_situps', 'points_run', 'points_total']);
+  });
+  it('writes a row per fitness test with raw results and points', () => {
+    const t = (over: object) => ({
+      id: 't',
+      date: '2027-02-01',
+      kind: 'pre' as const,
+      raw: { pushups: 40, situps: 50, runSeconds: 975 },
+      scoring: { ageGroup: '22-26' as const, sex: 'male' as const },
+      points: { pushups: 60, situps: 70, run: 80, total: 210 },
+      ...over,
+    });
+    const lines = recordsCsv([], [], [], [t({}), t({ id: 'u', date: '2027-02-02', kind: 'practice', scoring: null, points: null })]).trim().split('\r\n');
+    expect(lines).toHaveLength(3);
+    const row = lines[1].split(',');
+    expect(row).toHaveLength(CSV_HEADER.length);
+    expect(row.slice(0, 4)).toEqual(['2027-02-01', '', 'Fitness test', 'Pre-test']);
+    expect(row[CSV_HEADER.indexOf('status')]).toBe('done');
+    expect(row.slice(22)).toEqual(['pre', '40', '50', '16:15', '60', '70', '80', '210']);
+    const raw = lines[2].split(',');
+    expect(raw.slice(22)).toEqual(['practice', '40', '50', '16:15', '', '', '', '']);
   });
 
   const openPlay = (extra: Partial<NonNullable<Session['openPlay']>> = {}): Session => {
@@ -158,7 +194,7 @@ describe('recordsCsv', () => {
     const body = csv.slice(CSV_HEADER.join(',').length + 2);
     expect(body).toBe(
       '2027-01-18,16:00,Open play,Open Play,,,,,,,,,,,' +
-        `${s.startedAt},${s.finishedAt},45,done,45,15,"Left hand, ""weak"" side","Good run,\nneed ""more"" conditioning"\r\n`,
+        `${s.startedAt},${s.finishedAt},45,done,45,15,"Left hand, ""weak"" side","Good run,\nneed ""more"" conditioning"${','.repeat(CSV_HEADER.length - 22)}\r\n`,
     );
   });
 
@@ -167,7 +203,7 @@ describe('recordsCsv', () => {
     expect(lines).toHaveLength(2);
     const cols = lines[1].split(',');
     expect(cols).toHaveLength(CSV_HEADER.length);
-    expect(cols.slice(-4)).toEqual(['45', '15', '', '']);
+    expect(cols.slice(18, 22)).toEqual(['45', '15', '', '']);
     expect(cols[2]).toBe('Open play');
   });
 
@@ -177,7 +213,7 @@ describe('recordsCsv', () => {
     });
     const lines = recordsCsv([w, openPlay({ focus: 'x' })], []).trim().split('\r\n');
     expect(lines).toHaveLength(3);
-    expect(lines[1]).toBe(`2027-01-17,11:00,Strength,Push Day,Strength,Chest,Bench,1,100,lb,5,reps,,0,,,60,done,,,,`);
+    expect(lines[1]).toBe(`2027-01-17,11:00,Strength,Push Day,Strength,Chest,Bench,1,100,lb,5,reps,,0,,,60,done${','.repeat(CSV_HEADER.length - 18)}`);
     expect(lines[2].split(',')).toHaveLength(CSV_HEADER.length);
   });
 });
