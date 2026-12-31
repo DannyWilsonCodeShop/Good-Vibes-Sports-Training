@@ -11,11 +11,12 @@ import { TRACKING_NOTICE } from '../legal';
 import { SpotifySetting } from '../music/SpotifySetting';
 import { AppleHealthSetting } from './AppleHealth';
 import { DeleteAccount } from './DeleteAccount';
-import { speak, unlockAudio } from '../coach/audio';
+import { unlockAudio } from '../coach/audio';
+import { playCue, stopRecordedCoach } from '../coach/recordedAudio';
+import { RecordedCoachPreview } from '../coach/RecordedCoachPreview';
 import { GoalPicker } from './WeeklyGoal';
-import { VoicePicker } from './VoicePicker';
 
-export function SettingsScreen({ data, onSignOut, onDeleted, onCoach, onPracticeTest, onCheckIn, onPhotos, onMyProgram }: { data: AppData; onSignOut: () => void; onDeleted: () => void; onCoach?: () => void; onPracticeTest?: () => void; onCheckIn?: () => void; onPhotos?: () => void; onMyProgram?: () => void }) {
+export function SettingsScreen({ data, onSignOut, onDeleted, onCoach, onCheckIn, onPhotos, onMyProgram }: { data: AppData; onSignOut: () => void; onDeleted: () => void; onCoach?: () => void; onCheckIn?: () => void; onPhotos?: () => void; onMyProgram?: () => void }) {
   const { settings, setSettings, active, sync, user, sessions, heights } = data;
   const [exportMsg, setExportMsg] = useState<string | null>(null);
   const finished = sessions.filter((s) => s.finishedAt).length;
@@ -67,7 +68,7 @@ export function SettingsScreen({ data, onSignOut, onDeleted, onCoach, onPractice
   const trainDays: Weekday[] = data.coachProfile?.days?.length ? data.coachProfile.days : [0, 1, 2, 3, 4, 5, 6];
   async function exportCsv() {
     await saveFile(`starting-line-records-${todayLocal()}.csv`, 'text/csv', recordsCsv(sessions, heights, data.bodyWeights, data.fitnessTests, data.checkIns));
-    setExportMsg(`Exported ${finished} workouts, ${heights.length} jump measurements, ${data.fitnessTests.length} fitness tests and ${data.bodyWeights.length} weigh-ins.`);
+    setExportMsg(`Exported ${finished} workouts, ${heights.length} jump measurements, ${data.fitnessTests.length} Physical Fitness Tests and ${data.bodyWeights.length} weigh-ins.`);
   }
 
   const syncText =
@@ -147,14 +148,6 @@ export function SettingsScreen({ data, onSignOut, onDeleted, onCoach, onPractice
         </>
       )}
 
-      {onPracticeTest && (
-        <div className="row" style={{ marginTop: 10 }}>
-          <span className="muted small">Push-ups, sit-ups and a 2-mile run.</span>
-          <button className="link" onClick={onPracticeTest}>
-            Take a practice fitness test
-          </button>
-        </div>
-      )}
       {(onCheckIn || onPhotos) && (
         <div className="row" style={{ marginTop: 10 }}>
           <span className="muted small">Weight and photos, once a week.</span>
@@ -199,17 +192,19 @@ export function SettingsScreen({ data, onSignOut, onDeleted, onCoach, onPractice
       <div className="caps section-title">Audio coach</div>
       <div className="switch-row">
         <span>
-          Voice call-outs
-          <div className="muted tiny">Exercise names, sets, weights, breaks</div>
+          Recorded coach
+          <div className="muted tiny">{settings.voice ? 'On' : 'Off'} · locally bundled workout cues</div>
         </span>
         <button
           className={`switch ${settings.voice ? 'on' : ''}`}
-          aria-label="Voice call-outs"
+          aria-label="Recorded coach"
+          aria-pressed={settings.voice}
           onClick={() => {
             unlockAudio();
             const voice = !settings.voice;
+            if (!voice) stopRecordedCoach();
             setSettings({ ...settings, voice });
-            if (voice) speak('Voice on.');
+            if (voice) void playCue('voice-on');
           }}
         />
       </div>
@@ -220,7 +215,7 @@ export function SettingsScreen({ data, onSignOut, onDeleted, onCoach, onPractice
         </span>
         <button className={`switch ${settings.beeps ? 'on' : ''}`} aria-label="Beeps" onClick={() => { unlockAudio(); setSettings({ ...settings, beeps: !settings.beeps }); }} />
       </div>
-      <VoicePicker value={settings.voiceURI} onChange={(uri) => setSettings({ ...settings, voiceURI: uri })} />
+      <RecordedCoachPreview />
       <div className="muted small" style={{ margin: '14px 0 8px' }}>Break between strength sets</div>
       <div className="segmented">
         {[0, 60, 90, 120, 180].map((sec) => (
@@ -237,7 +232,7 @@ export function SettingsScreen({ data, onSignOut, onDeleted, onCoach, onPractice
       <div className="caps section-title">Export all records</div>
       <div className="card">
         <p className="muted small" style={{ marginTop: 0 }}>
-          Every set, drill, vertical jump, fitness test and weigh-in with its date and numbers. The spreadsheet file opens in Excel, Numbers or Google Sheets.
+          Every set, drill, vertical jump, Physical Fitness Test and weigh-in with its date and numbers. The spreadsheet file opens in Excel, Numbers or Google Sheets.
         </p>
         <button className="primary" onClick={exportCsv} disabled={finished === 0 && heights.length === 0 && data.fitnessTests.length === 0 && data.bodyWeights.length === 0}>
           Export all records (CSV)

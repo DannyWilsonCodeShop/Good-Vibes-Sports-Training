@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { beep, speak, stopSpeaking, unlockAudio, type BeepKind } from '../coach/audio';
-import { allDonePhrase, introPhrase, levelUpPhrase, noRestPhrase, restPhrase, setupPhrase, skipPhrase, startPhrase, stretchGatePhrase, warmupPhrase } from '../coach/phrases';
-import { startGreeting } from '../coach/greeting';
+import { beep, unlockAudio, type BeepKind } from '../coach/audio';
+import { restCue, sessionItemCues, START_COUNTDOWN_SEQUENCE, strengthSetupCues } from '../coach/cues';
+import { playCue, playSequence, stopRecordedCoach } from '../coach/recordedAudio';
+import type { CueId } from '../coach/voiceManifest';
 import { ExerciseArt, artKey } from '../components/ExerciseArt';
 import { SprintTimer } from './SprintTimer';
 import { StretchGuide } from './StretchGuide';
@@ -49,16 +50,26 @@ export function useNow(ms = 1000): number {
 }
 
 export interface Coach {
-  say: (text: string) => void;
+  cue: (id: CueId) => void;
+  sequence: (ids: readonly CueId[]) => void;
+  stop: () => void;
   tone: (kind: BeepKind) => void;
 }
 
-/** The coach's voice and beeps. Both are silent while the workout is paused. */
+/** The recorded coach and beeps. Both are silent while the workout is paused. */
 export function useCoach(data: AppData, paused = false): Coach {
   const { voice, beeps } = data.settings;
   return {
-    say: (t) => voice && !paused && speak(t),
-    tone: (k) => beeps && !paused && beep(k),
+    cue: (id) => {
+      if (voice) void playCue(id);
+    },
+    sequence: (ids) => {
+      if (voice && ids.length) void playSequence(ids);
+    },
+    stop: stopRecordedCoach,
+    tone: (kind) => {
+      if (beeps && !paused) beep(kind);
+    },
   };
 }
 
@@ -96,31 +107,44 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
   const clock = item ? liveActiveSec(session, idx, now) : (now - Date.parse(session.startedAt)) / 1000;
   const soundOn = data.settings.voice || data.settings.beeps;
 
-  const intro = (s: Session, i = currentIndex(s)) =>
-    i === -1 ? '' : i === currentIndex(s) && needsStretchGate(s) ? stretchGatePhrase : introPhrase(s, i, suggestedWeight(data.sessions, s, i).weight);
-  const announce = (s: Session, prefix = '') => {
+  const intro = (s: Session, index = currentIndex(s)): CueId[] => {
+    if (index === -1) return [];
+    if (index === currentIndex(s) && needsStretchGate(s)) return ['ready-for-stretches'];
+    const current = s.items[index];
+    const suggested = suggestedWeight(data.sessions, s, index).weight;
+    const jump = s.type === 'jump' ? JUMP_EXERCISES.find((exercise) => exercise.key === current?.key) : undefined;
+    return sessionItemCues(s, index, {
+      knownWeight: suggested !== null,
+      warmup: !!current && needsWarmup(s, current),
+      eachLeg: !!jump?.eachLeg,
+    });
+  };
+  const announce = (s: Session, prefix: readonly CueId[] = []) => {
     if (currentIndex(s) === -1) {
       coach.tone('done');
-      coach.say(allDonePhrase);
-    } else coach.say(`${prefix}${intro(s)}`);
+      coach.sequence([...prefix, 'all-sets-done']);
+    } else coach.sequence([...prefix, ...intro(s)]);
   };
 
   // Screen awake + opening call-out (once per workout screen, even if React re-runs effects).
+  // Defer the call-out one task so StrictMode's development-only setup/cleanup probe cancels the
+  // probe instead of cancelling the real sequence before its first clip can start.
   const opened = useRef(false);
   useEffect(() => {
     setKeepAwake(true);
-    if (!session.rest && !opened.current && !paused) {
-      opened.current = true;
-      const resumed = session.items.some((i) => i.sets.length > 0);
-      // One utterance (speech replaces the previous line): greeting, start line, first step. Not on resume.
-      // Greeted once per session id, so hiding and reopening the wizard does not greet again.
-      const hello = resumed || greeted.has(session.id) ? '' : `${startGreeting(data.firstName)} `;
-      greeted.add(session.id);
-      coach.say(`${hello}${startPhrase(session, resumed)} ${intro(session)}`);
-    }
+    const opening = setTimeout(() => {
+      if (!session.rest && !opened.current && !paused) {
+        opened.current = true;
+        const resumed = session.items.some((candidate) => candidate.sets.length > 0) || greeted.has(session.id);
+        greeted.add(session.id);
+        // Reopening or resuming confirms the resume only. A newly started workout introduces its current item.
+        coach.sequence(resumed ? ['resuming-workout'] : ['starting-workout', ...intro(session)]);
+      }
+    }, 0);
     return () => {
+      clearTimeout(opening);
       setKeepAwake(false);
-      stopSpeaking();
+      coach.stop();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -140,12 +164,12 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
       update(next);
       cancelRestReminder();
       coach.tone('go');
-      announce(next, 'Go. ');
+      announce(next, ['rest-over', 'go']);
       return;
     }
     if (remaining !== lastCue.current) {
       lastCue.current = remaining;
-      if (remaining === 10 && rest.total > 15) coach.say('10 seconds');
+      if (remaining === 10 && rest.total > 15) coach.cue('ten-seconds');
       if (remaining <= 3) coach.tone('tick');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -199,8 +223,8 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
     tapHaptic();
     const t = Date.now();
     let next: Session = { ...logSet(session, set, t), rest: undefined };
-    // Level up: first heavier in-range working set after a baseline, once per exercise per workout.
-    let lead = '';
+    // Level up stays visual; the recording never speaks the changing exercise name or weight.
+    let lead: CueId[] = [];
     const cur = session.items[idx];
     if (session.type === 'strength' && cur && cur.tracking === 'weighted') {
       const goal = session.goal ?? 'strength';
@@ -208,13 +232,11 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
       const lu = levelUpFor(prevBestFor(cur.key, goal, unit), set, goal);
       if (lu && !cur.levelUp) {
         next = { ...next, items: next.items.map((it, i) => (i === idx ? { ...it, levelUp: lu } : it)) };
-        lead = levelUpPhrase(cur.name, lu.to, unit);
+        lead = ['level-up'];
         coach.tone('done');
         setLevelUp({ n: t, name: cur.name, from: lu.from, to: lu.to, unit });
       }
     }
-    // Speech replaces the previous line, so the level-up line is spoken first in the same utterance.
-    const say = (text: string) => coach.say(lead ? `${lead} ${text}` : text);
     const ni = currentIndex(next);
     const brk = breakAfterLog(session, idx, ni, data.settings.restSec);
     const restSec = brk.sec;
@@ -223,16 +245,22 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
     if (brk.kind !== 'none') {
       next.rest = { until: t + restSec * 1000, total: restSec, program, ...(setup ? { setup: true } : {}) };
       if (setup) {
-        const w = loadFor(next, ni);
-        say(setupPhrase(next.items[ni].name, w.weight, w.unit, w.warmup));
-      } else say(restPhrase(restSec, program));
+        const load = loadFor(next, ni);
+        coach.sequence([...lead, ...strengthSetupCues(next.items[ni], next.goal ?? 'strength', load.weight !== null, load.warmup)]);
+      } else {
+        const rest = restCue(restSec, program);
+        coach.sequence([...lead, ...(rest ? [rest] : [])]);
+      }
       scheduleRestReminder(restSec, next.items[ni].name);
     } else {
       cancelRestReminder();
       if (ni === -1) {
         coach.tone('done');
-        say(allDonePhrase);
-      } else say(session.type === 'jump' && ni !== idx ? noRestPhrase(intro(next, ni)) : intro(next, ni));
+        coach.sequence([...lead, 'all-sets-done']);
+      } else {
+        const noRest = session.type === 'jump' && ni !== idx ? (['no-rest', 'next'] as CueId[]) : [];
+        coach.sequence([...lead, ...noRest, ...intro(next, ni)]);
+      }
     }
     commit(next);
   }
@@ -242,7 +270,7 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
     unlockAudio();
     tapHaptic();
     const next: Session = { ...logWarmup(session, set, Date.now()), rest: undefined };
-    coach.say(intro(next));
+    coach.sequence(intro(next));
     commit(next);
   }
 
@@ -250,8 +278,8 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
     unlockAudio();
     cancelRestReminder();
     const next: Session = { ...skip(session, Date.now()), rest: undefined };
-    if (currentIndex(next) === -1) announce(next);
-    else coach.say(skipPhrase(intro(next)));
+    if (currentIndex(next) === -1) announce(next, ['skipped-for-now']);
+    else coach.sequence(['skipped-for-now', 'next', ...intro(next)]);
     commit(next);
   }
 
@@ -262,7 +290,7 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
     const prev = history.current.pop();
     const next = prev ? { ...prev, rest: undefined } : { ...undoLastSet(session, Date.now()), rest: undefined };
     update(next);
-    coach.say(`Back. ${intro(next)}`);
+    coach.sequence(['back', ...intro(next)]);
   }
 
   function endRest(extraSec?: number) {
@@ -272,27 +300,28 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
       const until = Math.max(rest.until, Date.now()) + extraSec * 1000;
       update({ ...session, rest: { ...rest, until, total: rest.total + extraSec } });
       scheduleRestReminder(Math.round((until - Date.now()) / 1000), item?.name ?? 'next set');
-      coach.say(`Plus ${extraSec} seconds.`);
+      coach.cue('plus-thirty-seconds');
       return;
     }
     const next = { ...session, rest: undefined };
     update(next);
     cancelRestReminder();
     coach.tone('go');
-    announce(next, 'Go. ');
+    announce(next, ['go']);
   }
 
   function toggleSound() {
     const on = !soundOn;
-    if (!on) stopSpeaking();
+    if (!on) coach.stop();
     else unlockAudio();
     data.setSettings({ ...data.settings, voice: on, beeps: on });
   }
 
-  // Pause: every clock stops (they read `now` above), the voice stops, the break notification is cancelled.
+  // Pause cancels the complete prior sequence. Resume confirms only the resumed state.
   function onPause() {
     tapHaptic();
-    stopSpeaking();
+    coach.stop();
+    coach.cue('paused');
     cancelRestReminder();
     update(pauseSession(session, Date.now()));
   }
@@ -302,6 +331,7 @@ export function Wizard({ data, session, onFinish, onDiscard, onHide, onProgress 
     const t = Date.now();
     const next = resumeSession(session, t);
     update(next);
+    coach.cue('resumed');
     const ni = currentIndex(next);
     if (next.rest && ni !== -1) scheduleRestReminder(restLeftSec(next, t), next.items[ni].name);
   }
@@ -590,12 +620,6 @@ function Step({ data, session, idx, item, now, coach, resting, paused, pausedMs,
   // Running Drill steps: the distance and pace cue, a Done button, no clock.
   const moveCue = session.type === 'calisthenics' && item.tracking === 'check' && /^mmd[12]:/.test(item.key);
 
-  // The coach introduces the warm-up set when its step appears (not while a break is running).
-  useEffect(() => {
-    if (warm && !resting && !paused) coach.say(warmupPhrase(item.name, initialWeight, unit));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [warm, resting, paused]);
-
   // Timed holds and sprints: Start -> 3, 2, 1 beeps -> "Go" -> stopwatch.
   const timedEntry = item.tracking === 'timed' || item.tracking === 'seconds';
   const sprint = session.type === 'hoops' && item.tracking === 'seconds';
@@ -620,6 +644,7 @@ function Step({ data, session, idx, item, now, coach, resting, paused, pausedMs,
   }, [paused, pausedMs]);
   function startTimer() {
     unlockAudio();
+    coach.sequence(START_COUNTDOWN_SEQUENCE);
     timers.current.forEach(clearTimeout);
     setGoAt(null);
     [3, 2, 1].forEach((n, i) =>
@@ -635,7 +660,6 @@ function Step({ data, session, idx, item, now, coach, resting, paused, pausedMs,
         setCountdown(null);
         setGoAt(Date.now());
         coach.tone('go');
-        coach.say('Go');
       }, 3000),
     );
   }

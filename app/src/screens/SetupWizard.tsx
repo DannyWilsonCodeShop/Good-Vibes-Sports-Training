@@ -1,7 +1,8 @@
 import { BRAND_NAME } from '../brand';
 import { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { speak, unlockAudio } from '../coach/audio';
+import { unlockAudio } from '../coach/audio';
+import { playCue, stopRecordedCoach } from '../coach/recordedAudio';
 import { validBodyWeight } from '../engine/body';
 import { GOALS, STEP, type GoalId, type Unit } from '../engine/weightEngine';
 import { todayLocal } from '../format';
@@ -10,7 +11,6 @@ import { SpotifySetting } from '../music/SpotifySetting';
 import { newId, type AppData, type Settings } from '../store';
 import { GoalPicker } from './WeeklyGoal';
 import { OPTIONAL_STEPS, nextStep, prevStep, resumeStep, visibleSteps, type StepId } from './wizardSteps';
-import { VoicePicker } from './VoicePicker';
 
 const TITLES: Record<StepId, string> = {
   name: 'What should we call you?',
@@ -45,9 +45,8 @@ export function SetupWizard({ data, onDone, steps }: { data: AppData; onDone: ()
   const [weekly, setWeekly] = useState(settings.weeklyGoal);
   const [weightText, setWeightText] = useState('');
   const [weightSaved, setWeightSaved] = useState(false);
-  const [voice, setVoice] = useState(settings.voice);
+  const [voice, setRecordedCoach] = useState(settings.voice);
   const [beeps, setBeeps] = useState(settings.beeps);
-  const [voiceURI, setVoiceURI] = useState<string | undefined>(settings.voiceURI);
   const [health, setHealth] = useState(settings.appleHealth);
   const [healthMsg, setHealthMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -76,7 +75,7 @@ export function SetupWizard({ data, onDone, steps }: { data: AppData; onDone: ()
       case 'weekly':
         return { weeklyGoal: weekly };
       case 'voice':
-        return { voice, beeps, voiceURI };
+        return { voice, beeps };
       case 'health':
         return { appleHealth: health };
       default:
@@ -210,16 +209,18 @@ export function SetupWizard({ data, onDone, steps }: { data: AppData; onDone: ()
           <>
             <div className="switch-row">
               <span>
-                Voice call-outs
-                <div className="muted tiny">Exercise names, sets, weights, breaks</div>
+                Recorded coach
+                <div className="muted tiny">{voice ? 'On' : 'Off'} · locally bundled workout cues</div>
               </span>
               <button
                 className={`switch ${voice ? 'on' : ''}`}
-                aria-label="Voice call-outs"
+                aria-label="Recorded coach"
+                aria-pressed={voice}
                 onClick={() => {
                   unlockAudio();
-                  if (!voice) speak('Voice on.');
-                  setVoice(!voice);
+                  if (voice) stopRecordedCoach();
+                  else void playCue('voice-on');
+                  setRecordedCoach(!voice);
                 }}
               />
             </div>
@@ -237,7 +238,6 @@ export function SetupWizard({ data, onDone, steps }: { data: AppData; onDone: ()
                 }}
               />
             </div>
-            <VoicePicker value={voiceURI} onChange={setVoiceURI} />
           </>
         )}
 

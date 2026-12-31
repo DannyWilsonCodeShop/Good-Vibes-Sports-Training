@@ -114,7 +114,7 @@ function programBody(shown: ProgramWeek[], date: string, isToday: boolean): stri
   const workout: PlannedWorkout | undefined = todays.find((it) => !it.done);
   if (!hasTest && !workout) return null;
   const checkIn = week.items.some((it) => it.kind === 'checkin' && !it.done && (isToday ? it.day <= idx : it.day === idx));
-  const main = hasTest ? 'Today: Fitness test' : `Today: ${itemName(workout as PlannedWorkout)}, up to ${(workout as PlannedWorkout).minutes} min`;
+  const main = hasTest ? 'Today: Physical Fitness Test' : `Today: ${itemName(workout as PlannedWorkout)}, up to ${(workout as PlannedWorkout).minutes} min`;
   return checkIn ? `${main} · Weekly check-in today` : main;
 }
 

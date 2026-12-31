@@ -122,7 +122,7 @@ export function programFacts(program: Program, weeks: ProgramWeek[], profile: Co
   const lines = [
     `Program length: ${b.total} weeks`,
     `Starts: ${b.start.text}`,
-    `Fitness test: ${b.hasPreTest ? 'at the start' : 'in week 1'}`,
+    `Physical Fitness Test: Pre-test ${b.hasPreTest ? 'before week 1' : 'in week 1'}`,
     `Training days per week: ${b.perWeek}`,
     `Minutes per session: ${b.minutes}`,
     `Goals: ${b.goals}`,
@@ -136,7 +136,7 @@ export function programFacts(program: Program, weeks: ProgramWeek[], profile: Co
 export function explainProgramTemplate(program: Program, weeks: ProgramWeek[], profile: CoachProfile): string {
   const b = programBits(program, weeks, profile);
   const parts = [
-    `Your ${b.total}-week program starts ${b.start.text}, with a fitness test${b.hasPreTest ? '' : ' in week 1'}.`,
+    `Your ${b.total}-week program starts ${b.start.text}, with a Pre-test · Physical Fitness Test ${b.hasPreTest ? 'before week 1' : 'in week 1'}.`,
     `You'll train ${plural(b.perWeek, 'day')} a week${b.counts.length ? `: ${countsText(b.counts)}` : ''}.`,
     `Sessions run about ${b.minutes} minutes. Goals: ${b.goals}.`,
   ];

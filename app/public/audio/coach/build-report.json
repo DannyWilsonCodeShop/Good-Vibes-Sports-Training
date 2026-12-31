@@ -1,0 +1,2883 @@
+{
+  "source": {
+    "count": 312,
+    "generator": "Amazon Polly",
+    "engine": "generative",
+    "voice": "Matthew",
+    "languageCode": "en-US",
+    "scriptsFile": "voice-scripts.json",
+    "totalDurationSeconds": 465.812
+  },
+  "output": {
+    "count": 312,
+    "format": "AAC M4A",
+    "channels": 1,
+    "sampleRateHz": 48000,
+    "targetBitrateBps": 64000,
+    "m4aBytes": 4964574,
+    "maxBytesIncludingReport": 10485760,
+    "reportBytes": 78830,
+    "totalBytesIncludingReport": 5043404
+  },
+  "batches": [
+    {
+      "batch": "01-core",
+      "folder": "core",
+      "count": 66,
+      "durationSeconds": 75.24,
+      "outputBytes": 863333
+    },
+    {
+      "batch": "02-running-test",
+      "folder": "running-test",
+      "count": 12,
+      "durationSeconds": 20.52,
+      "outputBytes": 212586
+    },
+    {
+      "batch": "03-stretches",
+      "folder": "stretches",
+      "count": 21,
+      "durationSeconds": 50.976,
+      "outputBytes": 493031
+    },
+    {
+      "batch": "04-yoga",
+      "folder": "yoga",
+      "count": 50,
+      "durationSeconds": 52.028,
+      "outputBytes": 613639
+    },
+    {
+      "batch": "05-strength-plyometrics",
+      "folder": "strength-plyometrics",
+      "count": 64,
+      "durationSeconds": 69.192,
+      "outputBytes": 805936
+    },
+    {
+      "batch": "06-calisthenics",
+      "folder": "calisthenics",
+      "count": 41,
+      "durationSeconds": 105.84,
+      "outputBytes": 1012209
+    },
+    {
+      "batch": "07-basketball",
+      "folder": "basketball",
+      "count": 58,
+      "durationSeconds": 92.016,
+      "outputBytes": 963840
+    }
+  ],
+  "files": [
+    {
+      "cue": "coach-sample",
+      "batch": "01-core",
+      "filename": "core/coach-sample.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 3.984,
+      "outputBytes": 36492
+    },
+    {
+      "cue": "lets-go",
+      "batch": "01-core",
+      "filename": "core/lets-go.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.6,
+      "outputBytes": 8841
+    },
+    {
+      "cue": "starting-workout",
+      "batch": "01-core",
+      "filename": "core/starting-workout.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.984,
+      "outputBytes": 12046
+    },
+    {
+      "cue": "resuming-workout",
+      "batch": "01-core",
+      "filename": "core/resuming-workout.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.056,
+      "outputBytes": 12626
+    },
+    {
+      "cue": "run-started",
+      "batch": "01-core",
+      "filename": "core/run-started.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.448,
+      "outputBytes": 23784
+    },
+    {
+      "cue": "run-resumed",
+      "batch": "01-core",
+      "filename": "core/run-resumed.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.056,
+      "outputBytes": 12555
+    },
+    {
+      "cue": "paused",
+      "batch": "01-core",
+      "filename": "core/paused.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.624,
+      "outputBytes": 8444
+    },
+    {
+      "cue": "resumed",
+      "batch": "01-core",
+      "filename": "core/resumed.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.696,
+      "outputBytes": 9628
+    },
+    {
+      "cue": "get-ready",
+      "batch": "01-core",
+      "filename": "core/get-ready.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.672,
+      "outputBytes": 9070
+    },
+    {
+      "cue": "get-set",
+      "batch": "01-core",
+      "filename": "core/get-set.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.624,
+      "outputBytes": 8641
+    },
+    {
+      "cue": "get-set-up",
+      "batch": "01-core",
+      "filename": "core/get-set-up.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.744,
+      "outputBytes": 9879
+    },
+    {
+      "cue": "go",
+      "batch": "01-core",
+      "filename": "core/go.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.504,
+      "outputBytes": 7716
+    },
+    {
+      "cue": "stop",
+      "batch": "01-core",
+      "filename": "core/stop.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.576,
+      "outputBytes": 8611
+    },
+    {
+      "cue": "done",
+      "batch": "01-core",
+      "filename": "core/done.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.504,
+      "outputBytes": 7793
+    },
+    {
+      "cue": "back",
+      "batch": "01-core",
+      "filename": "core/back.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.552,
+      "outputBytes": 8101
+    },
+    {
+      "cue": "skipped-for-now",
+      "batch": "01-core",
+      "filename": "core/skipped-for-now.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.08,
+      "outputBytes": 12831
+    },
+    {
+      "cue": "no-rest",
+      "batch": "01-core",
+      "filename": "core/no-rest.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.84,
+      "outputBytes": 10647
+    },
+    {
+      "cue": "next",
+      "batch": "01-core",
+      "filename": "core/next.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.576,
+      "outputBytes": 8705
+    },
+    {
+      "cue": "tap-start-ready",
+      "batch": "01-core",
+      "filename": "core/tap-start-ready.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.368,
+      "outputBytes": 14963
+    },
+    {
+      "cue": "start-next-event",
+      "batch": "01-core",
+      "filename": "core/start-next-event.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.68,
+      "outputBytes": 17660
+    },
+    {
+      "cue": "ready-for-stretches",
+      "batch": "01-core",
+      "filename": "core/ready-for-stretches.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.52,
+      "outputBytes": 24477
+    },
+    {
+      "cue": "switch",
+      "batch": "01-core",
+      "filename": "core/switch.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.624,
+      "outputBytes": 9133
+    },
+    {
+      "cue": "switch-sides",
+      "batch": "01-core",
+      "filename": "core/switch-sides.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.96,
+      "outputBytes": 11525
+    },
+    {
+      "cue": "last-set",
+      "batch": "01-core",
+      "filename": "core/last-set.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.768,
+      "outputBytes": 9940
+    },
+    {
+      "cue": "all-sets-done",
+      "batch": "01-core",
+      "filename": "core/all-sets-done.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.4,
+      "outputBytes": 22932
+    },
+    {
+      "cue": "workout-saved",
+      "batch": "01-core",
+      "filename": "core/workout-saved.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.08,
+      "outputBytes": 12483
+    },
+    {
+      "cue": "weekly-goal-met",
+      "batch": "01-core",
+      "filename": "core/weekly-goal-met.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.224,
+      "outputBytes": 14281
+    },
+    {
+      "cue": "level-up",
+      "batch": "01-core",
+      "filename": "core/level-up.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.72,
+      "outputBytes": 9710
+    },
+    {
+      "cue": "flow-complete",
+      "batch": "01-core",
+      "filename": "core/flow-complete.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.984,
+      "outputBytes": 12374
+    },
+    {
+      "cue": "intervals-complete",
+      "batch": "01-core",
+      "filename": "core/intervals-complete.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.032,
+      "outputBytes": 12628
+    },
+    {
+      "cue": "voice-on",
+      "batch": "01-core",
+      "filename": "core/voice-on.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.792,
+      "outputBytes": 10310
+    },
+    {
+      "cue": "rest-30",
+      "batch": "01-core",
+      "filename": "core/rest-30.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.656,
+      "outputBytes": 16843
+    },
+    {
+      "cue": "rest-60",
+      "batch": "01-core",
+      "filename": "core/rest-60.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.392,
+      "outputBytes": 14891
+    },
+    {
+      "cue": "rest-90",
+      "batch": "01-core",
+      "filename": "core/rest-90.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.568,
+      "outputBytes": 24863
+    },
+    {
+      "cue": "rest-120",
+      "batch": "01-core",
+      "filename": "core/rest-120.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.56,
+      "outputBytes": 16342
+    },
+    {
+      "cue": "rest-up-to-30",
+      "batch": "01-core",
+      "filename": "core/rest-up-to-30.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.184,
+      "outputBytes": 21741
+    },
+    {
+      "cue": "rest-up-to-60",
+      "batch": "01-core",
+      "filename": "core/rest-up-to-60.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.632,
+      "outputBytes": 16739
+    },
+    {
+      "cue": "rest-up-to-90",
+      "batch": "01-core",
+      "filename": "core/rest-up-to-90.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.52,
+      "outputBytes": 24246
+    },
+    {
+      "cue": "rest-up-to-120",
+      "batch": "01-core",
+      "filename": "core/rest-up-to-120.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.728,
+      "outputBytes": 17159
+    },
+    {
+      "cue": "ten-seconds",
+      "batch": "01-core",
+      "filename": "core/ten-seconds.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.84,
+      "outputBytes": 10286
+    },
+    {
+      "cue": "rest-over",
+      "batch": "01-core",
+      "filename": "core/rest-over.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.936,
+      "outputBytes": 11357
+    },
+    {
+      "cue": "number-10",
+      "batch": "01-core",
+      "filename": "core/number-10.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.528,
+      "outputBytes": 7660
+    },
+    {
+      "cue": "number-09",
+      "batch": "01-core",
+      "filename": "core/number-09.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.6,
+      "outputBytes": 8555
+    },
+    {
+      "cue": "number-08",
+      "batch": "01-core",
+      "filename": "core/number-08.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.432,
+      "outputBytes": 7450
+    },
+    {
+      "cue": "number-07",
+      "batch": "01-core",
+      "filename": "core/number-07.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.6,
+      "outputBytes": 8585
+    },
+    {
+      "cue": "number-06",
+      "batch": "01-core",
+      "filename": "core/number-06.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.624,
+      "outputBytes": 8832
+    },
+    {
+      "cue": "number-05",
+      "batch": "01-core",
+      "filename": "core/number-05.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.624,
+      "outputBytes": 8975
+    },
+    {
+      "cue": "number-04",
+      "batch": "01-core",
+      "filename": "core/number-04.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.6,
+      "outputBytes": 8687
+    },
+    {
+      "cue": "number-03",
+      "batch": "01-core",
+      "filename": "core/number-03.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.504,
+      "outputBytes": 8052
+    },
+    {
+      "cue": "number-02",
+      "batch": "01-core",
+      "filename": "core/number-02.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.48,
+      "outputBytes": 7555
+    },
+    {
+      "cue": "number-01",
+      "batch": "01-core",
+      "filename": "core/number-01.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.552,
+      "outputBytes": 7989
+    },
+    {
+      "cue": "warmup-set",
+      "batch": "01-core",
+      "filename": "core/warmup-set.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.864,
+      "outputBytes": 10775
+    },
+    {
+      "cue": "light-weight",
+      "batch": "01-core",
+      "filename": "core/light-weight.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.256,
+      "outputBytes": 21816
+    },
+    {
+      "cue": "weight-shown",
+      "batch": "01-core",
+      "filename": "core/weight-shown.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.224,
+      "outputBytes": 13720
+    },
+    {
+      "cue": "starting-weight",
+      "batch": "01-core",
+      "filename": "core/starting-weight.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.176,
+      "outputBytes": 13521
+    },
+    {
+      "cue": "does-not-count",
+      "batch": "01-core",
+      "filename": "core/does-not-count.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.248,
+      "outputBytes": 13889
+    },
+    {
+      "cue": "aim-6-8",
+      "batch": "01-core",
+      "filename": "core/aim-6-8.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.488,
+      "outputBytes": 16317
+    },
+    {
+      "cue": "aim-8-10",
+      "batch": "01-core",
+      "filename": "core/aim-8-10.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.536,
+      "outputBytes": 16074
+    },
+    {
+      "cue": "aim-10-12",
+      "batch": "01-core",
+      "filename": "core/aim-10-12.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.56,
+      "outputBytes": 16877
+    },
+    {
+      "cue": "set-1-of-3",
+      "batch": "01-core",
+      "filename": "core/set-1-of-3.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.128,
+      "outputBytes": 13019
+    },
+    {
+      "cue": "set-2-of-3",
+      "batch": "01-core",
+      "filename": "core/set-2-of-3.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.2,
+      "outputBytes": 13836
+    },
+    {
+      "cue": "set-3-of-3",
+      "batch": "01-core",
+      "filename": "core/set-3-of-3.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.768,
+      "outputBytes": 9940
+    },
+    {
+      "cue": "plus-thirty-seconds",
+      "batch": "01-core",
+      "filename": "core/plus-thirty-seconds.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.176,
+      "outputBytes": 13556
+    },
+    {
+      "cue": "do-reps-shown",
+      "batch": "01-core",
+      "filename": "core/do-reps-shown.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.128,
+      "outputBytes": 12801
+    },
+    {
+      "cue": "each-leg",
+      "batch": "01-core",
+      "filename": "core/each-leg.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.792,
+      "outputBytes": 10410
+    },
+    {
+      "cue": "count-your-makes",
+      "batch": "01-core",
+      "filename": "core/count-your-makes.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.864,
+      "outputBytes": 11149
+    },
+    {
+      "cue": "one-minute-remaining",
+      "batch": "02-running-test",
+      "filename": "running-test/one-minute-remaining.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.176,
+      "outputBytes": 13559
+    },
+    {
+      "cue": "thirty-seconds-remaining",
+      "batch": "02-running-test",
+      "filename": "running-test/thirty-seconds-remaining.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.224,
+      "outputBytes": 14409
+    },
+    {
+      "cue": "test-rest-over",
+      "batch": "02-running-test",
+      "filename": "running-test/test-rest-over.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.76,
+      "outputBytes": 26498
+    },
+    {
+      "cue": "two-miles-stopped",
+      "batch": "02-running-test",
+      "filename": "running-test/two-miles-stopped.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.728,
+      "outputBytes": 17347
+    },
+    {
+      "cue": "mile-complete",
+      "batch": "02-running-test",
+      "filename": "running-test/mile-complete.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.928,
+      "outputBytes": 27144
+    },
+    {
+      "cue": "kilometer-complete",
+      "batch": "02-running-test",
+      "filename": "running-test/kilometer-complete.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 3.024,
+      "outputBytes": 28423
+    },
+    {
+      "cue": "under-a-minute",
+      "batch": "02-running-test",
+      "filename": "running-test/under-a-minute.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.72,
+      "outputBytes": 9923
+    },
+    {
+      "cue": "new-best",
+      "batch": "02-running-test",
+      "filename": "running-test/new-best.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.792,
+      "outputBytes": 10313
+    },
+    {
+      "cue": "warmup-easy",
+      "batch": "02-running-test",
+      "filename": "running-test/warmup-easy.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.656,
+      "outputBytes": 17105
+    },
+    {
+      "cue": "sprint",
+      "batch": "02-running-test",
+      "filename": "running-test/sprint.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.624,
+      "outputBytes": 8663
+    },
+    {
+      "cue": "rest-easy",
+      "batch": "02-running-test",
+      "filename": "running-test/rest-easy.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.184,
+      "outputBytes": 22015
+    },
+    {
+      "cue": "cooldown-easy",
+      "batch": "02-running-test",
+      "filename": "running-test/cooldown-easy.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.704,
+      "outputBytes": 17187
+    },
+    {
+      "cue": "warmup-run",
+      "batch": "03-stretches",
+      "filename": "stretches/warmup-run.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 5.28,
+      "outputBytes": 46478
+    },
+    {
+      "cue": "overhead-arm-pull-ready",
+      "batch": "03-stretches",
+      "filename": "stretches/overhead-arm-pull-ready.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 3.024,
+      "outputBytes": 27839
+    },
+    {
+      "cue": "overhead-arm-pull-first",
+      "batch": "03-stretches",
+      "filename": "stretches/overhead-arm-pull-first.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.04,
+      "outputBytes": 20297
+    },
+    {
+      "cue": "overhead-arm-pull-switch",
+      "batch": "03-stretches",
+      "filename": "stretches/overhead-arm-pull-switch.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.392,
+      "outputBytes": 15293
+    },
+    {
+      "cue": "overhead-arm-pull-second",
+      "batch": "03-stretches",
+      "filename": "stretches/overhead-arm-pull-second.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.04,
+      "outputBytes": 20135
+    },
+    {
+      "cue": "rear-lunge-ready",
+      "batch": "03-stretches",
+      "filename": "stretches/rear-lunge-ready.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 3.36,
+      "outputBytes": 30675
+    },
+    {
+      "cue": "rear-lunge-first",
+      "batch": "03-stretches",
+      "filename": "stretches/rear-lunge-first.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.472,
+      "outputBytes": 23911
+    },
+    {
+      "cue": "rear-lunge-switch",
+      "batch": "03-stretches",
+      "filename": "stretches/rear-lunge-switch.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.824,
+      "outputBytes": 18488
+    },
+    {
+      "cue": "rear-lunge-second",
+      "batch": "03-stretches",
+      "filename": "stretches/rear-lunge-second.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.4,
+      "outputBytes": 23392
+    },
+    {
+      "cue": "extend-and-flex-ready",
+      "batch": "03-stretches",
+      "filename": "stretches/extend-and-flex-ready.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 3.168,
+      "outputBytes": 30224
+    },
+    {
+      "cue": "extend-and-flex-first",
+      "batch": "03-stretches",
+      "filename": "stretches/extend-and-flex-first.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.112,
+      "outputBytes": 20790
+    },
+    {
+      "cue": "extend-and-flex-switch",
+      "batch": "03-stretches",
+      "filename": "stretches/extend-and-flex-switch.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.416,
+      "outputBytes": 15632
+    },
+    {
+      "cue": "extend-and-flex-second",
+      "batch": "03-stretches",
+      "filename": "stretches/extend-and-flex-second.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.968,
+      "outputBytes": 19775
+    },
+    {
+      "cue": "thigh-stretch-ready",
+      "batch": "03-stretches",
+      "filename": "stretches/thigh-stretch-ready.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.952,
+      "outputBytes": 27431
+    },
+    {
+      "cue": "thigh-stretch-first",
+      "batch": "03-stretches",
+      "filename": "stretches/thigh-stretch-first.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.184,
+      "outputBytes": 21519
+    },
+    {
+      "cue": "thigh-stretch-switch",
+      "batch": "03-stretches",
+      "filename": "stretches/thigh-stretch-switch.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.488,
+      "outputBytes": 15606
+    },
+    {
+      "cue": "thigh-stretch-second",
+      "batch": "03-stretches",
+      "filename": "stretches/thigh-stretch-second.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.16,
+      "outputBytes": 21238
+    },
+    {
+      "cue": "single-leg-over-ready",
+      "batch": "03-stretches",
+      "filename": "stretches/single-leg-over-ready.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 3.24,
+      "outputBytes": 29966
+    },
+    {
+      "cue": "single-leg-over-first",
+      "batch": "03-stretches",
+      "filename": "stretches/single-leg-over-first.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.4,
+      "outputBytes": 23295
+    },
+    {
+      "cue": "single-leg-over-switch",
+      "batch": "03-stretches",
+      "filename": "stretches/single-leg-over-switch.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.632,
+      "outputBytes": 17491
+    },
+    {
+      "cue": "single-leg-over-second",
+      "batch": "03-stretches",
+      "filename": "stretches/single-leg-over-second.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.424,
+      "outputBytes": 23556
+    },
+    {
+      "cue": "yoga-easy-seat",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-easy-seat.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.84,
+      "outputBytes": 10537
+    },
+    {
+      "cue": "yoga-childs-pose",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-childs-pose.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.032,
+      "outputBytes": 11867
+    },
+    {
+      "cue": "yoga-cat",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-cat.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.504,
+      "outputBytes": 7727
+    },
+    {
+      "cue": "yoga-cow",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-cow.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.552,
+      "outputBytes": 8141
+    },
+    {
+      "cue": "yoga-mountain",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-mountain.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.672,
+      "outputBytes": 9211
+    },
+    {
+      "cue": "yoga-upward-salute",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-upward-salute.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.008,
+      "outputBytes": 12070
+    },
+    {
+      "cue": "yoga-standing-forward-fold",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-standing-forward-fold.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.488,
+      "outputBytes": 16066
+    },
+    {
+      "cue": "yoga-halfway-lift",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-halfway-lift.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.984,
+      "outputBytes": 11627
+    },
+    {
+      "cue": "yoga-plank",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-plank.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.576,
+      "outputBytes": 8125
+    },
+    {
+      "cue": "yoga-low-plank",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-low-plank.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.984,
+      "outputBytes": 11621
+    },
+    {
+      "cue": "yoga-upward-facing-dog",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-upward-facing-dog.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.32,
+      "outputBytes": 14354
+    },
+    {
+      "cue": "yoga-downward-facing-dog",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-downward-facing-dog.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.44,
+      "outputBytes": 15804
+    },
+    {
+      "cue": "yoga-runners-pose",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-runners-pose.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.04,
+      "outputBytes": 20430
+    },
+    {
+      "cue": "yoga-crescent-pose",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-crescent-pose.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.04,
+      "outputBytes": 20834
+    },
+    {
+      "cue": "yoga-warrior-1",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-warrior-1.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.936,
+      "outputBytes": 11099
+    },
+    {
+      "cue": "yoga-warrior-2",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-warrior-2.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.936,
+      "outputBytes": 11366
+    },
+    {
+      "cue": "yoga-reverse-warrior",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-reverse-warrior.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.128,
+      "outputBytes": 13072
+    },
+    {
+      "cue": "yoga-triangle",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-triangle.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.72,
+      "outputBytes": 9263
+    },
+    {
+      "cue": "yoga-revolved-triangle",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-revolved-triangle.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.416,
+      "outputBytes": 15240
+    },
+    {
+      "cue": "yoga-chair",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-chair.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.528,
+      "outputBytes": 8360
+    },
+    {
+      "cue": "yoga-chair-prayer-twist",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-chair-prayer-twist.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.464,
+      "outputBytes": 16231
+    },
+    {
+      "cue": "yoga-extended-side-angle",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-extended-side-angle.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.392,
+      "outputBytes": 15449
+    },
+    {
+      "cue": "yoga-side-plank",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-side-plank.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.864,
+      "outputBytes": 10623
+    },
+    {
+      "cue": "yoga-warrior-3",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-warrior-3.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.96,
+      "outputBytes": 11600
+    },
+    {
+      "cue": "yoga-standing-splits",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-standing-splits.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.176,
+      "outputBytes": 14022
+    },
+    {
+      "cue": "yoga-half-moon",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-half-moon.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.84,
+      "outputBytes": 10695
+    },
+    {
+      "cue": "yoga-tree",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-tree.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.552,
+      "outputBytes": 8470
+    },
+    {
+      "cue": "yoga-royal-dancer",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-royal-dancer.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.032,
+      "outputBytes": 12235
+    },
+    {
+      "cue": "yoga-standing-leg-extension",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-standing-leg-extension.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.488,
+      "outputBytes": 16816
+    },
+    {
+      "cue": "yoga-crane",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-crane.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.224,
+      "outputBytes": 13507
+    },
+    {
+      "cue": "yoga-seated-twist",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-seated-twist.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.984,
+      "outputBytes": 11772
+    },
+    {
+      "cue": "yoga-frog",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-frog.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.624,
+      "outputBytes": 9053
+    },
+    {
+      "cue": "yoga-bridge",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-bridge.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.624,
+      "outputBytes": 8888
+    },
+    {
+      "cue": "yoga-plow",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-plow.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.576,
+      "outputBytes": 8069
+    },
+    {
+      "cue": "yoga-shoulder-stand",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-shoulder-stand.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.96,
+      "outputBytes": 11791
+    },
+    {
+      "cue": "yoga-table",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-table.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.528,
+      "outputBytes": 7905
+    },
+    {
+      "cue": "yoga-cobbler",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-cobbler.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.632,
+      "outputBytes": 16960
+    },
+    {
+      "cue": "yoga-seated-forward-fold",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-seated-forward-fold.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.392,
+      "outputBytes": 15136
+    },
+    {
+      "cue": "yoga-touch-the-sky",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-touch-the-sky.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.08,
+      "outputBytes": 12276
+    },
+    {
+      "cue": "yoga-boat",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-boat.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.528,
+      "outputBytes": 7670
+    },
+    {
+      "cue": "yoga-half-boat",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-half-boat.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.792,
+      "outputBytes": 10413
+    },
+    {
+      "cue": "yoga-scissor-legs",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-scissor-legs.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.984,
+      "outputBytes": 11998
+    },
+    {
+      "cue": "yoga-torso-twist-1",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-torso-twist-1.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.536,
+      "outputBytes": 16285
+    },
+    {
+      "cue": "yoga-torso-twist-2",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-torso-twist-2.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.536,
+      "outputBytes": 15973
+    },
+    {
+      "cue": "yoga-happy-baby",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-happy-baby.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.864,
+      "outputBytes": 10945
+    },
+    {
+      "cue": "yoga-corpse-pose",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-corpse-pose.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.984,
+      "outputBytes": 12177
+    },
+    {
+      "cue": "yoga-right-side",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-right-side.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.744,
+      "outputBytes": 9825
+    },
+    {
+      "cue": "yoga-left-side",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-left-side.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.792,
+      "outputBytes": 10105
+    },
+    {
+      "cue": "yoga-move-into-position",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-move-into-position.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.152,
+      "outputBytes": 13375
+    },
+    {
+      "cue": "yoga-three-closing-oms",
+      "batch": "04-yoga",
+      "filename": "yoga/yoga-three-closing-oms.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.58,
+      "outputBytes": 16561
+    },
+    {
+      "cue": "strength-bench-press",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-bench-press.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.888,
+      "outputBytes": 10704
+    },
+    {
+      "cue": "strength-incline-db-bench",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-incline-db-bench.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.92,
+      "outputBytes": 19654
+    },
+    {
+      "cue": "strength-decline-bench",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-decline-bench.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.272,
+      "outputBytes": 14151
+    },
+    {
+      "cue": "strength-chest-fly",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-chest-fly.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.816,
+      "outputBytes": 10590
+    },
+    {
+      "cue": "strength-push-ups",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-push-ups.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.672,
+      "outputBytes": 9032
+    },
+    {
+      "cue": "strength-dips",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-dips.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.624,
+      "outputBytes": 8498
+    },
+    {
+      "cue": "strength-db-shoulder-press",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-db-shoulder-press.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.392,
+      "outputBytes": 14886
+    },
+    {
+      "cue": "strength-arnold-press",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-arnold-press.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.96,
+      "outputBytes": 11753
+    },
+    {
+      "cue": "strength-push-press",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-push-press.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.912,
+      "outputBytes": 10822
+    },
+    {
+      "cue": "strength-split-jerk",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-split-jerk.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.888,
+      "outputBytes": 11359
+    },
+    {
+      "cue": "strength-handstand-push-up",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-handstand-push-up.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.224,
+      "outputBytes": 13805
+    },
+    {
+      "cue": "strength-lat-pulldown",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-lat-pulldown.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.08,
+      "outputBytes": 12668
+    },
+    {
+      "cue": "strength-db-wrist-curls",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-db-wrist-curls.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.416,
+      "outputBytes": 15560
+    },
+    {
+      "cue": "strength-db-forearm-curls",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-db-forearm-curls.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.68,
+      "outputBytes": 17306
+    },
+    {
+      "cue": "strength-db-hammer-curls",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-db-hammer-curls.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.464,
+      "outputBytes": 15853
+    },
+    {
+      "cue": "strength-lateral-raises",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-lateral-raises.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.176,
+      "outputBytes": 13538
+    },
+    {
+      "cue": "strength-seated-cable-row",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-seated-cable-row.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.224,
+      "outputBytes": 13900
+    },
+    {
+      "cue": "strength-pull-ups",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-pull-ups.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.488,
+      "outputBytes": 15624
+    },
+    {
+      "cue": "strength-bent-over-rows",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-bent-over-rows.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.152,
+      "outputBytes": 12955
+    },
+    {
+      "cue": "strength-deadlift",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-deadlift.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.744,
+      "outputBytes": 9726
+    },
+    {
+      "cue": "strength-face-pulls",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-face-pulls.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.888,
+      "outputBytes": 11121
+    },
+    {
+      "cue": "strength-straight-arm-pulldown",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-straight-arm-pulldown.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.392,
+      "outputBytes": 15431
+    },
+    {
+      "cue": "strength-clean-and-jerk",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-clean-and-jerk.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.936,
+      "outputBytes": 11910
+    },
+    {
+      "cue": "strength-kettlebell-swings",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-kettlebell-swings.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.056,
+      "outputBytes": 12470
+    },
+    {
+      "cue": "strength-cable-pulldown",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-cable-pulldown.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.008,
+      "outputBytes": 12024
+    },
+    {
+      "cue": "strength-snatch",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-snatch.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.696,
+      "outputBytes": 9827
+    },
+    {
+      "cue": "strength-front-squat",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-front-squat.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.864,
+      "outputBytes": 10801
+    },
+    {
+      "cue": "strength-back-squat",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-back-squat.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.792,
+      "outputBytes": 10034
+    },
+    {
+      "cue": "strength-calf-raises",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-calf-raises.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.888,
+      "outputBytes": 10514
+    },
+    {
+      "cue": "strength-leg-press",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-leg-press.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.864,
+      "outputBytes": 10682
+    },
+    {
+      "cue": "strength-goblet-squat",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-goblet-squat.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.104,
+      "outputBytes": 12747
+    },
+    {
+      "cue": "strength-seated-leg-curls",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-seated-leg-curls.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.368,
+      "outputBytes": 15059
+    },
+    {
+      "cue": "strength-leg-extensions",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-leg-extensions.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.104,
+      "outputBytes": 12843
+    },
+    {
+      "cue": "strength-tib-raises",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-tib-raises.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.912,
+      "outputBytes": 11135
+    },
+    {
+      "cue": "strength-power-clean",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-power-clean.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.816,
+      "outputBytes": 10371
+    },
+    {
+      "cue": "strength-leg-fly-interior",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-leg-fly-interior.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.136,
+      "outputBytes": 21051
+    },
+    {
+      "cue": "strength-leg-fly-exterior",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-leg-fly-exterior.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.232,
+      "outputBytes": 21693
+    },
+    {
+      "cue": "strength-db-curls",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-db-curls.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.176,
+      "outputBytes": 13962
+    },
+    {
+      "cue": "strength-tricep-pulldown",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-tricep-pulldown.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.248,
+      "outputBytes": 13547
+    },
+    {
+      "cue": "strength-shoulder-shrugs",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-shoulder-shrugs.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.008,
+      "outputBytes": 12223
+    },
+    {
+      "cue": "strength-front-raises",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-front-raises.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.032,
+      "outputBytes": 12355
+    },
+    {
+      "cue": "strength-landmine-press",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-landmine-press.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.2,
+      "outputBytes": 13774
+    },
+    {
+      "cue": "strength-rear-delt-flys",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-rear-delt-flys.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.32,
+      "outputBytes": 14714
+    },
+    {
+      "cue": "strength-skull-crusher",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-skull-crusher.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.032,
+      "outputBytes": 12213
+    },
+    {
+      "cue": "strength-tricep-kickbacks",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-tricep-kickbacks.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.272,
+      "outputBytes": 13845
+    },
+    {
+      "cue": "strength-ez-bar-curls",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-ez-bar-curls.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.416,
+      "outputBytes": 15245
+    },
+    {
+      "cue": "strength-hyperextension",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-hyperextension.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.104,
+      "outputBytes": 12885
+    },
+    {
+      "cue": "strength-decline-sit-ups",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-decline-sit-ups.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.176,
+      "outputBytes": 13308
+    },
+    {
+      "cue": "strength-leg-raises",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-leg-raises.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.936,
+      "outputBytes": 11698
+    },
+    {
+      "cue": "strength-crunches",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-crunches.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.648,
+      "outputBytes": 9340
+    },
+    {
+      "cue": "strength-toes-to-bar",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-toes-to-bar.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.888,
+      "outputBytes": 10924
+    },
+    {
+      "cue": "strength-good-mornings",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-good-mornings.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.744,
+      "outputBytes": 10046
+    },
+    {
+      "cue": "strength-planks",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-planks.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.648,
+      "outputBytes": 8601
+    },
+    {
+      "cue": "strength-russian-twists",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-russian-twists.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.128,
+      "outputBytes": 12641
+    },
+    {
+      "cue": "strength-flutter-kicks",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-flutter-kicks.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.888,
+      "outputBytes": 11341
+    },
+    {
+      "cue": "strength-cable-wood-choppers",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-cable-wood-choppers.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.2,
+      "outputBytes": 13367
+    },
+    {
+      "cue": "strength-hip-thrusts",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-hip-thrusts.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.936,
+      "outputBytes": 10976
+    },
+    {
+      "cue": "strength-superman-holds",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/strength-superman-holds.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.176,
+      "outputBytes": 13468
+    },
+    {
+      "cue": "plyo-leap-ups",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/plyo-leap-ups.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.768,
+      "outputBytes": 10089
+    },
+    {
+      "cue": "plyo-calf-raises",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/plyo-calf-raises.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.888,
+      "outputBytes": 10514
+    },
+    {
+      "cue": "plyo-step-ups",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/plyo-step-ups.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.792,
+      "outputBytes": 10491
+    },
+    {
+      "cue": "plyo-thrust-ups",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/plyo-thrust-ups.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.816,
+      "outputBytes": 10676
+    },
+    {
+      "cue": "plyo-burnouts",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/plyo-burnouts.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.768,
+      "outputBytes": 9806
+    },
+    {
+      "cue": "plyo-squat-hops",
+      "batch": "05-strength-plyometrics",
+      "filename": "strength-plyometrics/plyo-squat-hops.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.936,
+      "outputBytes": 11790
+    },
+    {
+      "cue": "cali-bend-and-reach",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-bend-and-reach.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.992,
+      "outputBytes": 19822
+    },
+    {
+      "cue": "cali-rear-lunge",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-rear-lunge.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.728,
+      "outputBytes": 17790
+    },
+    {
+      "cue": "cali-high-jumper",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-high-jumper.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.464,
+      "outputBytes": 15626
+    },
+    {
+      "cue": "cali-rower",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-rower.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.32,
+      "outputBytes": 14419
+    },
+    {
+      "cue": "cali-squat-bender",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-squat-bender.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.752,
+      "outputBytes": 18234
+    },
+    {
+      "cue": "cali-windmill",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-windmill.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.44,
+      "outputBytes": 15353
+    },
+    {
+      "cue": "cali-forward-lunge",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-forward-lunge.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.824,
+      "outputBytes": 18473
+    },
+    {
+      "cue": "cali-prone-row",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-prone-row.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.632,
+      "outputBytes": 17055
+    },
+    {
+      "cue": "cali-bent-leg-body-twist",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-bent-leg-body-twist.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.4,
+      "outputBytes": 22904
+    },
+    {
+      "cue": "cali-push-up",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-push-up.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.272,
+      "outputBytes": 13718
+    },
+    {
+      "cue": "cali-power-jump",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-power-jump.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.416,
+      "outputBytes": 15126
+    },
+    {
+      "cue": "cali-v-up",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-v-up.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.392,
+      "outputBytes": 15291
+    },
+    {
+      "cue": "cali-mountain-climber",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-mountain-climber.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.608,
+      "outputBytes": 16763
+    },
+    {
+      "cue": "cali-leg-tuck-and-twist",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-leg-tuck-and-twist.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.064,
+      "outputBytes": 20762
+    },
+    {
+      "cue": "cali-single-leg-push-up",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-single-leg-push-up.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.088,
+      "outputBytes": 20487
+    },
+    {
+      "cue": "cali-turn-and-lunge",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-turn-and-lunge.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.824,
+      "outputBytes": 18437
+    },
+    {
+      "cue": "cali-supine-bicycle",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-supine-bicycle.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.968,
+      "outputBytes": 19566
+    },
+    {
+      "cue": "cali-half-jacks",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-half-jacks.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.488,
+      "outputBytes": 15793
+    },
+    {
+      "cue": "cali-swimmer",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-swimmer.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.32,
+      "outputBytes": 14518
+    },
+    {
+      "cue": "cali-eight-count-push-up",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-eight-count-push-up.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.016,
+      "outputBytes": 20341
+    },
+    {
+      "cue": "cali-y-squat",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-y-squat.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.512,
+      "outputBytes": 15724
+    },
+    {
+      "cue": "cali-single-leg-dead-lift",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-single-leg-dead-lift.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.232,
+      "outputBytes": 22047
+    },
+    {
+      "cue": "cali-side-to-side-knee-lifts",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-side-to-side-knee-lifts.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.256,
+      "outputBytes": 21757
+    },
+    {
+      "cue": "cali-front-kick-toe-touch",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-front-kick-toe-touch.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.496,
+      "outputBytes": 24373
+    },
+    {
+      "cue": "cali-tuck-jump",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-tuck-jump.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.44,
+      "outputBytes": 15489
+    },
+    {
+      "cue": "cali-straddle-run",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-straddle-run.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.616,
+      "outputBytes": 25275
+    },
+    {
+      "cue": "cali-half-squat-laterals",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-half-squat-laterals.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.184,
+      "outputBytes": 21477
+    },
+    {
+      "cue": "cali-frog-jumps",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-frog-jumps.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.592,
+      "outputBytes": 24918
+    },
+    {
+      "cue": "cali-quarter-turn-jump",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-quarter-turn-jump.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.28,
+      "outputBytes": 22117
+    },
+    {
+      "cue": "cali-staggered-squat-jump",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-staggered-squat-jump.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.52,
+      "outputBytes": 24240
+    },
+    {
+      "cue": "cali-lateral-leg-raise",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-lateral-leg-raise.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.04,
+      "outputBytes": 20355
+    },
+    {
+      "cue": "cali-medial-leg-raise",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-medial-leg-raise.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.04,
+      "outputBytes": 19718
+    },
+    {
+      "cue": "cali-bent-leg-lateral-raise",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-bent-leg-lateral-raise.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.448,
+      "outputBytes": 23402
+    },
+    {
+      "cue": "cali-single-leg-tuck",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-single-leg-tuck.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.92,
+      "outputBytes": 19041
+    },
+    {
+      "cue": "cali-single-leg-over",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-single-leg-over.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.824,
+      "outputBytes": 18512
+    },
+    {
+      "cue": "cali-verticals",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-verticals.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 7.824,
+      "outputBytes": 68267
+    },
+    {
+      "cue": "cali-laterals",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-laterals.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 6.528,
+      "outputBytes": 55638
+    },
+    {
+      "cue": "cali-shuttle-sprint",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-shuttle-sprint.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 8.088,
+      "outputBytes": 69015
+    },
+    {
+      "cue": "cali-power-skip",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-power-skip.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 5.952,
+      "outputBytes": 51923
+    },
+    {
+      "cue": "cali-crossovers",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-crossovers.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 6.84,
+      "outputBytes": 59564
+    },
+    {
+      "cue": "cali-crouch-run",
+      "batch": "06-calisthenics",
+      "filename": "calisthenics/cali-crouch-run.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 4.2,
+      "outputBytes": 38879
+    },
+    {
+      "cue": "hoops-section-01",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-section-01.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.752,
+      "outputBytes": 17660
+    },
+    {
+      "cue": "hoops-section-02",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-section-02.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.968,
+      "outputBytes": 19601
+    },
+    {
+      "cue": "hoops-section-03",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-section-03.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.16,
+      "outputBytes": 21399
+    },
+    {
+      "cue": "hoops-section-04",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-section-04.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.112,
+      "outputBytes": 20858
+    },
+    {
+      "cue": "hoops-section-05",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-section-05.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.256,
+      "outputBytes": 21741
+    },
+    {
+      "cue": "hoops-section-06",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-section-06.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.752,
+      "outputBytes": 18164
+    },
+    {
+      "cue": "hoops-section-07",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-section-07.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.8,
+      "outputBytes": 17659
+    },
+    {
+      "cue": "hoops-section-08",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-section-08.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.656,
+      "outputBytes": 16776
+    },
+    {
+      "cue": "hoops-section-09",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-section-09.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.448,
+      "outputBytes": 23500
+    },
+    {
+      "cue": "hoops-section-10",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-section-10.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.8,
+      "outputBytes": 18242
+    },
+    {
+      "cue": "hoops-section-11",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-section-11.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.704,
+      "outputBytes": 17595
+    },
+    {
+      "cue": "hoops-section-12",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-section-12.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.4,
+      "outputBytes": 22573
+    },
+    {
+      "cue": "hoops-backwards-ball-waist",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-backwards-ball-waist.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.328,
+      "outputBytes": 22087
+    },
+    {
+      "cue": "hoops-backwards-ball-head",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-backwards-ball-head.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.232,
+      "outputBytes": 22010
+    },
+    {
+      "cue": "hoops-backwards-behind-back",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-backwards-behind-back.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.4,
+      "outputBytes": 22813
+    },
+    {
+      "cue": "hoops-backwards-between-legs",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-backwards-between-legs.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.52,
+      "outputBytes": 24043
+    },
+    {
+      "cue": "hoops-lunges",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-lunges.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.44,
+      "outputBytes": 15803
+    },
+    {
+      "cue": "hoops-down-right-back-left",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-down-right-back-left.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.76,
+      "outputBytes": 26411
+    },
+    {
+      "cue": "hoops-crossover",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-crossover.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.768,
+      "outputBytes": 10141
+    },
+    {
+      "cue": "hoops-between-leg-cross",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-between-leg-cross.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.4,
+      "outputBytes": 22995
+    },
+    {
+      "cue": "hoops-behind-back",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-behind-back.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.776,
+      "outputBytes": 18008
+    },
+    {
+      "cue": "hoops-in-and-out",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-in-and-out.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.672,
+      "outputBytes": 9303
+    },
+    {
+      "cue": "hoops-protective-dribble",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-protective-dribble.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.08,
+      "outputBytes": 12559
+    },
+    {
+      "cue": "hoops-two-dribble-spin",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-two-dribble-spin.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.248,
+      "outputBytes": 14039
+    },
+    {
+      "cue": "hoops-fun-combo",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-fun-combo.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.888,
+      "outputBytes": 11184
+    },
+    {
+      "cue": "hoops-arm-circles",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-arm-circles.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.888,
+      "outputBytes": 11137
+    },
+    {
+      "cue": "hoops-elastic-stretch",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-elastic-stretch.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.176,
+      "outputBytes": 13410
+    },
+    {
+      "cue": "hoops-shoulder-stretch",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-shoulder-stretch.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.984,
+      "outputBytes": 11851
+    },
+    {
+      "cue": "hoops-tricep-stretch",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-tricep-stretch.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.032,
+      "outputBytes": 12414
+    },
+    {
+      "cue": "hoops-toe-touch",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-toe-touch.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.008,
+      "outputBytes": 11569
+    },
+    {
+      "cue": "hoops-wall-shoulder",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-wall-shoulder.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.488,
+      "outputBytes": 16233
+    },
+    {
+      "cue": "hoops-wall-ankle",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-wall-ankle.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.352,
+      "outputBytes": 23341
+    },
+    {
+      "cue": "hoops-wall-quad",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-wall-quad.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.752,
+      "outputBytes": 18196
+    },
+    {
+      "cue": "hoops-calf-raises",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-calf-raises.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.888,
+      "outputBytes": 10514
+    },
+    {
+      "cue": "hoops-front-tib-raises",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-front-tib-raises.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.344,
+      "outputBytes": 14660
+    },
+    {
+      "cue": "hoops-runners-stretch",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-runners-stretch.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.8,
+      "outputBytes": 18817
+    },
+    {
+      "cue": "hoops-wrist-stretch",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-wrist-stretch.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.032,
+      "outputBytes": 11985
+    },
+    {
+      "cue": "hoops-cat-stretch",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-cat-stretch.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.864,
+      "outputBytes": 10510
+    },
+    {
+      "cue": "hoops-seated-toe-reach",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-seated-toe-reach.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.344,
+      "outputBytes": 14481
+    },
+    {
+      "cue": "hoops-right-leg-flat",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-right-leg-flat.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.568,
+      "outputBytes": 24998
+    },
+    {
+      "cue": "hoops-left-leg-flat",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-left-leg-flat.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.688,
+      "outputBytes": 25652
+    },
+    {
+      "cue": "hoops-butterfly",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-butterfly.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.816,
+      "outputBytes": 10344
+    },
+    {
+      "cue": "hoops-seventeens",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-seventeens.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.936,
+      "outputBytes": 11585
+    },
+    {
+      "cue": "hoops-full-court-defense",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-full-court-defense.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.872,
+      "outputBytes": 19402
+    },
+    {
+      "cue": "hoops-chest-pass",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-chest-pass.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.816,
+      "outputBytes": 10560
+    },
+    {
+      "cue": "hoops-overhead-pass",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-overhead-pass.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.032,
+      "outputBytes": 11834
+    },
+    {
+      "cue": "hoops-bounce-pass",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-bounce-pass.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.864,
+      "outputBytes": 10566
+    },
+    {
+      "cue": "hoops-contest-box-out",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-contest-box-out.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.488,
+      "outputBytes": 16494
+    },
+    {
+      "cue": "hoops-rebound",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-rebound.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.744,
+      "outputBytes": 10008
+    },
+    {
+      "cue": "hoops-put-it-together",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-put-it-together.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.816,
+      "outputBytes": 10030
+    },
+    {
+      "cue": "hoops-right-hand-attack",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-right-hand-attack.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.664,
+      "outputBytes": 25091
+    },
+    {
+      "cue": "hoops-right-hand-layup",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-right-hand-layup.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.128,
+      "outputBytes": 12735
+    },
+    {
+      "cue": "hoops-left-hand-attack",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-left-hand-attack.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.784,
+      "outputBytes": 26049
+    },
+    {
+      "cue": "hoops-left-hand-layup",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-left-hand-layup.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.176,
+      "outputBytes": 13486
+    },
+    {
+      "cue": "hoops-form-shooting",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-form-shooting.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.96,
+      "outputBytes": 11590
+    },
+    {
+      "cue": "hoops-form-bank-shots",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-form-bank-shots.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 1.32,
+      "outputBytes": 14635
+    },
+    {
+      "cue": "hoops-one-dribble-pull-up",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-one-dribble-pull-up.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 2.184,
+      "outputBytes": 21841
+    },
+    {
+      "cue": "hoops-king-of-the-hill",
+      "batch": "07-basketball",
+      "filename": "basketball/hoops-king-of-the-hill.m4a",
+      "voice": "Matthew",
+      "engine": "generative",
+      "durationSeconds": 0.888,
+      "outputBytes": 10658
+    }
+  ]
+}

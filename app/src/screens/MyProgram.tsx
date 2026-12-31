@@ -7,11 +7,11 @@ import { formatRun } from '../engine/testScore';
 import { bodyWeightPoints } from '../engine/body';
 import { dateOf, moveItem, weekFor } from '../engine/coach/adapt';
 import { testKindOf } from '../engine/coach/due';
+import { PHYSICAL_FITNESS_TEST, TEST_KIND_LABEL } from '../engine/coach/fitnessTestLabels';
 import type { TestKind } from '../engine/coach/fitnessTest';
 import {
   DAY_NAMES,
   PHASE_LABEL,
-  TEST_KIND_LABEL,
   canOfferMove,
   checkInKindFor,
   compareTests,
@@ -223,7 +223,7 @@ export function MyProgram({
         <span className="mp-item-act">
           {STATE_LABEL[state] && <span className={`badge ${state === 'done' ? 'done' : state === 'today' ? 'accent' : ''}`}>{STATE_LABEL[state]}</span>}
           {it.kind === 'test' && !it.done && due && (
-            <button className="secondary mp-btn" onClick={() => onTest(testKindOf(it))}>Take test</button>
+            <button className="secondary mp-btn" onClick={() => onTest(testKindOf(it))}>Take Physical Fitness Test</button>
           )}
           {it.kind === 'checkin' && !it.done && due && (
             <button className="secondary mp-btn" onClick={() => onCheckIn(week.weekStart, checkInKindFor(program!, week))}>Check in</button>
@@ -303,7 +303,7 @@ export function MyProgram({
       <p className="muted tiny mp-dates" style={{ margin: '2px 0 8px' }}>
         Today {fmtDayShort(today)}
         {nextCheckIn ? ` · Next check-in ${nextCheckIn.due ? 'due now' : fmtDayShort(nextCheckIn.date)}` : ''}
-        {nextTest ? ` · Next test ${nextTest.due ? 'due now' : fmtDayShort(nextTest.date)}` : ''}
+        {nextTest ? ` · Next Physical Fitness Test ${nextTest.due ? 'due now' : fmtDayShort(nextTest.date)}` : ''}
       </p>
       {explanation && <p className="small mp-why">{explanation}</p>}
       {paused && <p className="mp-banner small" role="status">Paused since {program.pausedAt ? fmtDayShort(program.pausedAt) : 'today'}. Resume to shift the remaining weeks.</p>}
@@ -320,7 +320,7 @@ export function MyProgram({
           <p className="small" style={{ margin: '0 0 10px' }}>
             {totals.finished} of {totals.planned} workouts finished
           </p>
-          <div className="caps">Fitness test</div>
+          <div className="caps">{PHYSICAL_FITNESS_TEST}</div>
           {preTest || postTest ? (
             <div className="mp-sbs">
               <span />
@@ -367,7 +367,7 @@ export function MyProgram({
       <div className="caps section-title">Weeks</div>
       {weeks.map(weekRow)}
 
-      <div className="caps section-title">Fitness tests</div>
+      <div className="caps section-title">Physical Fitness Tests</div>
       {pair && (
         <div className="card mp-compare" aria-label="Start versus latest">
           <div className="small" style={{ fontWeight: 700 }}>
@@ -399,8 +399,8 @@ export function MyProgram({
           })()}
         </div>
       )}
-      {!pair && fitnessTests.length === 1 && <p className="muted small">Take another test to see a comparison.</p>}
-      {fitnessTests.length === 0 && <p className="muted small">No tests yet.</p>}
+      {!pair && fitnessTests.length === 1 && <p className="muted small">Take another Physical Fitness Test to see a comparison.</p>}
+      {fitnessTests.length === 0 && <p className="muted small">No Physical Fitness Tests yet.</p>}
       {testsDesc.map((t) => (
         <div key={t.id} className="entry mp-test" data-test={t.id}>
           <div className="row">
@@ -417,7 +417,6 @@ export function MyProgram({
           )}
         </div>
       ))}
-      <button className="secondary" style={{ marginTop: 10 }} onClick={() => onTest('practice')}>Take a practice test</button>
 
       <div className="caps section-title">Body weight ({unit})</div>
       <LineChart points={bodyWeightPoints(bodyWeights, unit)} unit={` ${unit}`} />

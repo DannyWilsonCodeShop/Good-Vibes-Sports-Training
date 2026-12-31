@@ -8,6 +8,7 @@ import type { Session } from '../engine/types';
 import { dateOf, dayIndex, nextItem, todayItem, weekFor } from '../engine/coach/adapt';
 import { caliPlanLabel, type CaliPlan } from '../engine/coach/caliPlan';
 import { displayWeeks, itemState, PHASE_LABEL, programEnd } from '../engine/coach/myProgram';
+import { PHYSICAL_FITNESS_TEST, plannedTestLabel } from '../engine/coach/fitnessTestLabels';
 import { addDays } from '../engine/coach/program';
 import type { CheckInRecord, FitnessTestRecord, PlannedWorkout, Program, ProgramWeek } from '../engine/coach/types';
 import { fmtShort } from '../format';
@@ -75,8 +76,8 @@ export function progressLabels(program: Program, weeks: ProgramWeek[]): { left: 
   const span = progressSpan(program, weeks);
   if (!span) return { left: `Start · ${fmtShort(program.startDate)}`, right: '' };
   return {
-    left: `${span.startIsTest ? 'Start test' : 'Start'} · ${fmtShort(span.start)}`,
-    right: `${span.endIsTest ? 'Finish test' : 'Finish'} · ${fmtShort(span.end)}`,
+    left: `${span.startIsTest ? plannedTestLabel('pre') : 'Start'} · ${fmtShort(span.start)}`,
+    right: `${span.endIsTest ? plannedTestLabel('post') : 'Finish'} · ${fmtShort(span.end)}`,
   };
 }
 
@@ -196,7 +197,7 @@ export function weekdayOf(date: string): number {
 
 /** The name a row shows ("Run", "Yoga", "Basketball", "Pre-test", "Check-in"). */
 export function rowName(item: PlannedWorkout): string {
-  if (item.kind === 'test') return item.variant === 'mid' ? 'Mid-test' : item.variant === 'post' ? 'Post-test' : 'Pre-test';
+  if (item.kind === 'test') return plannedTestLabel(item.variant);
   if (item.kind === 'checkin') return 'Check-in';
   switch (item.type) {
     case 'strength':
@@ -219,7 +220,7 @@ export function rowName(item: PlannedWorkout): string {
 /** The detail of an item that is not done yet: "Push day · up to 45 min", "Conditioning Drill 2 · 30 min". */
 export function plannedDetail(item: PlannedWorkout, ctx: DetailCtx): string {
   const min = `${item.minutes} min`;
-  if (item.kind === 'test') return 'Fitness test';
+  if (item.kind === 'test') return PHYSICAL_FITNESS_TEST;
   if (item.kind === 'checkin') return `Weigh-in and photos · 2 min`;
   switch (item.type) {
     case 'strength': {

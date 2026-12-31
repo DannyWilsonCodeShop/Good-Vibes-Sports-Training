@@ -85,14 +85,13 @@ interface Draft {
   startChoice: StartChoice;
   /** The date for "Pick a date". */
   pickedDate: string;
-  testChoice: 'before' | 'week1';
   weightText: string;
   /** Photos taken in the old Coach before this update; they are still saved with the start check-in. */
   photos: PhotoRecord[];
 }
 
 function loadDraft(key: string, today: string): Draft {
-  const base: Draft = { months: 3, startChoice: 'today', pickedDate: '', testChoice: 'before', weightText: '', photos: [] };
+  const base: Draft = { months: 3, startChoice: 'today', pickedDate: '', weightText: '', photos: [] };
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return base;
@@ -315,7 +314,7 @@ export function Setup({
   const preview = useMemo(() => {
     if (step !== 'ready') return null;
     try {
-      const plan = buildSetupPlan({ profile: p, perWeek: weekly, history: data.sessions, startDate, months: draft.months, testChoice: draft.testChoice, id: 'preview', now: p.updatedAt });
+      const plan = buildSetupPlan({ profile: p, perWeek: weekly, history: data.sessions, startDate, months: draft.months, id: 'preview', now: p.updatedAt });
       return readySummary({
         program: plan.program,
         weeks: plan.weeks,
@@ -329,13 +328,12 @@ export function Setup({
         startDate,
         startChoice: draft.startChoice,
         months: draft.months,
-        testChoice: draft.testChoice,
       });
     } catch {
       return null;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, p, weekly, startDate, draft.months, draft.testChoice, draft.startChoice, first, unit, draft.weightText, rem, goalsShown.length]);
+  }, [step, p, weekly, startDate, draft.months, draft.startChoice, first, unit, draft.weightText, rem, goalsShown.length]);
 
   async function start() {
     if (busy) return;
@@ -343,7 +341,7 @@ export function Setup({
     setBusy(true);
     setError(null);
     try {
-      const plan = buildSetupPlan({ profile: pRef.current, perWeek: weekly, history: data.sessions, startDate, months: draft.months, testChoice: draft.testChoice, id: newId(), now: new Date().toISOString() });
+      const plan = buildSetupPlan({ profile: pRef.current, perWeek: weekly, history: data.sessions, startDate, months: draft.months, id: newId(), now: new Date().toISOString() });
       data.saveCoachProfile(plan.profile);
       if (data.program) data.deleteProgram();
       data.saveProgram(plan.program);
@@ -636,7 +634,7 @@ export function Setup({
             })}
           </div>
           <div className="su-label">Anything to leave out?</div>
-          <div className="su-chips su-leave" role="group" aria-label="Leave out">
+          <div className="su-chips su-leave" role="group" aria-label="Anything to leave out?">
             {AVOID_TYPES.map((t: { id: PlanType; label: string }) => (
               <SuChip key={t.id} on={p.avoid.includes(t.id)} onClick={() => commit({ avoid: flip(p.avoid, t.id) })}>
                 {t.label}
@@ -673,16 +671,6 @@ export function Setup({
               setDraft({ ...draft, startChoice: c, pickedDate: c === 'date' && !draft.pickedDate ? today : draft.pickedDate });
               if (c === 'date') setSheet('date');
             }}
-          />
-          <div className="su-label">Fitness test</div>
-          <SuSeg
-            label="Fitness test timing"
-            value={draft.testChoice}
-            options={[
-              { id: 'before' as const, label: 'Before week 1' },
-              { id: 'week1' as const, label: 'In week 1' },
-            ]}
-            onPick={(t) => setDraft({ ...draft, testChoice: t })}
           />
           <div className="su-label">If you miss a workout</div>
           {[

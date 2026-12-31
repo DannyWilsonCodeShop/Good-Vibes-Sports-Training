@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { stretchReadyPhrase } from '../coach/phrases';
+import { stretchCue } from '../coach/cues';
 import { STRETCH_HOLD_SEC, STRETCH_READY_SEC, STRETCH_SWITCH_SEC, type StretchStep } from '../data/exercises';
 import type { Coach } from './Wizard';
 import { useActiveMs } from './useActiveMs';
@@ -48,19 +48,26 @@ export function StretchGuide({ stretch, coach, onDone, paused = false }: { stret
       if (!finished.current) {
         finished.current = true;
         coach.tone('done');
-        coach.say('Done.');
+        coach.cue('done');
         onDone();
       }
       return;
     }
-    if (phase.kind === 'ready') cue('start-0', () => coach.say(stretchReadyPhrase(stretch.name, `${stretch.positions[0]} first`)));
+    if (phase.kind === 'ready') cue('start-0', () => {
+      const recorded = stretchCue(stretch.art, 'ready');
+      if (recorded) coach.cue(recorded);
+    });
     if (phase.kind === 'hold') {
       cue(`start-${index}`, () => {
         coach.tone('go');
-        coach.say(`${stretch.positions[phase.side ?? 0]}. Hold for ${STRETCH_HOLD_SEC} seconds.`);
+        const recorded = stretchCue(stretch.art, (phase.side ?? 0) === 0 ? 'first' : 'second');
+        if (recorded) coach.cue(recorded);
       });
     }
-    if (phase.kind === 'switch') cue(`start-${index}`, () => coach.say(`Switch. ${stretch.positions[1]}.`));
+    if (phase.kind === 'switch') cue(`start-${index}`, () => {
+      const recorded = stretchCue(stretch.art, 'switch');
+      if (recorded) coach.cue(recorded);
+    });
     if (left <= 3 && left > 0) cue(`tick-${index}-${left}`, () => coach.tone('tick'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, left, paused]);

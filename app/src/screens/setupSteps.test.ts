@@ -3,6 +3,7 @@ import { buildProgram } from '../engine/coach/program';
 import { explainProgramTemplate } from '../engine/coach/templates';
 import { defaultProfile, type CoachProfile, type Weekday } from '../engine/coach/types';
 import {
+  AVOID_TYPES,
   buildSetupPlan,
   canContinue,
   canSkip,
@@ -164,15 +165,16 @@ const profile = (over: Partial<CoachProfile> = {}): CoachProfile => ({
 });
 
 describe('building the plan', () => {
-  it('gives the same Program as the old Coach build for the same answers', () => {
+  it('always builds new Programs with the Pre-test before week 1', () => {
     const p = profile();
-    for (const [months, choice] of [[3, 'before'], [6, 'week1']] as const) {
+    for (const months of [3, 6] as const) {
       const now = '2026-03-04T10:00:00.000Z';
-      const mine = buildSetupPlan({ profile: { ...p, step: 'ready' }, perWeek: 4, history: [], startDate: '2026-03-04', months, testChoice: choice, id: 'prog-x', now });
-      const old = buildProgram({ ...p, perWeek: 4, updatedAt: now }, [], '2026-03-04', months === 3 ? 12 : 26, choice, 'prog-x');
-      const template = explainProgramTemplate(old.program, old.weeks, { ...p, perWeek: 4, updatedAt: now });
-      expect(mine.weeks).toEqual(old.weeks);
-      expect(mine.program).toEqual({ ...old.program, explanation: template });
+      const mine = buildSetupPlan({ profile: { ...p, step: 'ready' }, perWeek: 4, history: [], startDate: '2026-03-04', months, id: 'prog-x', now });
+      const expected = buildProgram({ ...p, perWeek: 4, updatedAt: now }, [], '2026-03-04', months === 3 ? 12 : 26, 'before', 'prog-x');
+      const template = explainProgramTemplate(expected.program, expected.weeks, { ...p, perWeek: 4, updatedAt: now });
+      expect(mine.weeks).toEqual(expected.weeks);
+      expect(mine.program).toEqual({ ...expected.program, explanation: template });
+      expect(mine.program.testChoice).toBe('before');
       expect(mine.profile.step).toBeUndefined();
       expect(mine.profile.perWeek).toBe(4);
     }
@@ -181,8 +183,8 @@ describe('building the plan', () => {
 
 describe('ready summary', () => {
   const now = '2026-03-04T10:00:00.000Z'; // a Wednesday
-  const mk = (months: 3 | 6, choice: 'before' | 'week1', p = profile()) => {
-    const plan = buildSetupPlan({ profile: p, perWeek: 4, history: [], startDate: '2026-03-04', months, testChoice: choice, id: 'x', now });
+  const mk = (months: 3 | 6, p = profile()) => {
+    const plan = buildSetupPlan({ profile: p, perWeek: 4, history: [], startDate: '2026-03-04', months, id: 'x', now });
     return {
       plan,
       sum: readySummary({
@@ -198,52 +200,62 @@ describe('ready summary', () => {
         startDate: '2026-03-04',
         startChoice: 'today',
         months,
-        testChoice: choice,
       }),
     };
   };
   it('titles the plan and lists the workouts and days', () => {
-    const { sum } = mk(3, 'before');
+    const { sum } = mk(3);
     expect(sum.title).toBe('Your 12-week plan');
     expect(sum.perWeekLine).toBe('4 workouts a week · Mon, Tue, Thu, Sat');
-    expect(mk(6, 'before').sum.title).toBe('Your 26-week plan');
+    expect(mk(6).sum.title).toBe('Your 26-week plan');
   });
   it('says "any day" when all seven days are open, and "1 workout"', () => {
     const p = profile({ days: [0, 1, 2, 3, 4, 5, 6] as Weekday[] });
-    expect(mk(3, 'before', p).sum.perWeekLine).toBe('4 workouts a week · any day');
+    expect(mk(3, p).sum.perWeekLine).toBe('4 workouts a week · any day');
   });
   it('reads the phase ranges from the built weeks and covers every week once', () => {
     for (const months of [3, 6] as const) {
-      const { plan, sum } = mk(months, 'before');
+      const { plan, sum } = mk(months);
       expect(sum.phases.map((x) => x.label)).toEqual(['Foundation', 'Build', 'Peak and test']);
       expect(sum.phases[0].from).toBe(1);
       expect(sum.phases[sum.phases.length - 1].to).toBe(plan.program.weeks);
       for (let i = 1; i < sum.phases.length; i++) expect(sum.phases[i].from).toBe(sum.phases[i - 1].to + 1);
     }
-    const twelve = mk(3, 'before').sum.phases.map((x) => x.range);
+    const twelve = mk(3).sum.phases.map((x) => x.range);
     expect(twelve[0]).toBe('Weeks 1–5'); // this profile gets the extra foundation week
     expect(twelve.slice(1)).toEqual(['Weeks 6–8', 'Weeks 9–12']);
   });
-  it('first up is the fitness test (first training day on or after the start, a Thursday here), or the first workout when the test is in week 1', () => {
-    const { sum } = mk(3, 'before');
-    expect(sum.firstUp).toEqual({ title: 'Fitness test · Thu', detail: 'Push-ups, sit-ups, 2-mile run' });
-    const w1 = mk(3, 'week1');
-    expect(w1.sum.firstUp?.title).toMatch(/ · (Mon|Tue|Thu|Sat)$/);
+  it('shows the Pre-test as the first item before week 1', () => {
+    const { sum } = mk(3);
+    expect(sum.firstUp).toEqual({ title: 'Pre-test · Physical Fitness Test', detail: 'Thu · Push-ups, sit-ups, 2-mile run' });
     expect(firstUp([])).toBeNull();
     expect(phaseSpans([])).toEqual([]);
   });
+  it('uses the exact No labels in Setup and the ready summary, never stored ids', () => {
+    expect(AVOID_TYPES).toEqual([
+      { id: 'strength', label: 'No lifting' },
+      { id: 'jump', label: 'No Plyometrics' },
+      { id: 'calisthenics', label: 'No Calisthenics' },
+      { id: 'yoga', label: 'No Yoga' },
+      { id: 'hoops', label: 'No Basketball' },
+      { id: 'run', label: 'No running' },
+    ]);
+    const avoided = profile({ avoid: AVOID_TYPES.map((choice) => choice.id) });
+    const sport = mk(3, avoided).sum.rows.find((row) => row.id === 'sport');
+    expect(sport?.value).toBe('no · No lifting, No Plyometrics, No Calisthenics, No Yoga, No Basketball, No running');
+  });
   it('has answer rows that point at real steps, with three short ones', () => {
-    const { sum } = mk(3, 'before');
+    const { sum } = mk(3);
     for (const r of sum.rows) expect(SETUP_STEPS).toContain(r.to);
     expect(sum.rows.filter((r) => r.short).map((r) => r.id)).toEqual(['goals', 'week', 'plan']);
     expect(sum.rows.find((r) => r.id === 'about')?.value).toBe('Dee · lb · 180 lb');
     expect(sum.rows.find((r) => r.id === 'scoring')?.value).toBe('22-26 · Male');
     expect(sum.rows.find((r) => r.id === 'reminders')?.value).toBe('7:00 AM');
     expect(sum.rows.find((r) => r.id === 'plan')?.value).toContain('3 months');
-    expect(sum.rows.find((r) => r.id === 'plan')?.value).toContain('test before week 1');
+    expect(sum.rows.find((r) => r.id === 'plan')?.value).toContain('Pre-test before week 1');
   });
   it('makes no health claims or promised results', () => {
-    const text = JSON.stringify(mk(3, 'before').sum);
+    const text = JSON.stringify(mk(3).sum);
     expect(text).not.toMatch(/\b(guarantee|lose weight|burn|cure|heal|results|transform|injur)/i);
     expect(text).not.toMatch(/vybe/i);
   });

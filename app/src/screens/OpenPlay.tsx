@@ -1,26 +1,23 @@
 import { useEffect, useState } from 'react';
 import { SingleArt } from '../components/ExerciseArt';
-import { speak, unlockAudio } from '../coach/audio';
+import { unlockAudio } from '../coach/audio';
 import { breakMs, endBreak, finishOpenPlaySession, newOpenPlaySession, onBreak, OPEN_PLAY_FOCUS_MAX, OPEN_PLAY_NOTES_MAX, playMs, startBreak } from '../engine/openplay';
 import type { Session } from '../engine/types';
 import { fmtClock } from '../format';
 import { endTimer, showTimer } from '../liveActivity';
 import { setKeepAwake, tapHaptic } from '../native';
 import { newId, type AppData } from '../store';
-import { useNow } from './Wizard';
-
-const say = (data: AppData, text: string) => {
-  if (data.settings.voice) speak(text);
-};
+import { useCoach, useNow } from './Wizard';
 
 /** Step 1: the focus question. Start creates the session and makes it the active workout. */
 export function OpenPlayFocus({ data, onBack }: { data: AppData; onBack: () => void }) {
+  const coach = useCoach(data);
   const [focus, setFocus] = useState('');
   function start(withFocus: boolean) {
     unlockAudio();
     const text = withFocus ? focus.trim() : '';
     data.setActive(newOpenPlaySession({ id: newId(), now: new Date(), focus: text || undefined }));
-    say(data, text ? `Open play. Focus: ${text}.` : 'Open play. Have fun out there.');
+    coach.cue('starting-workout');
   }
   return (
     <div className="op">
@@ -48,6 +45,7 @@ export function OpenPlayFocus({ data, onBack }: { data: AppData; onBack: () => v
 
 /** Steps 2 and 3: the play clock with Break/Resume and Finish, then the notes question. */
 export function OpenPlay({ data, session, onFinish, onDiscard, onHide }: { data: AppData; session: Session; onFinish: (done: Session) => void; onDiscard: () => void; onHide: () => void }) {
+  const coach = useCoach(data);
   const op = session.openPlay!;
   const now = useNow(250);
   const [frozen, setFrozen] = useState<number | null>(null); // set when Finish is tapped: the notes step
@@ -65,6 +63,7 @@ export function OpenPlay({ data, session, onFinish, onDiscard, onHide }: { data:
     document.body.classList.add('no-scroll');
     return () => {
       setKeepAwake(false);
+      coach.stop();
       endTimer();
       document.body.classList.remove('no-scroll');
     };
@@ -84,12 +83,13 @@ export function OpenPlay({ data, session, onFinish, onDiscard, onHide }: { data:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paused, op.breaks.length, frozen !== null]);
 
-  function update(next: typeof op, line: string) {
+  function update(next: typeof op, cue: 'paused' | 'resumed') {
     tapHaptic();
+    coach.stop();
+    coach.cue(cue);
     data.setActive({ ...session, openPlay: next });
-    say(data, line);
   }
-  const toggleBreak = () => (paused ? update(endBreak(op, Date.now()), 'Back to it.') : update(startBreak(op, Date.now()), 'Break.'));
+  const toggleBreak = () => (paused ? update(endBreak(op, Date.now()), 'resumed') : update(startBreak(op, Date.now()), 'paused'));
   const save = (withNotes: boolean) => {
     const text = withNotes ? notes.trim() : '';
     onFinish(finishOpenPlaySession(session, new Date(frozen ?? Date.now()), text || undefined));

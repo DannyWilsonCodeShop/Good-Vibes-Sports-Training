@@ -26,7 +26,7 @@ flowchart LR
 ### Brand (`app/src/brand.ts`, assets)
 
 - `BRAND_NAME = 'Starting Line'`; every user-facing "VYBE"/"VYBE Sports" string uses it or the literal new name.
-- Assets made from the Logo PNG (trimmed of white margins): `public/logo.png` (full Logo, 3x for a 240-point width), `public/track-mark.png`; app icon set (1024 and the sizes in `AppIcon.appiconset`) from the Track_Mark centered on mint `#E7F7F5` with no alpha; `Splash.imageset` with the Track_Mark on white; `favicon.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` from the Track_Mark.
+- Assets made from the Logo PNG (trimmed of white margins): `public/logo.png` (full Logo, 3x for a 240-point width), `public/track-mark.png`; app icon set (1024 and the sizes in `AppIcon.appiconset`) from the teal STARTING LINE wordmark only, with no Track_Mark, stacked STARTING over LINE for legibility and centered on mint `#E7F7F5` with no alpha; `Splash.imageset` with the Track_Mark on white; `favicon.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` from the Track_Mark.
 - `capacitor.config.ts` `appName` and `Info.plist` `CFBundleDisplayName` become "Starting Line"; `appId` stays `com.vybesports.app`. `manifest.webmanifest` `name`/`short_name`, `index.html` `<title>`, `privacy.html`, `support.html`, the Live Activity labels, notification titles, permission texts and voice lines change.
 - `brand.test.ts` (existing) gains the old-name patterns for user-facing files: `app/src/**` string literals and JSX text (excluding storage keys and identifiers), `app/index.html`, `app/public/**/*.{html,json,webmanifest}`, `Info.plist` display name and usage strings.
 
@@ -71,3 +71,40 @@ No changes. Coach_Profile, settings, Program, weeks, sessions and records keep t
 ### Property 2: Home shows the right card
 *For any* active Program, weeks, finished sessions and date, the Home_Track state helper returns exactly one today state (planned, done or rest), the listed items are this week's items in day order, and a planned state's item equals `todayItem` for that date.
 **Validates: Requirements 3.2, 3.4, 3.5**
+
+### Recorded coach (app/src/coach/recordedAudio.ts, voiceManifest.ts; Requirement 6)
+
+- Source archives stay under .agents/mockups and are never shipped. scripts/build_voice.py validates the expected filenames and WAV metadata, trims neither speech nor intentional silence, and converts each cue with afconvert to 48 kHz mono AAC at 64 kbps under app/public/audio/coach.
+- voiceManifest.ts is the typed list of cue ids, relative files, batches and scripts. Batch 1 contains 66 ids. A manifest test checks uniqueness, files and a 2 MB Batch 1 size budget.
+- RecordedAudioPlayer owns one HTMLAudioElement on web and Capacitor, uses preload none globally, loads the current cue, preloads only an explicitly supplied next cue, flushes when a newer cue starts, and exposes stop. The existing audio duck and unduck bridge wraps playback on iPhone.
+- During incomplete coverage, Settings has a preview that plays coach-sample, get-ready, go, rest-90 and done. Workout call sites continue using the existing generated coach. A RECORDED_COACH_READY constant stays false until all seven batches and the call-site coverage test are complete. No mixed mode is allowed.
+- A failed cue resolves without throwing; the visible workout and beep continue.
+
+### Complete cue mapping (Requirement 7)
+
+- The voice build script has seven exact batch manifests and produces batch folders under public/audio/coach. The complete typed manifest has 312 unique CueIds and one file per id.
+- RecordedAudioPlayer adds playSequence(ids): it owns a generation token, plays one clip at a time, preloads only the next clip, and resolves success or failure without blocking the workout. A newer cue or stop invalidates the complete sequence.
+- coach/cues.ts maps session item keys and workout events to cue ids: Strength names plus set and rep-range cues; Plyometrics names plus set, reps-shown and each-leg; Calisthenics names; Basketball section and drill names; stretch phase files; Yoga names plus side files; run, interval and Fitness Test events. Changing values stay visual.
+- useCoach exposes cue and sequence instead of arbitrary say text. Direct speak calls are removed from production screens. Generated TTS files, package and native registration are removed after coverage is zero.
+- Settings keeps the voice boolean as Recorded coach On or Off and beeps separately. The old voiceURI is accepted in saved settings but ignored.
+- RECORDED_COACH_READY is true only with 312 files and zero uncovered production speech callsites.
+
+### Race-track sign-in (Requirement 8)
+
+- public/login-track.svg is a full-viewport perspective track: navy trapezoid, mint lane markings, coral start line and white outer field. AuthScreen renders it as an aria-hidden background layer, with object-fit cover and a fixed center-bottom focal point.
+- The existing full wordmark appears above an auth-card surface. The card uses white with high opacity, border and a light shadow; inputs and buttons keep Fresh theme variables.
+- Responsive CSS reduces wordmark and card gaps at 375x667. The SVG never animates and is not used after authentication.
+
+### Physical Fitness Test and exclusions (Requirements 9 and 10)
+
+- New Programs always use the before-week-1 pre-test path. The Setup removes the test-timing choice. The existing program builder keeps pre and post placement and renames the 26-week mid-test user-facing label to Benchmark test.
+- The Practice test action is removed from Settings and My Program. The runtime type may continue accepting legacy practice records, but they render as Physical Fitness Test and cannot be started.
+- Setup AVOID_TYPES keeps the six existing PlanType ids and changes only their visible labels to No lifting, No Plyometrics, No Calisthenics, No Yoga, No Basketball and No running. Summary formatting uses the labels rather than raw ids.
+
+- During Push-ups and Sit-ups, FitnessTest keeps the wall-clock event and spoken countdown but removes per-rep tap actions from the UI. The confirm phase starts with a blank numeric input labeled How many reps did you complete, validates 0 through 300, and dispatches the existing confirm action so records and scoring formats stay unchanged.
+
+### Protected countdown sequences (Requirement 11)
+
+- The recorded player distinguishes interrupting sequences from protected countdown sequences. A protected sequence owns one generation and advances only from each Audio ended event; its members never supersede one another. External cues and stop still invalidate it.
+- Timed workout starts use number 3, number 2, number 1, go as one sequence. Fitness Test active phases start one sequence at ten seconds remaining with number 10 through number 1 and stop. Interval transitions start one sequence at three seconds remaining and include the next segment cue. Per-tick effects update visuals and beeps but do not start separate recorded clips.
+

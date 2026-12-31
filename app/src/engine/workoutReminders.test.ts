@@ -40,7 +40,7 @@ describe('workoutReminders', () => {
   });
   it('names a fitness test and adds the check-in line', () => {
     const t = week(1, MON, [item('t', 0, { kind: 'test', type: undefined, variant: 'pre' }), item('ci', 0, { kind: 'checkin', type: undefined }), item('a', 0)]);
-    expect(run({ weeks: [t] })[0].body).toBe('Today: Fitness test · Weekly check-in today');
+    expect(run({ weeks: [t] })[0].body).toBe('Today: Physical Fitness Test · Weekly check-in today');
   });
   it('adds the check-in line on a workout day', () => {
     const r = run({ weeks: [w1, w2], now: at('2026-01-12') });

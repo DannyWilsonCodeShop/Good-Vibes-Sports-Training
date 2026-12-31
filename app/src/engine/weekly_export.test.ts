@@ -165,10 +165,11 @@ describe('recordsCsv', () => {
     expect(lines).toHaveLength(3);
     const row = lines[1].split(',');
     expect(row).toHaveLength(CSV_HEADER.length);
-    expect(row.slice(0, 4)).toEqual(['2027-02-01', '', 'Fitness test', 'Pre-test']);
+    expect(row.slice(0, 4)).toEqual(['2027-02-01', '', 'Physical Fitness Test', 'Pre-test · Physical Fitness Test']);
     expect(row[CSV_HEADER.indexOf('status')]).toBe('done');
     expect(row.slice(22)).toEqual(['pre', '40', '50', '16:15', '60', '70', '80', '210']);
     const raw = lines[2].split(',');
+    expect(raw.slice(0, 4)).toEqual(['2027-02-02', '', 'Physical Fitness Test', 'Physical Fitness Test']);
     expect(raw.slice(22)).toEqual(['practice', '40', '50', '16:15', '', '', '', '']);
   });
 

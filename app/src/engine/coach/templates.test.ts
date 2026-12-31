@@ -33,7 +33,7 @@ describe('templates', () => {
   it('describes the start date and training days', () => {
     const { program, weeks } = buildProgram(prof, [], '2026-01-05', 12, 'before', 'p1');
     const t = explainProgramTemplate(program, weeks, prof);
-    expect(t).toContain('Your 12-week program starts Monday, January 5, with a fitness test.');
+    expect(t).toContain('Your 12-week program starts Monday, January 5, with a Pre-test · Physical Fitness Test before week 1.');
     expect(t).toContain("You'll train 4 days a week");
   });
 });

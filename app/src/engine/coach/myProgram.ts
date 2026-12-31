@@ -7,6 +7,7 @@ import { fmtShort } from '../../format';
 import type { Session } from '../types';
 import { dateOf, markCheckInDone, markDone, markTestDone, moveItem, weekFor } from './adapt';
 import { addDays } from './program';
+import { plannedTestLabel } from './fitnessTestLabels';
 import type { CheckInRecord, CoachProfile, FitnessTestRecord, PlannedWorkout, PlanType, Program, ProgramWeek, Weekday } from './types';
 
 export const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
@@ -26,16 +27,9 @@ export const PHASE_LABEL: Record<ProgramWeek['phase'], string> = {
   taper: 'Taper',
   test: 'Test',
 };
-export const TEST_KIND_LABEL: Record<FitnessTestRecord['kind'], string> = {
-  pre: 'Pre-test',
-  mid: 'Mid-test',
-  post: 'Post-test',
-  practice: 'Practice test',
-};
-
 /** Name of a planned item as the weeks list shows it. */
 export function itemName(it: PlannedWorkout): string {
-  if (it.kind === 'test') return it.variant === 'mid' ? 'Mid-test' : it.variant === 'post' ? 'Post-test' : 'Pre-test';
+  if (it.kind === 'test') return plannedTestLabel(it.variant);
   if (it.kind === 'checkin') return 'Check-in';
   if (!it.type) return 'Workout';
   if (it.type === 'run' && it.variant === 'speed') return 'Speed run';
@@ -134,7 +128,7 @@ export function headerLine(program: Program, weeks: ProgramWeek[], today: string
   if (program.status === 'paused') return `${base} · Paused`;
   const cur = weekFor(weeks, today);
   if (cur) {
-    return cur.n === 0 ? `${base} · Starting test week` : `${base} · Week ${cur.n} of ${program.weeks} · ${PHASE_LABEL[cur.phase]}`;
+    return cur.n === 0 ? `${base} · ${plannedTestLabel('pre')}` : `${base} · Week ${cur.n} of ${program.weeks} · ${PHASE_LABEL[cur.phase]}`;
   }
   const first = weeks.reduce<ProgramWeek | null>((a, b) => (!a || b.weekStart < a.weekStart ? b : a), null);
   const end = programEnd(weeks);

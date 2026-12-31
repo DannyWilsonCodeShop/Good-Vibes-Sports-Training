@@ -14,26 +14,23 @@
 .pt-actions { flex: none; margin-top: auto; padding-top: 6px; display: grid; gap: 4px; }
 .pt-actions button.text-btn { padding: 8px; }
 .pt-clock { font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; color: var(--accent-text); font-size: clamp(2.6rem, 9vh, 4.2rem); line-height: 1; }
-.pt-clock.big { font-size: clamp(5rem, 24vh, 10rem); margin: auto 0; }
+.pt-clock.big { font-size: clamp(3.2rem, min(24vh, 26vw), 10rem); margin: auto 0; white-space: nowrap; max-width: 100%; }
 .pt-clock.warn { color: var(--done-text); }
 .pt-center { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; text-align: center; }
-.pt-tap { flex: 1 1 auto; min-height: 120px; width: 100%; border: 0; border-radius: 28px; background: var(--accent); color: var(--accent-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-.pt-tap:active { transform: scale(0.99); background: var(--accent-text); }
-.pt-tap .count { font-size: clamp(5rem, 22vh, 9rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-.pt-tap .label { font-size: 1rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
-.pt-undo { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
-.pt-undo .reps { text-align: right; font-weight: 700; color: var(--muted); }
-.pt-undo button.secondary { padding: 12px; }
-.pt-count-edit { display: grid; grid-template-columns: 64px 1fr 64px; gap: 8px; align-items: center; }
-.pt-count-edit button { height: 64px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); font-size: 1.8rem; color: var(--text); }
-.pt-count-edit input { width: 100%; text-align: center; background: transparent; border: 0; font-size: clamp(3.6rem, 14vh, 6rem); font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); padding: 0; outline: none; }
-.pt-count-edit input:focus { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 8px; }
+.pt-active { justify-content: center; }
+.pt-active-note { max-width: 300px; margin: 8px auto 0; color: var(--muted); font-size: 0.95rem; font-weight: 600; line-height: 1.45; }
+.pt-count-field { display: grid; gap: 8px; color: var(--muted); font-size: 0.85rem; font-weight: 700; }
+.pt-count-field input { width: 100%; text-align: center; background: var(--card); border: 1px solid var(--border); border-radius: 16px; font-size: clamp(3.6rem, 14vh, 6rem); font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); padding: 8px; outline: none; }
+.pt-count-field input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-tint); }
 .pt-choice { display: grid; gap: 8px; }
 .pt-choice .card { margin: 0; padding: 14px; }
 .pt-choice strong { display: block; font-size: 1.05rem; }
 .pt-bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .pt-bar div { height: 100%; background: var(--accent); }
-.pt-time { width: 100%; text-align: center; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; font-size: 2.4rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
+.pt-time-row { display: flex; align-items: flex-end; justify-content: center; gap: 8px; width: 100%; }
+.pt-time-field { flex: 1 1 0; min-width: 0; display: grid; gap: 6px; color: var(--muted); font-size: 0.85rem; font-weight: 700; text-align: center; }
+.pt-time-colon { flex: none; font-size: 2.4rem; font-weight: 800; line-height: 1; padding-bottom: 18px; color: var(--text); }
+.pt-time { width: 100%; min-width: 0; box-sizing: border-box; text-align: center; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 4px; font-size: 2.4rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
 .pt-time:focus { outline: 2px solid var(--accent); outline-offset: 0; }
 .pt-err { color: var(--danger); font-size: 0.9rem; text-align: center; margin: 0; }
 .pt-table { width: 100%; border-collapse: collapse; }

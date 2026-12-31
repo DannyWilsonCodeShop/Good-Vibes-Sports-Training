@@ -111,7 +111,7 @@ export function canMove(
 ): { ok: true } | { ok: false; rule: string } {
   const item = week.items.find((i) => i.id === itemId);
   if (!item) return { ok: false, rule: 'Workout not found' };
-  if (item.kind === 'test') return { ok: false, rule: 'Fitness tests cannot be moved' };
+  if (item.kind === 'test') return { ok: false, rule: 'Physical Fitness Tests cannot be moved' };
   if (item.done) return { ok: false, rule: 'Finished workouts cannot be moved' };
   if (item.day === toDay) return { ok: false, rule: 'Already on that day' };
   if (!profile.days.includes(toDay)) return { ok: false, rule: 'Not an available day' };

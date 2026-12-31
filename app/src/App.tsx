@@ -52,10 +52,10 @@ import { finishOpenPlaySession } from './engine/openplay';
 import { Summary } from './screens/Summary';
 import { HomeTrack } from './screens/HomeTrack';
 import { Wizard } from './screens/Wizard';
-import { beep, setVoice, speak, unlockAudio } from './coach/audio';
-import { badgeLine, finishGreeting } from './coach/greeting';
+import { beep, unlockAudio } from './coach/audio';
+import { playSequence } from './coach/recordedAudio';
 import { weeklyStats } from './engine/weekly';
-import { BADGES, earnedBadges, newBadges } from './engine/awards';
+import { earnedBadges, newBadges } from './engine/awards';
 import { Awards } from './screens/Awards';
 import { saveToHealth } from './health';
 import { cancelRestReminder } from './native';
@@ -153,7 +153,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
   const [photosOpen, setPhotosOpen] = useState(false);
   // Upload queued progress photos now, and again when the device comes online or the app returns to the foreground.
   useEffect(() => watchPhotoQueue(), []);
-  // The fitness test that is open (pre, mid, post or practice); a test left mid-way resumes after a reload.
+  // The scheduled Physical Fitness Test that is open (pre, benchmark or post); a legacy in-progress test may resume after a reload.
   const [testKind, setTestKind] = useState<TestKind | null>(() => loadTestState(user.sub)?.kind ?? null);
   const { settings: st, loaded, sessions, heights, bodyWeights, hasSavedSettings, firstName } = data;
   useEffect(() => {
@@ -175,10 +175,6 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
       else setSetupMode('coach');
     } else if (setupMode === null && st.setupDone === false) setSetupMode('full');
   }, [loaded, setupMode, st.setupDone, st.setupStep, sessions.length, heights.length, bodyWeights.length, hasSavedSettings, firstName]);
-
-  useEffect(() => {
-    setVoice(data.settings.voiceURI);
-  }, [data.settings.voiceURI]);
 
   // Daily Program upkeep, and the Today screen once per calendar day on app open (Requirement 5.1, 5.5).
   const daily = useProgramDaily(data);
@@ -291,8 +287,15 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
       earnedBadges(data.sessions, data.heights, data.bodyWeights, data.settings.unit, now, data.settings.weeklyGoal),
       earnedBadges([...data.sessions, done], data.heights, data.bodyWeights, data.settings.unit, now, data.settings.weeklyGoal),
     );
-    const titles = gained.map((id) => BADGES.find((x) => x.id === id)?.title).filter((x): x is string => !!x);
-    if (data.settings.voice) speak([finishGreeting(data.firstName, week.count, week.goal), badgeLine(titles)].filter(Boolean).join(' '));
+    if (data.settings.voice) {
+      const completionCues = [
+        ...(a.mode === 'yoga' ? (['flow-complete'] as const) : a.intervals ? (['intervals-complete'] as const) : []),
+        'workout-saved',
+        ...(week.count >= week.goal ? (['weekly-goal-met'] as const) : []),
+      ] as const;
+      // Start after the workout screen unmounts so its cleanup cannot cancel the completion sequence.
+      setTimeout(() => void playSequence(completionCues), 0);
+    }
     if (data.settings.appleHealth) saveToHealth(done);
     setSummary({ session: done, before: data.sessions, newBadgeIds: gained });
     data.saveSession(done);
@@ -539,7 +542,7 @@ function SignedIn({ user, onSignedOut }: { user: User; onSignedOut: () => void }
       />
     );
   } else {
-    screen = <SettingsScreen data={data} onCoach={() => setCoachOpen(true)} onMyProgram={() => setTab('plan')} onCheckIn={() => setCheckInFor({ weekStart: mondayOf(todayLocal()), kind: 'weekly' })} onPhotos={() => setPhotosOpen(true)} onPracticeTest={() => setTestKind('practice')} onSignOut={() => signOut().finally(onSignedOut)} onDeleted={onSignedOut} />;
+    screen = <SettingsScreen data={data} onCoach={() => setCoachOpen(true)} onMyProgram={() => setTab('plan')} onCheckIn={() => setCheckInFor({ weekStart: mondayOf(todayLocal()), kind: 'weekly' })} onPhotos={() => setPhotosOpen(true)} onSignOut={() => signOut().finally(onSignedOut)} onDeleted={onSignedOut} />;
   }
 
   return (

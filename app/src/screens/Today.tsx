@@ -3,7 +3,8 @@ import { useMemo } from 'react';
 import { greeting } from '../coach/greeting';
 import { CheckInIcon, TRAINING_ICON, TestIcon, YogaIcon, type Icon as IconType } from '../components/Icons';
 import { caliPlanLabel, type CaliPlan } from '../engine/coach/caliPlan';
-import { itemName, PHASE_LABEL, TEST_KIND_LABEL } from '../engine/coach/myProgram';
+import { itemName, PHASE_LABEL } from '../engine/coach/myProgram';
+import { PHYSICAL_FITNESS_TEST, TEST_KIND_LABEL } from '../engine/coach/fitnessTestLabels';
 import { explainWeekTemplate } from '../engine/coach/templates';
 import type { TodayView } from '../engine/coach/today';
 import type { CheckInRecord, PlannedWorkout } from '../engine/coach/types';
@@ -46,7 +47,7 @@ export function Today({
   const { program, coachProfile } = data;
   const week = view.plan.week ?? (view.kind === 'test' ? view.test.week : null);
   const hello = greeting(data.firstName, new Date());
-  const weekLine = week && program ? (week.n === 0 ? `Starting test week · ${PHASE_LABEL[week.phase]}` : `Week ${week.n} · ${PHASE_LABEL[week.phase]}`) : '';
+  const weekLine = week && program ? (week.n === 0 ? `Pre-test · Physical Fitness Test · ${PHASE_LABEL[week.phase]}` : `Week ${week.n} · ${PHASE_LABEL[week.phase]}`) : '';
   const note = useMemo(() => (week ? week.explanation ?? (coachProfile ? explainWeekTemplate(week, coachProfile) : '') : ''), [week, coachProfile]);
 
   let Icon: IconType = YogaIcon;
@@ -56,10 +57,10 @@ export function Today({
   let start: { text: string; run: () => void } | null = null;
   if (view.kind === 'test') {
     Icon = TestIcon;
-    label = 'Fitness test today';
+    label = `${PHYSICAL_FITNESS_TEST} today`;
     title = TEST_KIND_LABEL[view.test.kind];
     sub = view.test.late ? `Scheduled ${fmtDayShort(view.test.date)}` : 'Push-ups, sit-ups and a 2-mile run';
-    start = { text: 'Start test', run: () => onTest(view.test.kind) };
+    start = { text: `Start ${PHYSICAL_FITNESS_TEST}`, run: () => onTest(view.test.kind) };
   } else if (view.kind === 'checkin') {
     Icon = CheckInIcon;
     label = 'Weekly check-in';

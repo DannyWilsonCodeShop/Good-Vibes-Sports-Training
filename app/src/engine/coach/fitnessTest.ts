@@ -13,10 +13,35 @@ export const REST_SEC = 600;
 export const RUN_MILES = 2;
 export const MAX_REPS = 300;
 
+/** A confirm value must stay distinct from blank and be a whole number from 0 through MAX_REPS. */
+export function validRepCount(value: string): boolean {
+  const text = value.trim();
+  if (!/^\d+$/.test(text)) return false;
+  const count = Number(text);
+  return Number.isSafeInteger(count) && count >= 0 && count <= MAX_REPS;
+}
+
+export const MAX_RUN_MINUTES = 99;
+export const MAX_RUN_SECONDS_FIELD = 59;
+/**
+ * Manual 2-mile time from two digit-only fields. Returns total seconds, or null unless both fields are whole
+ * numbers (minutes 0 to 99, seconds 0 to 59) and the total is above zero. Blank is never treated as zero.
+ */
+export function runEntrySeconds(minutes: string, seconds: string): number | null {
+  const m = minutes.trim();
+  const s = seconds.trim();
+  if (!/^\d{1,2}$/.test(m) || !/^\d{1,2}$/.test(s)) return null;
+  const mm = Number(m);
+  const ss = Number(s);
+  if (mm > MAX_RUN_MINUTES || ss > MAX_RUN_SECONDS_FIELD) return null;
+  const total = mm * 60 + ss;
+  return total > 0 ? total : null;
+}
+
 export type TestKind = FitnessTestRecord['kind'];
 export type TestScoring = { ageGroup: AgeGroup; sex: ScoreSex } | null;
 export type TestStep = 'intro' | 'pushups' | 'rest1' | 'situps' | 'rest2' | 'run' | 'results';
-/** ready = waiting for "Start"; getready = 10 s; active = 2:00 with the tap counter; confirm = check the count. */
+/** ready = waiting for "Start"; getready = 10 s; active = 2:00; confirm = enter the completed total. */
 export type EventPhase = 'ready' | 'getready' | 'active' | 'confirm';
 export type RunMode = 'choose' | 'gps' | 'manual';
 

@@ -71,7 +71,7 @@ const TYPE_NAMES: Record<PlanType, string> = {
   yoga: 'Yoga',
 };
 function label(it: PlannedWorkout): string {
-  if (it.kind === 'test') return 'Fitness test';
+  if (it.kind === 'test') return 'Physical Fitness Test';
   if (it.kind === 'checkin') return 'Check-in';
   return it.type ? TYPE_NAMES[it.type] : 'Workout';
 }
@@ -241,7 +241,7 @@ function placeTest(
   return noNewViolations(target, dropped) ? { week: dropped, displaced: { kind: 'dropped', workout: w } } : null;
 }
 
-const DUE_MSG = "Your fitness test is due; take it when you're ready.";
+const DUE_MSG = "Your Physical Fitness Test is due; take it when you're ready.";
 
 /**
  * A missed test is moved to the first legal day from today, else carried to the first legal day of the next Program
@@ -269,7 +269,7 @@ function moveTest(
     }
     return {
       week: r.week,
-      msgs: [`Moved ${label(test)} from ${from} to ${to}. Dropped ${label(x.workout)} on ${to} to make room for your fitness test.`],
+      msgs: [`Moved ${label(test)} from ${from} to ${to}. Dropped ${label(x.workout)} on ${to} to make room for your Physical Fitness Test.`],
     };
   }
 
@@ -294,8 +294,8 @@ function moveTest(
   const hardNear = (i: PlannedWorkout) => i.kind === 'workout' && !i.done && i.intensity === 'hard' && i.day === d + 1;
   const inWay = (i: PlannedWorkout) => i.kind === 'workout' && !i.done && i.day === d;
   for (const i of rest.items) {
-    if (inWay(i)) msgs.push(`Dropped ${label(i)} on ${DAY_NAMES[d]} to make room for your fitness test.`);
-    else if (hardNear(i)) msgs.push(`Dropped ${label(i)} on ${DAY_NAMES[i.day]} (too close to your fitness test).`);
+    if (inWay(i)) msgs.push(`Dropped ${label(i)} on ${DAY_NAMES[d]} to make room for your Physical Fitness Test.`);
+    else if (hardNear(i)) msgs.push(`Dropped ${label(i)} on ${DAY_NAMES[i.day]} (too close to your Physical Fitness Test).`);
   }
   const items = rest.items.filter((i) => !inWay(i) && !hardNear(i));
   const placed = { ...test, day: d as Weekday, moved: true };
@@ -303,7 +303,7 @@ function moveTest(
 }
 
 /**
- * Re-plan the missed workouts of the current week. Only the week that contains today changes. Missed fitness tests always move
+ * Re-plan the missed workouts of the current week. Only the week that contains today changes. Missed Physical Fitness Tests always move
  * (Requirement 6). With `profile.adjust` off, missed workouts stay as they are (the UI shows them as missed).
  */
 export function adjustProgram(
@@ -318,7 +318,7 @@ export function adjustProgram(
   const cur = weekFor(weeks, today);
   if (!cur) return none;
   const todayIdx = dayIndex(cur.weekStart, today);
-  // With adjusting off, only missed fitness tests move; workouts stay exactly as they are.
+  // With adjusting off, only missed Physical Fitness Tests move; workouts stay exactly as they are.
   let week = profile.adjust ? applySessions(cur, sessions) : cur;
   const nextOrig: ProgramWeek | undefined = weeks[weeks.indexOf(cur) + 1];
   let next = nextOrig;

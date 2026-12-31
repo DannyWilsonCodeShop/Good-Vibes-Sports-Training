@@ -82,8 +82,8 @@ describe('programProgress', () => {
   });
   it('labels the bar with the test dates, or the Program start', () => {
     const l = progressLabels(program, weeks);
-    expect(l.left).toMatch(/^Start test · /);
-    expect(l.right).toMatch(/^Finish test · /);
+    expect(l.left).toMatch(/^Pre-test · Physical Fitness Test · /);
+    expect(l.right).toMatch(/^Post-test · Physical Fitness Test · /);
     expect(l.left).toContain('Jan');
     const plain = progressLabels(program, [week([w('a', 1, 'run')])]);
     expect(plain.left).toMatch(/^Start · /);
@@ -183,7 +183,7 @@ describe('detail text', () => {
     expect(rowName(w('x', 0, 'jump'))).toBe('Plyometrics');
     expect(rowName(w('x', 0, 'hoops', 'open'))).toBe('Basketball');
     expect(rowName(w('x', 0, 'run', 'speed'))).toBe('Run');
-    expect(rowName(test('t', 0, 'post'))).toBe('Post-test');
+    expect(rowName(test('t', 0, 'post'))).toBe('Post-test · Physical Fitness Test');
     expect(rowName(checkin(0))).toBe('Check-in');
   });
   it('Strength: the plan day when known, with "up to"', () => {
@@ -206,7 +206,7 @@ describe('detail text', () => {
     expect(plannedDetail(w('r', 0, 'run', 'speed', 25), ctx())).toBe('Intervals · 25 min');
     expect(plannedDetail(w('r', 0, 'run', undefined, 30), ctx())).toBe('30 min');
     expect(plannedDetail(w('j', 0, 'jump', undefined, 35), ctx())).toBe('35 min');
-    expect(plannedDetail(test('t', 0, 'pre'), ctx())).toBe('Fitness test');
+    expect(plannedDetail(test('t', 0, 'pre'), ctx())).toBe('Physical Fitness Test');
     expect(plannedDetail(checkin(0), ctx())).toBe('Weigh-in and photos · 2 min');
   });
   it('shows a run result in the user\'s unit and other results in minutes', () => {

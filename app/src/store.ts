@@ -46,7 +46,7 @@ export interface Settings {
   appleHealth: boolean;
   /** Run distance unit (default follows lb -> mi, kg -> km). */
   runUnit?: 'mi' | 'km';
-  /** Coach voice (device voice identifier); undefined = default English voice. */
+  /** Legacy generated-voice identifier. Read for saved-data compatibility and otherwise ignored. */
   voiceURI?: string;
   /** Setup wizard finished. */
   setupDone?: boolean;

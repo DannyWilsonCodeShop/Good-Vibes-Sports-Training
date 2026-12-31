@@ -18,6 +18,8 @@ import {
   scoringFor,
   type TestAction,
   type TestState,
+  validRepCount,
+  runEntrySeconds,
 } from './fitnessTest';
 import type { FitnessTestRecord, PlannedWorkout, Program, ProgramWeek } from './types';
 
@@ -63,6 +65,33 @@ describe('event phases follow the wall clock', () => {
     const late = reduce(s, { type: 'tap' }, T0 + 200_000);
     expect(late.phase).toBe('confirm');
     expect(late.taps).toBe(1);
+  });
+});
+
+describe('manual 2-mile time entry', () => {
+  it('combines minutes and seconds and rejects blank, zero and out-of-range values', () => {
+    expect(runEntrySeconds('16', '15')).toBe(975);
+    expect(runEntrySeconds('0', '45')).toBe(45);
+    expect(runEntrySeconds('99', '59')).toBe(5999);
+    expect(runEntrySeconds('0', '0')).toBeNull();
+    expect(runEntrySeconds('15', '60')).toBeNull();
+    expect(runEntrySeconds('', '30')).toBeNull();
+    expect(runEntrySeconds('16', '')).toBeNull();
+    expect(runEntrySeconds('1a', '10')).toBeNull();
+    expect(runEntrySeconds('-1', '10')).toBeNull();
+    expect(runEntrySeconds('1.5', '10')).toBeNull();
+    expect(runEntrySeconds('100', '10')).toBeNull();
+  });
+});
+describe('end-of-event rep entry', () => {
+  it('accepts only whole integers from 0 through 300 and keeps blank invalid', () => {
+    expect(validRepCount('')).toBe(false);
+    expect(validRepCount('   ')).toBe(false);
+    expect(validRepCount('0')).toBe(true);
+    expect(validRepCount('300')).toBe(true);
+    expect(validRepCount('-1')).toBe(false);
+    expect(validRepCount('301')).toBe(false);
+    expect(validRepCount('1.5')).toBe(false);
   });
 });
 

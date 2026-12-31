@@ -2,11 +2,11 @@
   "pbtResults": {
     "2.2 Write property test for the Home card": {
       "status": "passed",
-      "lastRunTimestamp": 1798643573680
+      "lastRunTimestamp": 1798673386851
     },
     "3.2 Write property test for resuming setup": {
       "status": "passed",
-      "lastRunTimestamp": 1798643573905
+      "lastRunTimestamp": 1798673387126
     }
   },
   "executionHistory": {
@@ -165,6 +165,192 @@
         "executionId": "eb990f0d-397c-4abb-92ac-19521e8aa372",
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798644584399
+      }
+    ],
+    "5.1 Validate and convert Batch 1, add the typed 66-cue manifest, recorded audio player with flush, stop, ducking and next-cue preload, Settings preview, missing-file fallback and coverage/size/startup tests; keep production workouts on one generated voice and do not deploy": [
+      {
+        "executionId": "f2e7bb17-dd01-447a-b087-85d316e78e31",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798645676882
+      },
+      {
+        "executionId": "f2e7bb17-dd01-447a-b087-85d316e78e31",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798645690930
+      },
+      {
+        "executionId": "3061cf6e-a67a-42e6-867f-f3addc06469e",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798645720545
+      },
+      {
+        "executionId": "3061cf6e-a67a-42e6-867f-f3addc06469e",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798646616924
+      }
+    ],
+    "5. Recorded coach foundation": [
+      {
+        "executionId": "3061cf6e-a67a-42e6-867f-f3addc06469e",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798646617010
+      }
+    ],
+    "6.1 Validate and convert Batches 2 through 7; expand the manifest to 312 cues; add ordered cue sequences and map every Strength, Plyometrics, Calisthenics, Basketball, stretch, Yoga, run, interval and Fitness Test speech event; keep dynamic values visual; replace the voice picker with recorded coach On or Off; remove generated text-to-speech code, package and patch; set readiness true only at zero uncovered call sites; unit, coverage, size and browser tests": [
+      {
+        "executionId": "d907af28-09ff-4f37-a28e-dd199697dbe1",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798646784804
+      },
+      {
+        "executionId": "d907af28-09ff-4f37-a28e-dd199697dbe1",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798646800358
+      },
+      {
+        "executionId": "d907af28-09ff-4f37-a28e-dd199697dbe1",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798648266259
+      }
+    ],
+    "6.2 Typecheck, all tests, production build, iOS sync and Release build, browser checks, sync the Documents copy for physical-iPhone testing; do not deploy, commit or push": [
+      {
+        "executionId": "d907af28-09ff-4f37-a28e-dd199697dbe1",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798646784856
+      },
+      {
+        "executionId": "d907af28-09ff-4f37-a28e-dd199697dbe1",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798648275511
+      },
+      {
+        "executionId": "d907af28-09ff-4f37-a28e-dd199697dbe1",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798673721477
+      }
+    ],
+    "6. Complete recorded coach": [
+      {
+        "executionId": "d907af28-09ff-4f37-a28e-dd199697dbe1",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798673721578
+      }
+    ],
+    "7.1 Build an opaque 1024-pixel iPhone app icon from only the Starting Line words, no track, stacked for thumbnail readability on mint; compile the asset catalog, inspect simulator-size renders, sync the Documents Xcode copy and build Release; do not deploy, commit or push": [
+      {
+        "executionId": "af663328-6fbd-4e65-a382-4f985a843ade",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798674148530
+      },
+      {
+        "executionId": "af663328-6fbd-4e65-a382-4f985a843ade",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798674157350
+      }
+    ],
+    "7.1 Build an opaque 1024-pixel iPhone app icon from only the Starting Line words, no track, stacked for thumbnail readability on mint; compile the asset catalog and inspect thumbnail-size renders; do not deploy, commit or push": [
+      {
+        "executionId": "8008b447-59d6-4401-9215-7eb1924776ca",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798674250317
+      },
+      {
+        "executionId": "8008b447-59d6-4401-9215-7eb1924776ca",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798674256255
+      },
+      {
+        "executionId": "8008b447-59d6-4401-9215-7eb1924776ca",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798674612363
+      }
+    ],
+    "7.2 Add the locally bundled perspective race-track SVG behind the sign-in flow, with the wordmark and readable translucent card; browser checks for all auth states at both phone sizes, sync Documents and build iOS Release; do not deploy, commit or push": [
+      {
+        "executionId": "8008b447-59d6-4401-9215-7eb1924776ca",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798674250383
+      },
+      {
+        "executionId": "8008b447-59d6-4401-9215-7eb1924776ca",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798674620945
+      },
+      {
+        "executionId": "8008b447-59d6-4401-9215-7eb1924776ca",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798674933826
+      }
+    ],
+    "7. Wordmark app icon": [
+      {
+        "executionId": "8008b447-59d6-4401-9215-7eb1924776ca",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798674933874
+      }
+    ],
+    "8.1 Remove every Practice test entry point; use Physical Fitness Test with Pre-test before week 1, Post-test at the end and Benchmark at week 13 for 26-week Programs; keep legacy records readable; remove the Setup test-timing choice; change leave-out pills and summary to the six No labels; unit/property tests and browser checks; sync Documents but do not deploy, commit or push": [
+      {
+        "executionId": "e6266df9-63d8-4412-9b95-7b9cdbb2beb1",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798676678403
+      },
+      {
+        "executionId": "e6266df9-63d8-4412-9b95-7b9cdbb2beb1",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798676696008
+      },
+      {
+        "executionId": "1c67e582-86a1-4804-a0bd-4cc0643a5042",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798676900287
+      },
+      {
+        "executionId": "156124d1-d5d7-46e4-805e-69b62c762357",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798677014337
+      },
+      {
+        "executionId": "06676a0e-c8b5-45e4-b868-82de8a5fdb95",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798678481300
+      },
+      {
+        "executionId": "06676a0e-c8b5-45e4-b868-82de8a5fdb95",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798679564929
+      }
+    ],
+    "8. Physical Fitness Test and clearer exclusions": [
+      {
+        "executionId": "06676a0e-c8b5-45e4-b868-82de8a5fdb95",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798679565017
+      }
+    ],
+    "9.1 Repeatable Polly generation script (generative Matthew, en-US) from voice-scripts.json for all 312 cues, trim and loudness-match, convert to 48 kHz mono AAC M4A in the existing folders and names, update the build report and size checks, tests for script coverage and failure safety, rebuild, iOS sync and Release build; do not deploy, commit or push": [
+      {
+        "executionId": "f274ef8b-ec7d-40ea-b055-730800c1046d",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798684232581
+      },
+      {
+        "executionId": "f274ef8b-ec7d-40ea-b055-730800c1046d",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798684256028
+      },
+      {
+        "executionId": "f274ef8b-ec7d-40ea-b055-730800c1046d",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798684580499
+      }
+    ],
+    "9. One locked coach voice": [
+      {
+        "executionId": "f274ef8b-ec7d-40ea-b055-730800c1046d",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798684580545
       }
     ]
   }

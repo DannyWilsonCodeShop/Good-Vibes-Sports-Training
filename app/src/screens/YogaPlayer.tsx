@@ -9,8 +9,7 @@ import { endTimer, showTimer } from '../liveActivity';
 import { setKeepAwake, tapHaptic } from '../native';
 import type { AppData } from '../store';
 import { useCoach, useNow } from './Wizard';
-import { stopSpeaking } from '../coach/audio';
-import { yogaPosePhrase } from '../coach/phrases';
+import { yogaCues } from '../coach/cues';
 
 /** The side a two-sided step is on: the first hold is the right side, the second the left. */
 const SIDE_NAME = { 1: 'Right', 2: 'Left' } as const;
@@ -73,6 +72,7 @@ export function YogaPlayer({ data, session, onFinish, onLeave }: { data: AppData
     document.body.classList.add('no-scroll');
     return () => {
       setKeepAwake(false);
+      coach.stop();
       endTimer();
       document.body.classList.remove('no-scroll');
     };
@@ -101,16 +101,23 @@ export function YogaPlayer({ data, session, onFinish, onLeave }: { data: AppData
     };
     if (done) {
       finished.current = true;
-      coach.say('Flow complete.');
       onFinish();
       return;
     }
     if (phase === 'switch') {
       said.current.add(`start-${index}`); // the pose was already announced; the second hold does not repeat it
-      cue(`switch-${index}`, () => coach.say('Switch sides.'));
+      cue(`switch-${index}`, () => coach.cue('switch-sides'));
     } else {
       cue(`start-${index}`, () => {
-        coach.say(yogaPosePhrase(poseName, two ? SIDE_NAME[side] : null, phase === 'move' ? step.cue : undefined));
+        coach.sequence(
+          yogaCues(step.pose, {
+            phase,
+            sides: step.sides,
+            side,
+            includeMoveInstruction: index === 0,
+            closingOms: step.cue === 'Three closing Oms',
+          }),
+        );
       });
       if ((phase === 'hold1' || phase === 'hold2') && left <= 3 && left > 0) cue(`tick-${index}-${phase}-${left}`, () => coach.tone('tick'));
     }
@@ -120,7 +127,8 @@ export function YogaPlayer({ data, session, onFinish, onLeave }: { data: AppData
   const save = (next: typeof yoga) => data.setActive({ ...session, yoga: next });
   const togglePause = () => {
     tapHaptic();
-    if (!paused) stopSpeaking();
+    coach.stop();
+    coach.cue(paused ? 'resumed' : 'paused');
     save(paused ? resumeYoga(yoga, Date.now()) : pauseYoga(yoga, Date.now()));
   };
   const skip = () => {

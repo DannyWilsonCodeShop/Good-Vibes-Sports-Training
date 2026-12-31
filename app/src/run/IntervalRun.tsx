@@ -1,6 +1,7 @@
 import { BRAND_NAME } from '../brand';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { beep, speak, stopSpeaking, unlockAudio } from '../coach/audio';
+import { beep, unlockAudio } from '../coach/audio';
+import { intervalSegmentCue, intervalTransitionSequence } from '../coach/cues';
 import {
   completedSprints,
   cuesBetween,
@@ -19,7 +20,7 @@ import { fmtClock } from '../format';
 import { endTimer, showTimer } from '../liveActivity';
 import { cancelIntervalAlerts, scheduleIntervalAlerts, setKeepAwake, tapHaptic } from '../native';
 import { newId, type AppData } from '../store';
-import { useNow } from '../screens/Wizard';
+import { useCoach, useNow } from '../screens/Wizard';
 import { openLocationSettings, watchLocation, type GpsStatus } from './location';
 
 const LABEL: Record<SegmentKind, string> = { warmup: 'WARM UP', sprint: 'SPRINT', rest: 'REST', cooldown: 'COOL DOWN' };
@@ -93,6 +94,7 @@ export function IntervalRun({ data, session, onFinish, onDiscard }: { data: AppD
   const eff = elapsedSec(run, startMs, now) * 1000 + skipMs;
   const pos = positionAt(segs, eff);
   const paused = !!run.pausedAt;
+  const coach = useCoach(data, paused);
   const unit = run.unit;
   const sprintNo = pos.segment.index;
   const sayOn = data.settings.voice;
@@ -101,15 +103,32 @@ export function IntervalRun({ data, session, onFinish, onDiscard }: { data: AppD
   const settingsRef = useRef(data.settings);
   settingsRef.current = data.settings;
   const finishedRef = useRef(false);
+  const protectedTransitions = useRef(new Set<number>());
 
   function play(list: Cue[]) {
     const st = settingsRef.current;
-    for (const c of list) {
-      if (st.beeps) beep(c.beep);
+    for (const call of list) {
+      if (st.beeps) beep(call.beep);
     }
-    // Speak only the latest line so a late tick never queues several.
-    const line = list[list.length - 1];
-    if (line && st.voice) speak(line.say);
+    let protectedSequence: ReturnType<typeof intervalTransitionSequence> | null = null;
+    const standalone = [] as ReturnType<typeof intervalSegmentCue>[];
+    for (const call of list) {
+      if (call.type === 'count') {
+        if (call.say === '3' && (segs[call.segment]?.kind === 'sprint' || segs[call.segment]?.kind === 'rest')) {
+          const nextIndex = call.segment + 1;
+          const next = segs[nextIndex];
+          if (next) {
+            protectedTransitions.current.add(nextIndex);
+            protectedSequence = intervalTransitionSequence(next.kind);
+          }
+        }
+        continue;
+      }
+      if (protectedTransitions.current.delete(call.segment)) continue;
+      standalone.push(intervalSegmentCue(segs[call.segment].kind));
+    }
+    if (protectedSequence) coach.sequence(protectedSequence);
+    else if (standalone.length) coach.sequence(standalone);
   }
   function update(patch: Partial<Session>) {
     const next = { ...sessionRef.current, ...patch };
@@ -139,7 +158,7 @@ export function IntervalRun({ data, session, onFinish, onDiscard }: { data: AppD
       closed = true;
       stop();
       setKeepAwake(false);
-      stopSpeaking();
+      coach.stop();
       endTimer();
       cancelIntervalAlerts();
       document.body.classList.remove('no-scroll');
@@ -162,7 +181,6 @@ export function IntervalRun({ data, session, onFinish, onDiscard }: { data: AppD
     if (pos.done) {
       finishedRef.current = true;
       if (settingsRef.current.beeps) beep('done');
-      if (settingsRef.current.voice) speak('Intervals complete.');
       onFinish();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -208,11 +226,15 @@ export function IntervalRun({ data, session, onFinish, onDiscard }: { data: AppD
     tapHaptic();
     const r = sessionRef.current.runData ?? newRun('mi');
     update({ runData: r.pausedAt ? resume(r, Date.now()) : pause(r, Date.now()) });
-    if (settingsRef.current.voice) speak(r.pausedAt ? 'Resumed.' : 'Paused.');
+    coach.stop();
+    protectedTransitions.current.clear();
+    coach.cue(r.pausedAt ? 'resumed' : 'paused');
   }
   function skipPart() {
     unlockAudio();
     tapHaptic();
+    coach.stop();
+    protectedTransitions.current.clear();
     const s = sessionRef.current;
     const r = s.runData ?? newRun('mi');
     const cur = elapsedSec(r, Date.parse(s.startedAt), Date.now()) * 1000 + (s.intervals?.skipMs ?? 0);
@@ -224,8 +246,10 @@ export function IntervalRun({ data, session, onFinish, onDiscard }: { data: AppD
   }
   function toggleSound() {
     const on = !soundOn;
-    if (!on) stopSpeaking();
-    else unlockAudio();
+    if (!on) {
+      coach.stop();
+      protectedTransitions.current.clear();
+    } else unlockAudio();
     data.setSettings({ ...data.settings, voice: on, beeps: on });
   }
 

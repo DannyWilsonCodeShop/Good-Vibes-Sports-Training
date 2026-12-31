@@ -11,7 +11,7 @@ describe('Setup welcome copy (Requirement 4.2)', () => {
     expect(WELCOME_KEPT_LINE).toBe('Your saved settings are kept.');
   });
   it('has the four steps, the sub line, the privacy line and one button label', () => {
-    expect(WELCOME_STEPS).toEqual(['Answer 8 quick questions', 'Get a 3 or 6 month plan', 'Take a short fitness test', 'Open the app, press Start']);
+    expect(WELCOME_STEPS).toEqual(['Answer 8 quick questions', 'Get a 3 or 6 month plan', 'Take a short Physical Fitness Test', 'Open the app, press Start']);
     expect(WELCOME_SUB).toBe('About 3 minutes. Skip anything.');
     expect(WELCOME_PRIVACY_LINE).toBe('Your answers and photos stay private.');
     expect(WELCOME_BUTTON).toBe('Get started');

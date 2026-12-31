@@ -133,7 +133,7 @@ describe('test placement', () => {
     expect(program.firstWeekStart).toBe('2025-03-17');
   });
 
-  it('mid-test only for 26 weeks, in week 13 on the first available day, with no violations', () => {
+  it('benchmark is only for 26 weeks, in week 13 on the first available day, with no violations', () => {
     const p26 = buildProgram(full(5, { goals: ['sport'] }), [], '2025-03-10', 26, 'week1', 'p');
     const withMid = p26.weeks.filter((w) => tests(w).some((t) => t.variant === 'mid'));
     expect(withMid.map((w) => w.n)).toEqual([13]);

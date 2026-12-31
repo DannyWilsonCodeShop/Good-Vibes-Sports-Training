@@ -37,7 +37,7 @@ The planning rules, the workouts, the saved data and the AWS services stay as th
 #### Acceptance Criteria
 
 1. THE App SHALL use the Logo in the header of Home, on the sign-in screen and on the Setup welcome screen, sized so the wordmark stays readable on a 375-point-wide screen.
-2. THE iPhone app icon, the web icons (favicon, touch icon, 192 and 512 pixel icons) and the iPhone splash screen SHALL use the Track_Mark on a white or mint background, with no transparent pixels in the iPhone app icon.
+2. THE iPhone app icon SHALL use only the words STARTING LINE from the Logo, with no Track_Mark, arranged for readability at thumbnail size on a mint background with no transparent pixels. THE web icons and iPhone splash screen MAY keep the Track_Mark.
 3. THE App SHALL use the Fresh_Palette on every screen, including the workout, run, yoga, fitness test, check-in, progress and settings screens, by changing the theme colors in one place.
 4. THE coral accent SHALL be used only for shapes (rings, bullets, the start line), and text SHALL meet a contrast of at least 4.5 to 1 against its background, except large bold text of 18 points or more, which SHALL meet at least 3 to 1.
 5. THE `.tsx` files SHALL contain no hex colors; colors SHALL come from the theme.
@@ -95,3 +95,100 @@ The planning rules, the workouts, the saved data and the AWS services stay as th
 1. THE Planner rules, the workouts, the scoring, the reminders, the sync and the saved data formats SHALL NOT change.
 2. EXISTING users SHALL keep their Program, history, settings and sign-in after the update, with no new sign-in and no new permission prompts.
 3. ALL existing tests SHALL keep passing, updated only where they check names, colors or removed Home and Coach elements.
+
+### Requirement 6: Recorded coach voice
+
+**User Story:** As a user, I want a natural recorded coach instead of generated speech, so that workout guidance sounds human and consistent.
+
+#### Acceptance Criteria
+
+1. THE App SHALL play locally bundled recorded cues by stable cue id, using one consistent voice, and SHALL NOT assemble recorded and generated voices within one workout.
+2. THE source WAV masters SHALL stay outside the shipped App; THE build pipeline SHALL validate names and format, then create mono AAC M4A assets at 48 kHz and about 64 kbps.
+3. THE App SHALL load only the current cue and preload the next cue; it SHALL NOT load the full voice library at startup.
+4. A new cue SHALL stop the previous cue, Pause SHALL stop playback, and Resume SHALL not replay a cue that already finished.
+5. IF a recorded file is missing or cannot play, THE workout SHALL continue with the visual instruction and beep and SHALL NOT fall back to a different generated voice.
+6. Settings SHALL have a Recorded coach preview for the installed Batch 1 cues. The current generated coach SHALL remain the production workout voice until all required batches are installed and coverage tests pass.
+7. A manifest and automated tests SHALL verify every expected filename, detect duplicate cue ids, and report every spoken call site that has no recorded cue mapping.
+8. THE Batch 1 preview SHALL add no more than 2 MB to the production assets and SHALL not add a measurable Home or Setup startup request.
+9. THE App SHALL NOT deploy the recorded coach as the workout default until all seven batches have been supplied, converted, tested on an iPhone and approved.
+
+### Requirement 7: Complete recorded coach
+
+**User Story:** As a user, I want every workout cue to use the same recorded coach, so that no generated or second voice appears.
+
+#### Acceptance Criteria
+
+1. THE build pipeline SHALL validate and import all seven supplied archives, exactly 312 unique WAV files, and SHALL convert them to app-ready M4A files without shipping the WAV or ZIP files.
+2. THE App SHALL replace every generated speech call site in Strength, Plyometrics, Calisthenics, Basketball, Yoga, runs, intervals, stretches and the Fitness_Test with recorded cue ids or recorded cue sequences.
+3. THE App SHALL use visual text for changing values that were intentionally not recorded (personal names, weights, pace, distance, results, badge names and weekly totals), and SHALL NOT generate speech for them.
+4. A cue sequence SHALL play in order, use one voice, stop immediately when a newer cue starts or the user pauses, and preload at most the next cue.
+5. THE existing voice On or Off setting SHALL control the recorded coach. Settings SHALL remove the generated-voice picker and SHALL keep the beep setting. Existing saved voice settings SHALL migrate without losing the On or Off choice.
+6. THE text-to-speech runtime, package, native registration and patch SHALL be removed when no production call site uses it. Internal storage values MAY remain for compatibility but SHALL be ignored.
+7. RECORDED_COACH_READY SHALL become true only when automated coverage finds zero production generated-speech call sites and every referenced cue file exists.
+8. THE complete compressed voice library SHALL be no more than 10 MiB and SHALL make zero audio requests before a workout, preview or other explicit voice action.
+9. IF any cue fails to play, THE workout SHALL continue with its visual text and beep and SHALL NOT switch to generated speech.
+10. THE complete recorded coach SHALL be synced to the Documents iOS copy and built for a physical-iPhone test, but SHALL NOT be deployed to AWS or pushed until the owner approves the voice, pause, background audio and music ducking behavior on the phone.
+
+### Requirement 8: Race-track sign-in background
+
+**User Story:** As a user opening Starting Line, I want the sign-in page to feel like it sits on a running track, so that the first screen expresses the brand.
+
+#### Acceptance Criteria
+
+1. THE sign-in page SHALL use a full-screen perspective running track as a decorative background: navy track, mint lane lines and a coral starting line, wide at the bottom and narrowing toward the top.
+2. THE Starting Line wordmark SHALL appear above a white or lightly translucent sign-in card, and THE Track_Mark SHALL NOT be repeated as a separate logo on that page.
+3. THE sign-in card, labels, inputs, errors and buttons SHALL meet the existing contrast rules and remain readable over the track.
+4. THE background SHALL be a locally bundled SVG, marked decorative for accessibility, with no animation and no network dependency.
+5. THE complete page SHALL fit without scrolling or horizontal overflow at 390x844 and 375x667, including the keyboard-closed Sign in, Create account and confirmation states.
+6. THE track background SHALL NOT appear behind authenticated Home or workout screens.
+
+### Requirement 9: Physical Fitness Tests only
+
+**User Story:** As a user, I want tests to match the Program milestones, so that every test has a clear purpose.
+
+#### Acceptance Criteria
+
+1. THE App SHALL call the flow a Physical Fitness Test, with a Pre-test before the Program begins, a Post-test at the end, and a Benchmark test at the halfway point of a 26-week Program.
+2. THE App SHALL NOT offer or create a Practice test anywhere in Settings, My plan, Home or the test flow.
+3. FOR every new Program, THE Pre-test SHALL be scheduled before week 1; THE Setup SHALL not offer an in-week-1 choice.
+4. A 12-week Program SHALL contain a Pre-test and Post-test only. A 26-week Program SHALL also contain one Benchmark test in week 13.
+5. User-facing text SHALL say Pre-test, Benchmark test and Post-test. The internal legacy mid identifier MAY remain for saved-data compatibility.
+6. Existing saved Practice test records MAY remain readable in history and export for compatibility, but SHALL be labeled Physical Fitness Test and SHALL not create an entry point for another one.
+7. DURING the two-minute Push-up and Sit-up events, THE App SHALL show the timer and countdown without a tap counter or Undo control. WHEN each event ends, THE App SHALL ask How many reps did you complete, accept a number from 0 to 300, and save that confirmed number for scoring.
+8. EVERY large Physical Fitness Test clock (the 10:00 rest, the 2:00 events, the get-ready countdown and the 2-mile run clock up to 59:59) SHALL fit inside the screen width with no clipping or horizontal scrolling at 390x844 and 375x667.
+9. WHEN the user enters a 2-mile run time by hand, THE App SHALL show two number-pad fields, minutes and seconds, with a fixed colon between them, so no colon has to be typed. Minutes SHALL accept 0 to 99 and seconds 0 to 59; the time SHALL save only when both fields hold whole numbers in range and the total is above zero.
+
+### Requirement 10: Clear leave-out choices
+
+**User Story:** As a user setting up a plan, I want each leave-out choice to describe the result, so that I know exactly what I am removing.
+
+#### Acceptance Criteria
+
+1. UNDER Anything to leave out, THE six pills SHALL read: No lifting, No Plyometrics, No Calisthenics, No Yoga, No Basketball and No running.
+2. THE stored PlanType ids and Planner behavior SHALL stay unchanged.
+3. THE ready summary SHALL use the same No wording for selected exclusions.
+
+### Requirement 11: Complete countdown playback
+
+**User Story:** As a user following a timed event, I want to hear every countdown number and the Go cue without clipping, so that the spoken timing is clear.
+
+#### Acceptance Criteria
+
+1. EVERY spoken countdown SHALL play as one protected ordered sequence: 3, 2, 1, Go for workout starts and intervals; 10 through 1 followed by Stop for timed Physical Fitness Test events.
+2. A later cue in the same protected sequence SHALL wait for the prior recording to finish and SHALL NOT flush or cut it off.
+3. An unrelated new instruction, Pause, Stop or leaving the screen SHALL still cancel the complete protected sequence immediately.
+4. The visual wall-clock timer SHALL remain authoritative; audio MAY finish slightly after the visual transition but SHALL not replay stale cues.
+5. Tests SHALL use real source cue durations or mocked ended events to prove that number 1 finishes before Go and that no cue is clipped.
+
+### Requirement 12: One locked coach voice
+
+**User Story:** As a user, I want the coach to be the same voice in every cue, so that a workout never switches speakers.
+
+#### Acceptance Criteria
+
+1. ALL 312 recorded cues SHALL be generated with Amazon Polly, generative engine, voice Matthew, US English, from the scripts in the voice-scripts.json file in this spec folder, keeping every existing cue id and file name.
+2. THE generation script SHALL be repeatable, SHALL run with the owner AWS profile, and SHALL write only to the app audio folders and the build report; it SHALL fail without replacing any file when a cue cannot be generated.
+3. THE generated files SHALL be converted to the same 48 kHz mono AAC M4A format, trimmed to at most 0.15 seconds of leading and 0.25 seconds of trailing silence, and loudness-matched across cues.
+4. THE complete library SHALL stay at or below 10 MiB, and every manifest cue SHALL have a file.
+5. THE previous mixed-voice source archives SHALL NOT be used for the app library any longer and SHALL NOT be shipped.
+6. A new cue added later SHALL be generated by adding its script to the scripts file and running the same script, with no other manual steps.

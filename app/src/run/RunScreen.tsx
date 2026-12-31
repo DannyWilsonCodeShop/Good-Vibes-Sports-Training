@@ -1,19 +1,17 @@
 import { BRAND_NAME } from '../brand';
 import { useEffect, useRef, useState } from 'react';
-import { beep, speak, stopSpeaking, unlockAudio } from '../coach/audio';
-import { spokenDuration } from '../coach/phrases';
+import { beep, unlockAudio } from '../coach/audio';
+import { runCue } from '../coach/cues';
 import { ExerciseArt } from '../components/ExerciseArt';
-import { addFix, currentPaceSec, distanceIn, elapsedSec, fmtPace, newRun, pause, paceSec, resume, type DistUnit } from '../engine/run';
+import { addFix, currentPaceSec, distanceIn, elapsedSec, fmtPace, newRun, pause, paceSec, resume } from '../engine/run';
 import type { Session } from '../engine/types';
 import { fmtClock } from '../format';
 import { endTimer, showTimer } from '../liveActivity';
 import { setKeepAwake, tapHaptic } from '../native';
 import type { AppData } from '../store';
-import { useNow } from '../screens/Wizard';
+import { useCoach, useNow } from '../screens/Wizard';
 import { openLocationSettings, watchLocation, type GpsStatus } from './location';
 import { RunRoute } from './RunRoute';
-
-const unitWord = (u: DistUnit, n = 1) => (u === 'mi' ? (n === 1 ? 'mile' : 'miles') : n === 1 ? 'kilometer' : 'kilometers');
 
 export function RunScreen({ data, session, onFinish, onDiscard }: { data: AppData; session: Session; onFinish: () => void; onDiscard: () => void }) {
   const now = useNow(500);
@@ -26,7 +24,7 @@ export function RunScreen({ data, session, onFinish, onDiscard }: { data: AppDat
   const startMs = Date.parse(session.startedAt);
   const sec = elapsedSec(run, startMs, now);
   const unit = run.unit;
-  const say = (t: string) => data.settings.voice && speak(t);
+  const coach = useCoach(data);
   const soundOn = data.settings.voice || data.settings.beeps;
 
   useEffect(() => {
@@ -35,7 +33,7 @@ export function RunScreen({ data, session, onFinish, onDiscard }: { data: AppDat
     const resumed = (sessionRef.current.runData?.points.length ?? 0) > 0;
     if (!announced.current) {
       announced.current = true;
-      say(resumed ? 'Resuming your run.' : 'Run started. Finding GPS.');
+      coach.cue(runCue(resumed ? 'reopened' : 'started'));
     }
     let stop = () => {};
     let closed = false;
@@ -48,10 +46,9 @@ export function RunScreen({ data, session, onFinish, onDiscard }: { data: AppDat
         const next = { ...s, runData: res.run };
         sessionRef.current = next;
         data.setActive(next);
-        for (const split of res.newSplits) {
-          const n = next.runData!.splits.length;
+        if (res.newSplits.length) {
           if (data.settings.beeps) beep('done');
-          say(`${unitWord(unit)} ${n}. ${spokenDuration(split)}. Average pace ${spokenDuration(paceSec(next.runData!.distanceM, elapsedSec(next.runData!, Date.parse(s.startedAt), fix.t), unit) ?? 0)} per ${unitWord(unit)}.`);
+          coach.sequence(res.newSplits.map(() => runCue(unit === 'mi' ? 'mile' : 'kilometer')));
         }
       },
       setGps,
@@ -64,7 +61,7 @@ export function RunScreen({ data, session, onFinish, onDiscard }: { data: AppDat
       closed = true;
       stop();
       setKeepAwake(false);
-      stopSpeaking();
+      coach.stop();
       endTimer();
       document.body.classList.remove('no-scroll');
     };
@@ -92,12 +89,13 @@ export function RunScreen({ data, session, onFinish, onDiscard }: { data: AppDat
     const t = Date.now();
     const next = { ...session, runData: run.pausedAt ? resume(run, t) : pause(run, t) };
     data.setActive(next);
-    say(run.pausedAt ? 'Resumed.' : 'Paused.');
+    coach.stop();
+    coach.cue(runCue(run.pausedAt ? 'resumed' : 'paused'));
   }
 
   function toggleSound() {
     const on = !soundOn;
-    if (!on) stopSpeaking();
+    if (!on) coach.stop();
     else unlockAudio();
     data.setSettings({ ...data.settings, voice: on, beeps: on });
   }

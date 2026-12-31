@@ -153,12 +153,12 @@ export const EQUIPMENT: { id: 'gym' | 'body' | 'court' | 'route' | 'mat'; label:
   { id: 'mat', label: 'Yoga mat' },
 ];
 export const AVOID_TYPES: { id: PlanType; label: string }[] = [
-  { id: 'strength', label: 'Strength' },
-  { id: 'jump', label: 'Plyometrics' },
-  { id: 'calisthenics', label: 'Calisthenics' },
-  { id: 'yoga', label: 'Yoga' },
-  { id: 'hoops', label: 'Basketball' },
-  { id: 'run', label: 'Run' },
+  { id: 'strength', label: 'No lifting' },
+  { id: 'jump', label: 'No Plyometrics' },
+  { id: 'calisthenics', label: 'No Calisthenics' },
+  { id: 'yoga', label: 'No Yoga' },
+  { id: 'hoops', label: 'No Basketball' },
+  { id: 'run', label: 'No running' },
 ];
 /** Saved `dumbbells` counts as the one lifting choice (gym). */
 export function equipmentOn(p: CoachProfile, id: (typeof EQUIPMENT)[number]['id']): boolean {
@@ -175,7 +175,6 @@ export interface PlanInput {
   history: Session[];
   startDate: string;
   months: 3 | 6;
-  testChoice: 'before' | 'week1';
   id: string;
   /** ISO time stamped on the saved answers. */
   now: string;
@@ -185,7 +184,7 @@ export const weeksFor = (months: 3 | 6): 12 | 26 => (months === 3 ? 12 : 26);
 export function buildSetupPlan(i: PlanInput): { profile: CoachProfile; program: Program; weeks: ProgramWeek[]; template: string } {
   const profile: CoachProfile = { ...i.profile, perWeek: i.perWeek, updatedAt: i.now };
   delete profile.step;
-  const built = buildProgram(profile, i.history, i.startDate, weeksFor(i.months), i.testChoice, i.id);
+  const built = buildProgram(profile, i.history, i.startDate, weeksFor(i.months), 'before', i.id);
   const template = explainProgramTemplate(built.program, built.weeks, profile);
   return { profile, program: { ...built.program, explanation: template }, weeks: built.weeks, template };
 }
@@ -232,7 +231,6 @@ export interface ReadyInput {
   startDate: string;
   startChoice: StartChoice;
   months: 3 | 6;
-  testChoice: 'before' | 'week1';
 }
 const PHASE_GROUP: Record<ProgramWeek['phase'], PhaseSpan['id']> = { foundation: 'foundation', build: 'build', peak: 'peak', taper: 'peak', test: 'peak' };
 const PHASE_NAME: Record<PhaseSpan['id'], string> = { foundation: 'Foundation', build: 'Build', peak: 'Peak and test' };
@@ -255,7 +253,7 @@ export function firstUp(weeks: ProgramWeek[]): { title: string; detail: string }
     const it = w.items.filter((x) => x.kind !== 'checkin').sort((a, b) => a.day - b.day || KIND_RANK[a.kind] - KIND_RANK[b.kind])[0];
     if (!it) continue;
     const day = DAY_LABELS[it.day];
-    if (it.kind === 'test') return { title: `Fitness test · ${day}`, detail: 'Push-ups, sit-ups, 2-mile run' };
+    if (it.kind === 'test') return { title: `Pre-test · Physical Fitness Test`, detail: `${day} · Push-ups, sit-ups, 2-mile run` };
     return { title: `${itemName(it)} · ${day}`, detail: `Up to ${it.minutes} min` };
   }
   return null;
@@ -268,6 +266,7 @@ export function readySummary(i: ReadyInput): ReadySummary {
   const days = p.days.length === 7 ? 'any day' : dayText(p.days);
   const gear = EQUIPMENT.filter((e) => equipmentOn(p, e.id)).map((e) => e.label.toLowerCase()).join(', ') || 'none';
   const goals = (i.goals.length ? i.goals : p.goals).map((g) => GOAL_LABELS[g]).join(', ');
+  const avoid = AVOID_TYPES.filter((choice) => p.avoid.includes(choice.id)).map((choice) => choice.label).join(', ');
   const rows: AnswerRow[] = [
     { id: 'about', label: 'You', value: [i.firstName.trim(), i.unit, i.weightText.trim() ? `${i.weightText.trim()} ${i.unit}` : ''].filter(Boolean).join(' · '), to: 'about', short: false },
     { id: 'goals', label: 'Goals', value: goals, to: 'goals', short: true },
@@ -275,8 +274,8 @@ export function readySummary(i: ReadyInput): ReadySummary {
     { id: 'week', label: 'Your week', value: `${dayText(p.days)} · ${habit ? HABIT_SUMMARY : `up to ${p.minutes} min`}`, to: 'week', short: true },
     { id: 'reminders', label: 'Reminders', value: i.reminders, to: 'week', short: false },
     { id: 'gear', label: 'Gear', value: gear, to: 'gear', short: false },
-    { id: 'sport', label: 'Basketball', value: `${sportWords(p.sport)}${p.avoid.length ? ` · leave out ${p.avoid.join(', ')}` : ''}`, to: 'sport', short: false },
-    { id: 'plan', label: 'Your plan', value: `${i.months} months · starts ${startText(i.startChoice, i.startDate)} · test ${i.testChoice === 'before' ? 'before week 1' : 'in week 1'}`, to: 'plan', short: true },
+    { id: 'sport', label: 'Basketball', value: `${sportWords(p.sport)}${avoid ? ` · ${avoid}` : ''}`, to: 'sport', short: false },
+    { id: 'plan', label: 'Your plan', value: `${i.months} months · starts ${startText(i.startChoice, i.startDate)} · Pre-test before week 1`, to: 'plan', short: true },
     { id: 'missed', label: 'Missed', value: p.adjust ? 'Move it to another day' : 'Leave it as missed', to: 'plan', short: false },
     { id: 'scoring', label: 'Scoring', value: p.scoring ? `${p.scoring.ageGroup} · ${p.scoring.sex === 'male' ? 'Male' : 'Female'}` : 'Skipped', to: 'scoring', short: false },
   ];

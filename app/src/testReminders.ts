@@ -6,16 +6,16 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import type { TestReminder } from './engine/coach/due';
 import { isNative } from './native';
 
+import { TEST_KIND_LABEL } from './engine/coach/fitnessTestLabels';
 import { TEST_REMINDER_RANGE } from './notificationIds';
 const FIRST_ID = TEST_REMINDER_RANGE.first;
 const MAX = TEST_REMINDER_RANGE.count;
-const KIND_WORD = { pre: 'pre-test', mid: 'mid-test', post: 'post-test' } as const;
 
 export function reminderText(r: TestReminder): { title: string; body: string } {
-  const word = KIND_WORD[r.kind];
+  const label = TEST_KIND_LABEL[r.kind];
   return r.when === 'eve'
-    ? { title: 'Fitness test tomorrow', body: `Your ${word} is scheduled for tomorrow: push-ups, sit-ups and a 2-mile run.` }
-    : { title: 'Fitness test today', body: `Your ${word} is scheduled for today: push-ups, sit-ups and a 2-mile run.` };
+    ? { title: 'Physical Fitness Test tomorrow', body: `${label} is scheduled for tomorrow: push-ups, sit-ups and a 2-mile run.` }
+    : { title: 'Physical Fitness Test today', body: `${label} is scheduled for today: push-ups, sit-ups and a 2-mile run.` };
 }
 
 export async function scheduleTestReminders(reminders: TestReminder[]): Promise<void> {

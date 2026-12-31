@@ -82,7 +82,7 @@ const FOCUS: Record<Phase, string> = {
   build: 'Add strength days and one faster run.',
   peak: 'Lean into your goals.',
   taper: 'A lighter week before your test.',
-  test: 'Test week: compare with your start.',
+  test: 'Physical Fitness Test week: compare with your start.',
 };
 const PEAK_CLAUSE: Record<string, string> = {
   strength: 'Strength comes first.',
@@ -236,7 +236,7 @@ export function buildProgram(
         n: 0,
         weekStart: ws,
         phase: 'foundation',
-        focus: 'Take your starting test.',
+        focus: 'Take your Pre-test · Physical Fitness Test.',
         items: fixedFor(0),
         notes: [],
       });

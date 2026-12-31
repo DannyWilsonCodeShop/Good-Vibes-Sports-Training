@@ -6,6 +6,7 @@ import type { BodyWeight, JumpHeight, Session } from './types';
 import { formatRun } from './testScore';
 import { groupLabel } from '../data/calisthenics';
 import type { CheckInRecord, FitnessTestRecord } from './coach/types';
+import { PHYSICAL_FITNESS_TEST, TEST_KIND_LABEL } from './coach/fitnessTestLabels';
 import { breakMs, playMs } from './openplay';
 import { GOALS } from './weightEngine';
 
@@ -69,8 +70,6 @@ const VALUE_TYPE: Record<string, string> = {
   count: 'makes',
   check: 'done',
 };
-
-const TEST_LABEL = { pre: 'Pre-test', mid: 'Mid-test', post: 'Post-test', practice: 'Practice test' } as const;
 
 export function recordsCsv(
   sessions: Session[],
@@ -160,7 +159,7 @@ export function recordsCsv(
     const p = t.points;
     rows.push(
       [
-        t.date, '', 'Fitness test', TEST_LABEL[t.kind], '', '', '', '', '', '', p ? p.total : '', p ? 'points' : '', '', '', '', '', '', 'done',
+        t.date, '', PHYSICAL_FITNESS_TEST, TEST_KIND_LABEL[t.kind], '', '', '', '', '', '', p ? p.total : '', p ? 'points' : '', '', '', '', '', '', 'done',
         '', '', '', '',
         t.kind,
         t.raw.pushups ?? '',

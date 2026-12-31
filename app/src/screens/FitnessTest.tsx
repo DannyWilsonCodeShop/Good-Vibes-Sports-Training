@@ -1,8 +1,11 @@
 import { BRAND_NAME } from '../brand';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { beep, speak, stopSpeaking, unlockAudio, type BeepKind } from '../coach/audio';
+import { beep, unlockAudio, type BeepKind } from '../coach/audio';
+import { FITNESS_EVENT_COUNTDOWN_SEQUENCE, fitnessCallCue, fitnessCue, START_COUNTDOWN_SEQUENCE } from '../coach/cues';
+import { playCue, playSequence, stopRecordedCoach } from '../coach/recordedAudio';
+import type { CueId } from '../coach/voiceManifest';
 import { InfoButton, InfoSheet, type InfoSection } from '../components/InfoSheet';
-import { formatRun, parseRun, scoreTest } from '../engine/testScore';
+import { formatRun, scoreTest } from '../engine/testScore';
 import { markTestDone } from '../engine/coach/adapt';
 import {
   advance,
@@ -10,6 +13,7 @@ import {
   callsFor,
   gpsRunSeconds,
   loadTestState,
+  MAX_REPS,
   newTestState,
   phaseRemaining,
   reduce,
@@ -20,17 +24,18 @@ import {
   type TestAction,
   type TestKind,
   type TestState,
+  runEntrySeconds,
+  validRepCount,
 } from '../engine/coach/fitnessTest';
 import type { FitnessTestRecord } from '../engine/coach/types';
+import { PHYSICAL_FITNESS_TEST, TEST_KIND_LABEL } from '../engine/coach/fitnessTestLabels';
 import { addFix, distanceIn } from '../engine/run';
 import { fmtClock, todayLocal } from '../format';
 import { endTimer, showTimer } from '../liveActivity';
-import { cancelRestReminder, scheduleRestReminder, setKeepAwake, tapHaptic } from '../native';
+import { cancelRestReminder, scheduleRestReminder, setKeepAwake } from '../native';
 import { openLocationSettings, watchLocation, type GpsStatus } from '../run/location';
 import { newId, type AppData } from '../store';
 import './fitnessTest.css';
-
-const KIND_TITLE: Record<TestKind, string> = { pre: 'Pre-test', mid: 'Mid-test', post: 'Post-test', practice: 'Practice test' };
 
 const PUSHUP_INFO: InfoSection[] = [
   { heading: 'Start position', body: 'Front-leaning rest: hands where they are comfortable, feet together or up to 12 inches apart, body in a generally straight line from shoulders to ankles. Feet are not braced.' },
@@ -61,7 +66,7 @@ const PUSHUP_INFO: InfoSection[] = [
       'In the manual, if the first 10 are not done correctly you go to your knees and retest. After 10 counted reps there are no restarts.',
     ],
   },
-  { heading: `In ${BRAND_NAME}`, body: 'You get 2 minutes. Tap once for each correct rep and use Undo if a rep does not count. You can correct the total at the end.' },
+  { heading: `In ${BRAND_NAME}`, body: 'You get 2 minutes. Count your completed reps. Enter the total when time ends.' },
 ];
 
 const SITUP_INFO: InfoSection[] = [
@@ -98,7 +103,7 @@ const SITUP_INFO: InfoSection[] = [
       'In the manual, if the first 10 are not done correctly you retest. After 10 counted reps there are no restarts.',
     ],
   },
-  { heading: `In ${BRAND_NAME}`, body: 'You get 2 minutes. Tap once for each correct rep and use Undo if a rep does not count. You can correct the total at the end.' },
+  { heading: `In ${BRAND_NAME}`, body: 'You get 2 minutes. Count your completed reps. Enter the total when time ends.' },
 ];
 
 const RUN_INFO: InfoSection[] = [
@@ -146,15 +151,20 @@ export function FitnessTest({ data, kind, onDone, onExit }: { data: AppData; kin
   const [info, setInfo] = useState<'pushups' | 'situps' | 'run' | null>(null);
   const [confirmExit, setConfirmExit] = useState(false);
   const [gps, setGps] = useState<GpsStatus>('starting');
-  const [count, setCount] = useState<string>('0');
+  const [count, setCount] = useState('');
 
   const scoring = useMemo(
     () => scoringFor(kind, coachProfile?.scoring, fitnessTests, state.programId),
     [kind, coachProfile?.scoring, fitnessTests, state.programId],
   );
 
-  const say = (t: string) => settings.voice && speak(t);
-  const tone = (k: BeepKind) => settings.beeps && beep(k);
+  const cue = (id: CueId) => {
+    if (settings.voice) void playCue(id);
+  };
+  const sequence = (ids: readonly CueId[]) => {
+    if (settings.voice) void playSequence(ids);
+  };
+  const tone = (kind: BeepKind) => settings.beeps && beep(kind);
 
   // Keep the state on the device so a reload resumes; stop everything when the screen closes.
   useEffect(() => {
@@ -164,18 +174,23 @@ export function FitnessTest({ data, kind, onDone, onExit }: { data: AppData; kin
     setKeepAwake(true);
     return () => {
       setKeepAwake(false);
-      stopSpeaking();
+      stopRecordedCoach();
       endTimer();
       cancelRestReminder();
     };
   }, []);
+  const audioStep = useRef(state.step);
+  useEffect(() => {
+    if (audioStep.current !== state.step) stopRecordedCoach();
+    audioStep.current = state.step;
+  }, [state.step]);
 
   // Move the phases by the wall clock.
   useEffect(() => {
     if (state.phase === 'getready' || state.phase === 'active') setState((s) => advance(s, now));
   }, [now, state.phase]);
 
-  // Spoken calls and beeps.
+  // Spoken calls and beeps. Countdown recordings start once as protected sequences; visuals keep wall-clock time.
   const last = useRef({ step: state.step, phase: state.phase, rem: phaseRemaining(state, Date.now()), rest: restRemaining(state, Date.now()) });
   useEffect(() => {
     const prev = last.current;
@@ -183,30 +198,31 @@ export function FitnessTest({ data, kind, onDone, onExit }: { data: AppData; kin
     const rest = restRemaining(state, now);
     if (prev.step === state.step) {
       if (prev.phase === state.phase && (state.phase === 'getready' || state.phase === 'active') && prev.rem !== null && rem !== null && prev.rem - rem <= 5) {
-        for (const c of callsFor(state.phase, prev.rem, rem)) {
-          if (c.say) say(c.say);
-          if (c.beep) tone(c.beep);
+        if (state.phase === 'getready' && prev.rem > 3 && rem === 3) sequence(START_COUNTDOWN_SEQUENCE);
+        if (state.phase === 'active' && prev.rem > 10 && rem === 10) sequence(FITNESS_EVENT_COUNTDOWN_SEQUENCE);
+        for (const call of callsFor(state.phase, prev.rem, rem)) {
+          // The protected sequences own the recorded 3-2-1-Go and 10-through-1-Stop clips.
+          if (state.phase === 'active' && (call.say === 'One minute remaining' || call.say === 'Thirty seconds remaining')) {
+            const recorded = fitnessCallCue(call.say);
+            if (recorded) cue(recorded);
+          }
+          if (call.beep) tone(call.beep);
         }
-      } else if (prev.phase === 'ready' && state.phase === 'getready') say('Get set');
-      else if (prev.phase === 'getready' && state.phase === 'active') {
-        tone('go');
-        say('Go');
-      } else if (prev.phase === 'active' && state.phase === 'confirm') {
+      } else if (prev.phase === 'ready' && state.phase === 'getready') cue(fitnessCue('get-set'));
+      else if (prev.phase === 'getready' && state.phase === 'active') tone('go');
+      else if (prev.phase === 'active' && state.phase === 'confirm') tone('done');
+      else if ((state.step === 'rest1' || state.step === 'rest2') && prev.rest > 0 && rest === 0) {
         tone('done');
-        say('Stop');
-      } else if ((state.step === 'rest1' || state.step === 'rest2') && prev.rest > 0 && rest === 0) {
-        tone('done');
-        say('Rest is over. Start the next event when you are ready.');
+        cue(fitnessCue('rest-over'));
       }
     }
     last.current = { step: state.step, phase: state.phase, rem, rest };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [now, state.step, state.phase]);
 
-  // Start the count editor from the tapped total when an event ends.
+  // Rep entry starts blank for every completed event; blank is never treated as zero.
   useEffect(() => {
-    if (state.phase === 'confirm') setCount(String(state.taps));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (state.phase === 'confirm') setCount('');
   }, [state.phase, state.step]);
 
   // Rest reminder with the phone locked.
@@ -223,11 +239,11 @@ export function FitnessTest({ data, kind, onDone, onExit }: { data: AppData; kin
     const event = s.step === 'pushups' ? 'Push-ups' : s.step === 'situps' ? 'Sit-ups' : null;
     if (event && (s.phase === 'getready' || s.phase === 'active')) {
       const len = s.phase === 'getready' ? 10_000 : 120_000;
-      showTimer({ workout: 'Fitness test', title: event, detail: s.phase === 'getready' ? 'Get set' : 'Tap each rep', mode: 'rest', start: s.phaseStart, end: s.phaseStart + len });
+      showTimer({ workout: PHYSICAL_FITNESS_TEST, title: event, detail: s.phase === 'getready' ? 'Get set' : 'Count completed reps', mode: 'rest', start: s.phaseStart, end: s.phaseStart + len });
     } else if ((s.step === 'rest1' || s.step === 'rest2') && s.restStart !== null) {
-      showTimer({ workout: 'Fitness test', title: 'Rest', detail: `Next: ${s.step === 'rest1' ? 'Sit-ups' : '2-mile run'}`, mode: 'rest', start: s.restStart, end: s.restStart + 600_000 });
+      showTimer({ workout: PHYSICAL_FITNESS_TEST, title: 'Rest', detail: `Next: ${s.step === 'rest1' ? 'Sit-ups' : '2-mile run'}`, mode: 'rest', start: s.restStart, end: s.restStart + 600_000 });
     } else if (s.step === 'run' && s.run.mode === 'gps' && s.run.startedAt) {
-      showTimer({ workout: 'Fitness test', title: '2-mile run', detail: 'GPS', mode: 'exercise', start: s.run.startedAt });
+      showTimer({ workout: PHYSICAL_FITNESS_TEST, title: '2-mile run', detail: 'GPS', mode: 'exercise', start: s.run.startedAt });
     } else endTimer();
   }, [state.step, state.phase, state.phaseStart, state.restStart, state.run.mode, state.run.startedAt]);
 
@@ -245,7 +261,7 @@ export function FitnessTest({ data, kind, onDone, onExit }: { data: AppData; kin
       const secs = gpsRunSeconds(res.run);
       if (secs !== null) {
         tone('done');
-        say('Two miles. Time stopped.');
+        cue(fitnessCue('two-miles-stopped'));
         applyNow({ type: 'setRun', seconds: secs, source: 'gps' });
       } else applyNow({ type: 'gps', data: res.run });
     }, setGps).then((fn) => {
@@ -279,7 +295,7 @@ export function FitnessTest({ data, kind, onDone, onExit }: { data: AppData; kin
     onExit();
   }
 
-  const title = KIND_TITLE[kind];
+  const title = TEST_KIND_LABEL[kind];
   const infoFor = info === 'pushups' ? { t: 'Push-up event', s: PUSHUP_INFO } : info === 'situps' ? { t: 'Sit-up event', s: SITUP_INFO } : info === 'run' ? { t: '2-mile run', s: RUN_INFO } : null;
   const infoKey = state.step === 'pushups' ? 'pushups' : state.step === 'situps' ? 'situps' : state.step === 'run' ? 'run' : null;
 
@@ -304,15 +320,26 @@ export function FitnessTest({ data, kind, onDone, onExit }: { data: AppData; kin
             setCount={setCount}
             onInfo={() => setInfo(state.step === 'pushups' ? 'pushups' : 'situps')}
             onStart={() => { unlockAudio(); send({ type: 'startEvent' }); }}
-            onTap={() => { tapHaptic(); send({ type: 'tap' }); }}
-            onUndo={() => send({ type: 'undo' })}
-            onConfirm={() => send({ type: 'confirm', count: Number(count) })}
+            onConfirm={() => {
+              if (validRepCount(count)) send({ type: 'confirm', count: Number(count) });
+            }}
           />
         )}
         {(state.step === 'rest1' || state.step === 'rest2') && (
           <Rest state={state} now={now} next={state.step === 'rest1' ? 'Sit-ups' : '2-mile run'} onNext={() => { unlockAudio(); send({ type: 'endRest' }); }} />
         )}
-        {state.step === 'run' && <RunStep state={state} gps={gps} onInfo={() => setInfo('run')} send={send} />}
+        {state.step === 'run' && (
+          <RunStep
+            state={state}
+            gps={gps}
+            onInfo={() => setInfo('run')}
+            send={send}
+            onStartGps={() => {
+              tone('go');
+              cue(fitnessCue('go'));
+            }}
+          />
+        )}
         {state.step === 'results' && <Results state={state} scoring={scoring} onSave={save} onDiscard={() => setConfirmExit(true)} />}
       </div>
       {infoFor && <InfoSheet title={infoFor.t} sections={infoFor.s} onClose={() => setInfo(null)} />}
@@ -320,14 +347,14 @@ export function FitnessTest({ data, kind, onDone, onExit }: { data: AppData; kin
         <div className="overlay" onClick={() => setConfirmExit(false)}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
             <div className="grabber" />
-            <h2 style={{ fontSize: '1.3rem' }}>{state.step === 'results' ? "Leave without saving?" : 'End this test?'}</h2>
-            <p className="muted small">The results of this test will not be saved.</p>
+            <h2 style={{ fontSize: '1.3rem' }}>{state.step === 'results' ? "Leave without saving?" : 'End this Physical Fitness Test?'}</h2>
+            <p className="muted small">The results of this Physical Fitness Test will not be saved.</p>
             <div className="stack">
               <button className="primary" onClick={() => setConfirmExit(false)}>
                 {state.step === 'results' ? 'Back to results' : 'Keep going'}
               </button>
               <button className="text-btn danger" onClick={exit}>
-                End test
+                End Physical Fitness Test
               </button>
             </div>
           </div>
@@ -344,8 +371,8 @@ function scoringLine(scoring: ReturnType<typeof scoringFor>): string {
 function Intro({ scoring, kind, onStart }: { scoring: ReturnType<typeof scoringFor>; kind: TestKind; onStart: () => void }) {
   return (
     <>
-      <h1 className="pt-h">{kind === 'practice' ? 'Practice fitness test' : `${KIND_TITLE[kind]}: fitness test`}</h1>
-      <p className="pt-sub">The fitness test, in this order:</p>
+      <h1 className="pt-h">{TEST_KIND_LABEL[kind]}</h1>
+      <p className="pt-sub">The {PHYSICAL_FITNESS_TEST}, in this order:</p>
       <ol className="pt-lines">
         <li>
           <span className="n">1</span>
@@ -366,7 +393,7 @@ function Intro({ scoring, kind, onStart }: { scoring: ReturnType<typeof scoringF
           </span>
         </li>
       </ol>
-      <p className="pt-note">There is a 10-minute rest between events. You can end a rest early. For each event you tap once per correct rep, and you can correct the count at the end. Find a partner or a mat for the sit-ups.</p>
+      <p className="pt-note">There is a 10-minute rest between events. You can end a rest early. Count your completed reps and enter each total when time ends. Find a partner or a mat for the sit-ups.</p>
       <p className="pt-scoring">{scoringLine(scoring)}</p>
       <p className="pt-note">{BRAND_NAME} is a tracking tool and doesn't give medical advice.</p>
       <div className="pt-actions">
@@ -387,8 +414,6 @@ function Event({
   setCount,
   onInfo,
   onStart,
-  onTap,
-  onUndo,
   onConfirm,
 }: {
   state: TestState;
@@ -399,8 +424,6 @@ function Event({
   setCount: (v: string) => void;
   onInfo: () => void;
   onStart: () => void;
-  onTap: () => void;
-  onUndo: () => void;
   onConfirm: () => void;
 }) {
   const rem = phaseRemaining(state, now);
@@ -420,7 +443,7 @@ function Event({
           </li>
           <li>
             <span className="n">3</span>
-            <span>Tap the big button once for each correct rep. Use Undo if one does not count.</span>
+            <span>Count your completed reps. Enter the total when time ends.</span>
           </li>
         </ul>
         <button className="link" style={{ justifySelf: 'center', alignSelf: 'center' }} onClick={onInfo}>
@@ -443,40 +466,25 @@ function Event({
     );
   if (state.phase === 'active')
     return (
-      <>
-        <div className="pt-sub">{name}</div>
+      <div className="pt-center pt-active">
+        <h1 className="pt-h">{name}</h1>
         <div className={`pt-clock ${rem !== null && rem <= 10 ? 'warn' : ''}`}>{fmtClock(rem ?? 0)}</div>
-        <button className="pt-tap" aria-label={`Count a ${name === 'Push-ups' ? 'push-up' : 'sit-up'}`} onClick={onTap}>
-          <span className="count">{state.taps}</span>
-          <span className="label">Tap each rep</span>
-        </button>
-        <div className="pt-undo">
-          <button className="secondary" onClick={onUndo} disabled={state.taps === 0}>
-            Undo
-          </button>
-          <span className="reps">{name}</span>
-        </div>
-      </>
+        <p className="pt-active-note">Count your completed reps. Enter the total when time ends.</p>
+      </div>
     );
-  const n = Number(count);
+  const valid = validRepCount(count);
   return (
     <>
-      <h1 className="pt-h">Time</h1>
-      <p className="pt-sub">Check your {name.toLowerCase()} count and correct it if needed.</p>
+      <h1 className="pt-h">How many reps did you complete?</h1>
       <div className="pt-center">
-        <div className="pt-count-edit">
-          <button aria-label="One less" onClick={() => setCount(String(Math.max(0, (Number.isFinite(n) ? n : 0) - 1)))}>
-            −
-          </button>
-          <input aria-label={`${name} count`} type="number" inputMode="numeric" min={0} max={300} value={count} onChange={(e) => setCount(e.target.value)} />
-          <button aria-label="One more" onClick={() => setCount(String(Math.min(300, (Number.isFinite(n) ? n : 0) + 1)))}>
-            +
-          </button>
-        </div>
-        <div className="pt-sub">{name}</div>
+        <label className="pt-count-field">
+          <span>Completed reps</span>
+          <input aria-label="Completed reps" type="number" inputMode="numeric" min={0} max={MAX_REPS} step={1} value={count} onChange={(e) => setCount(e.target.value)} />
+        </label>
+        {!valid && count.trim() !== '' && <p className="pt-err">Enter a whole number from 0 to {MAX_REPS}.</p>}
       </div>
       <div className="pt-actions">
-        <button className="primary big" disabled={count.trim() === '' || !Number.isFinite(n) || n < 0} onClick={onConfirm}>
+        <button className="primary big" disabled={!valid} onClick={onConfirm}>
           Confirm
         </button>
       </div>
@@ -503,10 +511,11 @@ function Rest({ state, now, next, onNext }: { state: TestState; now: number; nex
   );
 }
 
-function RunStep({ state, gps, onInfo, send }: { state: TestState; gps: GpsStatus; onInfo: () => void; send: (a: TestAction) => void }) {
+function RunStep({ state, gps, onInfo, send, onStartGps }: { state: TestState; gps: GpsStatus; onInfo: () => void; send: (a: TestAction) => void; onStartGps: () => void }) {
   const mode = state.run.mode;
-  const [text, setText] = useState('');
-  const [bad, setBad] = useState(false);
+  const [minutes, setMinutes] = useState('');
+  const [seconds, setSeconds] = useState('');
+  const secondsRef = useRef<HTMLInputElement>(null);
   const now = useTick(500);
   if (mode === 'choose')
     return (
@@ -529,33 +538,61 @@ function RunStep({ state, gps, onInfo, send }: { state: TestState; gps: GpsStatu
       </>
     );
   if (mode === 'manual') {
-    const secs = parseRun(text);
+    const secs = runEntrySeconds(minutes, seconds);
+    const typed = minutes !== '' || seconds !== '';
+    const digits = (value: string) => value.replace(/\D/g, '').slice(0, 2);
     return (
       <>
         <h1 className="pt-h">Your 2-mile time</h1>
-        <p className="pt-sub">Minutes and seconds, like 16:15</p>
+        <p className="pt-sub">Minutes and seconds, like 16 and 15</p>
         <div className="pt-center">
-          <input
-            className="pt-time"
-            aria-label="2-mile time (mm:ss)"
-            inputMode="numeric"
-            placeholder="mm:ss"
-            value={text}
-            maxLength={6}
-            onChange={(e) => {
-              setText(e.target.value.replace(/[^0-9:]/g, ''));
-              setBad(false);
-            }}
-          />
-          {bad && <p className="pt-err">Enter the time as minutes:seconds, for example 14:30.</p>}
+          <div className="pt-time-row">
+            <label className="pt-time-field">
+              <span>Minutes</span>
+              <input
+                className="pt-time"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength={2}
+                placeholder="00"
+                autoComplete="off"
+                value={minutes}
+                onChange={(e) => {
+                  const v = digits(e.target.value);
+                  setMinutes(v);
+                  if (v.length === 2) secondsRef.current?.focus();
+                }}
+              />
+            </label>
+            <span className="pt-time-colon" aria-hidden="true">
+              :
+            </span>
+            <label className="pt-time-field">
+              <span>Seconds</span>
+              <input
+                ref={secondsRef}
+                className="pt-time"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength={2}
+                placeholder="00"
+                autoComplete="off"
+                value={seconds}
+                onChange={(e) => setSeconds(digits(e.target.value))}
+              />
+            </label>
+          </div>
+          {typed && secs === null && <p className="pt-err">Enter minutes 0 to 99 and seconds 0 to 59. The time must be above zero.</p>}
         </div>
         <div className="pt-actions">
           <button
             className="primary big"
-            disabled={!text}
-            onClick={() => (secs !== null && secs > 0 ? send({ type: 'setRun', seconds: secs, source: 'manual' }) : setBad(true))}
+            disabled={secs === null}
+            onClick={() => secs !== null && send({ type: 'setRun', seconds: secs, source: 'manual' })}
           >
-            Continue
+            Save time
           </button>
           <button className="text-btn" onClick={() => send({ type: 'chooseRun', mode: 'choose' })}>
             Back
@@ -598,7 +635,14 @@ function RunStep({ state, gps, onInfo, send }: { state: TestState; gps: GpsStatu
       </div>
       <div className="pt-actions">
         {!started && (
-          <button className="primary big" disabled={gps === 'denied'} onClick={() => send({ type: 'startGps' })}>
+          <button
+            className="primary big"
+            disabled={gps === 'denied'}
+            onClick={() => {
+              onStartGps();
+              send({ type: 'startGps' });
+            }}
+          >
             Start run
           </button>
         )}

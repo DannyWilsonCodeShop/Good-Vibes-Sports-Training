@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { sprintResultCues, START_COUNTDOWN_SEQUENCE } from '../coach/cues';
 import { unlockAudio } from '../coach/audio';
 import type { SessionItem } from '../engine/types';
 import type { Coach } from './Wizard';
@@ -12,11 +13,6 @@ export function fmtSprint(sec: number): string {
   const m = Math.floor(tenths / 60);
   return `${m}:${(tenths - m * 60).toFixed(1).padStart(4, '0')}`;
 }
-
-const spokenSprint = (sec: number) => {
-  const s = Math.round(sec);
-  return s < 60 ? `${s} seconds` : `${Math.floor(s / 60)} minute ${s % 60} seconds`;
-};
 
 /**
  * Timed sprint (17s): START -> 3-2-1 -> GO -> stopwatch -> STOP -> result (reward under a minute) -> logged.
@@ -65,6 +61,7 @@ export function SprintTimer({ item, coach, onDone, paused = false }: { item: Ses
 
   function start() {
     unlockAudio();
+    coach.sequence(START_COUNTDOWN_SEQUENCE);
     setPhase('count');
     [3, 2, 1].forEach((n, i) =>
       timers.current.push(
@@ -81,7 +78,6 @@ export function SprintTimer({ item, coach, onDone, paused = false }: { item: Ses
         setNow(t);
         setPhase('run');
         coach.tone('go');
-        coach.say('Go');
       }, 3000),
     );
   }
@@ -91,8 +87,9 @@ export function SprintTimer({ item, coach, onDone, paused = false }: { item: Ses
     setResult(sec);
     setPhase('result');
     const fast = sec < SPRINT_GOAL_SEC;
+    const isNewBest = best !== null && sec < best;
     coach.tone('done');
-    coach.say(fast ? `${spokenSprint(sec)}. Under a minute!` : `${spokenSprint(sec)}.`);
+    coach.sequence(['stop', ...sprintResultCues(fast, isNewBest)]);
   }
 
   const running = ((pausedAt ?? now) - startAt) / 1000;

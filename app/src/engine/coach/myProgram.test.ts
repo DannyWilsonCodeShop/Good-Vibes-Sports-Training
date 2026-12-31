@@ -21,6 +21,7 @@ import {
   workoutTotals,
 } from './myProgram';
 import { defaultProfile, type FitnessTestRecord, type PlannedWorkout, type Program, type ProgramWeek } from './types';
+import { TEST_KIND_LABEL } from './fitnessTestLabels';
 
 const WS = '2025-01-06'; // Monday
 const item = (id: string, day: number, over: Partial<PlannedWorkout> = {}): PlannedWorkout => ({
@@ -97,7 +98,7 @@ describe('totals and header', () => {
     expect(currentWeekN(ws, '2024-12-01')).toBe(1);
     expect(currentWeekN(ws, '2026-01-01')).toBe(2);
     expect(nextOfKind(ws, 'checkin', '2025-01-08')).toMatchObject({ date: WS, due: true });
-    expect(nextOfKind(ws, 'test', '2025-01-08')).toMatchObject({ date: '2025-01-19', due: false, name: 'Post-test' });
+    expect(nextOfKind(ws, 'test', '2025-01-08')).toMatchObject({ date: '2025-01-19', due: false, name: 'Post-test · Physical Fitness Test' });
   });
   it('picks the check-in kind', () => {
     expect(checkInKindFor(program(), week([], 0))).toBe('start');
@@ -105,9 +106,17 @@ describe('totals and header', () => {
     expect(checkInKindFor(program({ testChoice: 'before' }), week([], 1))).toBe('weekly');
     expect(checkInKindFor(program(), week([], 12))).toBe('end');
   });
+  it('uses milestone labels and displays legacy Practice records generically', () => {
+    expect(TEST_KIND_LABEL).toEqual({
+      pre: 'Pre-test · Physical Fitness Test',
+      mid: 'Benchmark test · Physical Fitness Test',
+      post: 'Post-test · Physical Fitness Test',
+      practice: 'Physical Fitness Test',
+    });
+  });
   it('names items', () => {
     expect(itemName(item('a', 0, { type: 'run', variant: 'speed' }))).toBe('Speed run');
-    expect(itemName(item('a', 0, { kind: 'test', variant: 'mid' }))).toBe('Mid-test');
+    expect(itemName(item('a', 0, { kind: 'test', variant: 'mid' }))).toBe('Benchmark test · Physical Fitness Test');
   });
 });
 

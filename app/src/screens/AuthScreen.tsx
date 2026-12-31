@@ -94,87 +94,91 @@ export function AuthScreen({ onSignedIn }: { onSignedIn: (u: User) => void }) {
   };
 
   return (
-    <main>
-      <div style={{ display: 'flex', justifyContent: 'center', marginTop: 30, marginBottom: 6 }}>
-        <img className="logo" src="/logo.png" alt="Starting Line" style={{ width: 240, maxWidth: '100%', margin: 0 }} />
-      </div>
-      <div className="head center" style={{ marginTop: 14 }}>
-        <h1>{titles[mode]}</h1>
-        <p className="muted">Strength, plyometrics, basketball and running. Your workouts sync to your account.</p>
-      </div>
-      <form className="card" onSubmit={submit}>
-        {mode === 'signup' && (
-          <div className="row" style={{ gap: 10, alignItems: 'stretch' }}>
-            <label className="field" style={{ flex: 1 }}>
-              First name
-              <input required maxLength={50} value={firstName} onChange={(e) => setFirstName(e.target.value)} autoComplete="given-name" />
-            </label>
-            <label className="field" style={{ flex: 1 }}>
-              Last name
-              <input maxLength={50} value={lastName} onChange={(e) => setLastName(e.target.value)} autoComplete="family-name" />
-            </label>
+    <main className="auth-shell">
+      <img className="auth-track" src="/login-track.svg" alt="" aria-hidden="true" draggable="false" />
+      <div className="auth-content">
+        <img className="auth-wordmark" src="/logo.png" alt="Starting Line" />
+        <section className="auth-card" aria-labelledby="auth-title">
+          <div className="auth-head center">
+            <h1 id="auth-title">{titles[mode]}</h1>
+            <p className="muted">Strength, plyometrics, basketball and running. Your workouts sync to your account.</p>
           </div>
-        )}
-        <label className="field">
-          Email
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-            inputMode="email"
-            disabled={mode === 'confirm' || mode === 'reset'}
-          />
-        </label>
-        {(mode === 'confirm' || mode === 'reset') && (
-          <label className="field">
-            Code from your email
-            <input required value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" />
-          </label>
-        )}
-        {(mode === 'signin' || mode === 'signup' || mode === 'reset' || (mode === 'confirm' && !password)) && (
-          <label className="field">
-            {mode === 'reset' ? 'New password' : 'Password'}
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-            />
-          </label>
-        )}
-        {mode === 'signup' && <p className="tiny muted">{TRACKING_NOTICE}</p>}
-        {info && <p className="small accent-text">{info}</p>}
-        {error && <p className="error">{error}</p>}
-        <button className="primary" disabled={busy}>
-          {busy ? 'One moment…' : buttons[mode]}
-        </button>
-      </form>
 
-      <div className="stack center">
-        {mode === 'signin' && (
-          <>
-            <button className="link" onClick={() => { setMode('signup'); setError(null); }}>
-              New here? Create an account
+          <form className="auth-form" onSubmit={submit}>
+            {mode === 'signup' && (
+              <div className="auth-name-row">
+                <label className="field">
+                  First name
+                  <input required maxLength={50} value={firstName} onChange={(e) => setFirstName(e.target.value)} autoComplete="given-name" />
+                </label>
+                <label className="field">
+                  Last name
+                  <input maxLength={50} value={lastName} onChange={(e) => setLastName(e.target.value)} autoComplete="family-name" />
+                </label>
+              </div>
+            )}
+            <label className="field">
+              Email
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                inputMode="email"
+                disabled={mode === 'confirm' || mode === 'reset'}
+              />
+            </label>
+            {(mode === 'confirm' || mode === 'reset') && (
+              <label className="field">
+                Code from your email
+                <input required value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" />
+              </label>
+            )}
+            {(mode === 'signin' || mode === 'signup' || mode === 'reset' || (mode === 'confirm' && !password)) && (
+              <label className="field">
+                {mode === 'reset' ? 'New password' : 'Password'}
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                />
+              </label>
+            )}
+            {mode === 'signup' && <p className="tiny muted auth-notice">{TRACKING_NOTICE}</p>}
+            {info && <p className="small accent-text auth-message" role="status">{info}</p>}
+            {error && <p className="error auth-message" role="alert">{error}</p>}
+            <button className="primary" disabled={busy} aria-busy={busy}>
+              {busy ? 'One moment…' : buttons[mode]}
             </button>
-            <button className="link muted" onClick={() => { setMode('forgot'); setError(null); }}>
-              Forgot password
-            </button>
-          </>
-        )}
-        {mode === 'confirm' && (
-          <button className="link" onClick={() => run(async () => { await resendCode(email); setInfo('New code sent.'); })}>
-            Send a new code
-          </button>
-        )}
-        {mode !== 'signin' && (
-          <button className="link muted" onClick={() => { setMode('signin'); setError(null); setInfo(null); }}>
-            Back to sign in
-          </button>
-        )}
+          </form>
+
+          <div className="auth-links center">
+            {mode === 'signin' && (
+              <>
+                <button type="button" className="link" onClick={() => { setMode('signup'); setError(null); }}>
+                  New here? Create an account
+                </button>
+                <button type="button" className="link muted" onClick={() => { setMode('forgot'); setError(null); }}>
+                  Forgot password
+                </button>
+              </>
+            )}
+            {mode === 'confirm' && (
+              <button type="button" className="link" onClick={() => run(async () => { await resendCode(email); setInfo('New code sent.'); })}>
+                Send a new code
+              </button>
+            )}
+            {mode !== 'signin' && (
+              <button type="button" className="link muted" onClick={() => { setMode('signin'); setError(null); setInfo(null); }}>
+                Back to sign in
+              </button>
+            )}
+          </div>
+        </section>
       </div>
     </main>
   );

@@ -1,7 +1,6 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { encouragement, finishGreeting } from '../coach/greeting';
-import { englishVoices } from '../coach/voices';
+import { encouragement } from '../coach/greeting';
 import { PALETTE, contrast } from '../theme';
 import { stretchAt } from '../screens/StretchGuide';
 import { needsWeighIn } from './body';
@@ -212,40 +211,10 @@ describe('Property 11: neutral encouragement', () => {
   const banned = /health|lose|burn|guarantee|results|weight loss|fat|calorie/i;
   it('never empty, never a claim', () => {
     fc.assert(
-      fc.property(fc.integer({ min: 0, max: 30 }), fc.integer({ min: 1, max: 21 }), fc.integer({ min: 0, max: 52 }), fc.option(fc.constantFrom('Dan', 'Ana'), { nil: undefined }), (count, goal, streak, name) => {
-        const e = encouragement({ start: '2027-01-18', count, goal, met: count >= goal }, streak);
-        const f = finishGreeting(name, count, goal);
-        for (const line of [e, f]) {
-          expect(line.length).toBeGreaterThan(0);
-          expect(line).not.toMatch(banned);
-        }
-      }),
-      RUNS,
-    );
-  });
-});
-
-// Feature: app-update-feedback, Property 12: English voice filter
-describe('Property 12: English voice filter', () => {
-  const voiceArb = fc.record({
-    name: fc.constantFrom('Samantha', 'Alex (Premium)', 'Daniel (Enhanced)', 'Karen', 'Thomas', 'Ava (Enhanced)', 'Zoe (Premium)'),
-    lang: fc.constantFrom('en-US', 'en_GB', 'EN', 'en-AU', 'En-ie', 'fr-FR', 'es-ES', 'de-DE', 'ja-JP', ''),
-    voiceURI: fc.constantFrom('com.apple.voice.compact.a', 'com.apple.voice.enhanced.b', 'com.apple.voice.premium.c', 'com.apple.voice.compact.d', 'x.y', 'z.premium', 'w.enhanced'),
-  });
-  const isEn = (l: string) => l.toLowerCase().startsWith('en');
-  const rank = (v: { name: string; voiceURI: string }) => (/premium/i.test(v.voiceURI + v.name) ? 0 : /enhanced/i.test(v.voiceURI + v.name) ? 1 : 2);
-  it('English only, no duplicates or loss, best quality first', () => {
-    fc.assert(
-      fc.property(fc.array(voiceArb, { maxLength: 15 }), (voices) => {
-        const out = englishVoices(voices);
-        expect(out.every((v) => isEn(v.lang))).toBe(true);
-        expect(new Set(out.map((v) => v.voiceURI)).size).toBe(out.length);
-        // no loss: every English voiceURI in the input is in the output
-        expect(new Set(out.map((v) => v.voiceURI))).toEqual(new Set(voices.filter((v) => isEn(v.lang)).map((v) => v.voiceURI)));
-        // nothing invented: each output voice is one of the inputs
-        expect(out.every((o) => voices.some((v) => v.voiceURI === o.voiceURI && v.name === o.name && v.lang === o.lang))).toBe(true);
-        const q = out.map(rank);
-        expect(q).toEqual([...q].sort((a, b) => a - b));
+      fc.property(fc.integer({ min: 0, max: 30 }), fc.integer({ min: 1, max: 21 }), fc.integer({ min: 0, max: 52 }), (count, goal, streak) => {
+        const line = encouragement({ start: '2027-01-18', count, goal, met: count >= goal }, streak);
+        expect(line.length).toBeGreaterThan(0);
+        expect(line).not.toMatch(banned);
       }),
       RUNS,
     );

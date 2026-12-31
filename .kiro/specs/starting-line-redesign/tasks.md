@@ -30,6 +30,30 @@ Theme and logo first (so every screen picks up the new look), then the rename, t
   - [x] 4.1 Check, deploy, sync iOS, update the Documents copy, commit and push
     - _Requirements: 1.1, 2.2, 5.3_
 
+- [x] 5. Recorded coach foundation
+  - [x] 5.1 Validate and convert Batch 1, add the typed 66-cue manifest, recorded audio player with flush, stop, ducking and next-cue preload, Settings preview, missing-file fallback and coverage/size/startup tests; keep production workouts on one generated voice and do not deploy
+    - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9_
+
+- [x] 6. Complete recorded coach
+  - [x] 6.1 Validate and convert Batches 2 through 7; expand the manifest to 312 cues; add ordered cue sequences and map every Strength, Plyometrics, Calisthenics, Basketball, stretch, Yoga, run, interval and Fitness Test speech event; keep dynamic values visual; replace the voice picker with recorded coach On or Off; remove generated text-to-speech code, package and patch; set readiness true only at zero uncovered call sites; unit, coverage, size and browser tests
+    - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9_
+  - [x] 6.2 Typecheck, all tests, production build, iOS sync and Release build, browser checks, sync the Documents copy for physical-iPhone testing; do not deploy, commit or push
+    - _Requirements: 7.10_
+
+- [x] 7. Wordmark app icon
+  - [x] 7.1 Build an opaque 1024-pixel iPhone app icon from only the Starting Line words, no track, stacked for thumbnail readability on mint; compile the asset catalog and inspect thumbnail-size renders; do not deploy, commit or push
+    - _Requirements: 2.2_
+  - [x] 7.2 Add the locally bundled perspective race-track SVG behind the sign-in flow, with the wordmark and readable translucent card; browser checks for all auth states at both phone sizes, sync Documents and build iOS Release; do not deploy, commit or push
+    - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6_
+
+- [x] 8. Physical Fitness Test and clearer exclusions
+  - [x] 8.1 Remove every Practice test entry point; use Physical Fitness Test with Pre-test before week 1, Post-test at the end and Benchmark at week 13 for 26-week Programs; keep legacy records readable; remove the Setup test-timing choice; change leave-out pills and summary to the six No labels; unit/property tests and browser checks; sync Documents but do not deploy, commit or push
+    - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 10.1, 10.2, 10.3, 11.1, 11.2, 11.3, 11.4, 11.5_
+
+- [x] 9. One locked coach voice
+  - [x] 9.1 Repeatable Polly generation script (generative Matthew, en-US) from voice-scripts.json for all 312 cues, trim and loudness-match, convert to 48 kHz mono AAC M4A in the existing folders and names, update the build report and size checks, tests for script coverage and failure safety, rebuild, iOS sync and Release build; do not deploy, commit or push
+    - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6_
+
 ## Notes
 
 - Property tests use fast-check with at least 100 runs, tagged `// Feature: starting-line-redesign, Property N`.
@@ -45,7 +69,14 @@ Theme and logo first (so every screen picks up the new look), then the rename, t
     { "id": 2, "tasks": ["2.1"] },
     { "id": 3, "tasks": ["2.2", "3.1"] },
     { "id": 4, "tasks": ["3.2"] },
-    { "id": 5, "tasks": ["4.1"] }
+    { "id": 5, "tasks": ["4.1"] },
+    { "id": 6, "tasks": ["5.1"] },
+    { "id": 7, "tasks": ["6.1"] },
+    { "id": 8, "tasks": ["6.2"] },
+    { "id": 9, "tasks": ["7.1"] },
+    { "id": 10, "tasks": ["7.2"] },
+    { "id": 11, "tasks": ["8.1"] },
+    { "id": 12, "tasks": ["9.1"] }
   ]
 }
 ```
