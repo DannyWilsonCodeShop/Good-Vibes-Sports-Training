@@ -12,8 +12,12 @@ from PIL import Image
 from make_starting_line_icon import (
     LINE_SOURCE_BOX,
     LINE_WIDTH,
-    MINT_RGB,
+    CORAL_RGB,
+    GRADIENT_BOTTOM_RGB,
+    GRADIENT_TOP_RGB,
     PREVIEW_SIZES,
+    coral_bar_pixel_count,
+    white_letter_pixel_count,
     SAFE_MARGIN,
     SOURCE_PATH,
     STARTING_SOURCE_BOX,
@@ -60,7 +64,7 @@ class StartingLineIconTests(unittest.TestCase):
             root = Path(temporary)
             output = root / "CatalogIcon.png"
             previews = root / "previews"
-            written, artwork_bounds, _ = write_outputs(
+            written, artwork_bounds, element_bounds = write_outputs(
                 icon_path=output,
                 preview_dir=previews,
             )
@@ -69,11 +73,27 @@ class StartingLineIconTests(unittest.TestCase):
                 self.assertEqual(icon.size, (1024, 1024))
                 self.assertEqual(icon.mode, "RGB")
                 self.assertEqual(validate_icon(icon), artwork_bounds)
-                self.assertEqual(icon.getpixel((0, 0)), MINT_RGB)
+                top, bottom = icon.getpixel((0, 0)), icon.getpixel((0, 1023))
+                # Top is light teal plus the 22% white highlight; bottom is deep teal.
+                self.assertTrue(all(abs(a - b) <= 2 for a, b in zip(bottom, GRADIENT_BOTTOM_RGB)))
+                self.assertGreater(top[1], GRADIENT_TOP_RGB[1])
+                self.assertGreater(top[0], bottom[0])
+                self.assertGreater(white_letter_pixel_count(icon), 20000)
+                self.assertGreater(coral_bar_pixel_count(icon), 3000)
+                bar = element_bounds["BAR"]
+                line = element_bounds["LINE"]
+                self.assertAlmostEqual((bar[2] - bar[0]) / (line[2] - line[0]), 0.40, delta=0.01)
+                self.assertEqual(bar[3] - bar[1], 20)
+                self.assertEqual(icon.getpixel(((bar[0] + bar[2]) // 2, (bar[1] + bar[3]) // 2)), CORAL_RGB)
+                self.assertEqual(element_bounds["STARTING"][2] - element_bounds["STARTING"][0], 800)
+                self.assertEqual(line[2] - line[0], 520)
+                group_top, group_bottom = element_bounds["STARTING"][1], bar[3]
+                self.assertAlmostEqual(group_top, 1024 - group_bottom, delta=1)
                 self.assertGreaterEqual(artwork_bounds[0], SAFE_MARGIN)
                 self.assertGreaterEqual(artwork_bounds[1], SAFE_MARGIN)
                 self.assertLessEqual(artwork_bounds[2], 1024 - SAFE_MARGIN)
                 self.assertLessEqual(artwork_bounds[3], 1024 - SAFE_MARGIN)
+            self.assertTrue((previews / "icon-rounded-180.png").is_file())
             for size in PREVIEW_SIZES:
                 preview_path = previews / f"icon-{size}.png"
                 self.assertTrue(preview_path.is_file())

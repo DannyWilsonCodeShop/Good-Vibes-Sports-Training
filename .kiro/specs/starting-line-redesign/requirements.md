@@ -37,7 +37,7 @@ The planning rules, the workouts, the saved data and the AWS services stay as th
 #### Acceptance Criteria
 
 1. THE App SHALL use the Logo in the header of Home, on the sign-in screen and on the Setup welcome screen, sized so the wordmark stays readable on a 375-point-wide screen.
-2. THE iPhone app icon SHALL use only the words STARTING LINE from the Logo, with no Track_Mark, arranged for readability at thumbnail size on a mint background with no transparent pixels. THE web icons and iPhone splash screen MAY keep the Track_Mark.
+2. THE iPhone app icon SHALL use only the words STARTING LINE from the Logo, with no Track_Mark, arranged for readability at thumbnail size, with no transparent pixels. The approved design is a teal gradient background with a soft top highlight, white letters with a navy outline and soft shadow, and a short coral bar under LINE. THE web icons and iPhone splash screen MAY keep the Track_Mark.
 3. THE App SHALL use the Fresh_Palette on every screen, including the workout, run, yoga, fitness test, check-in, progress and settings screens, by changing the theme colors in one place.
 4. THE coral accent SHALL be used only for shapes (rings, bullets, the start line), and text SHALL meet a contrast of at least 4.5 to 1 against its background, except large bold text of 18 points or more, which SHALL meet at least 3 to 1.
 5. THE `.tsx` files SHALL contain no hex colors; colors SHALL come from the theme.

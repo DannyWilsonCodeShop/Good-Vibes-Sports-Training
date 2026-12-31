@@ -54,6 +54,10 @@ Theme and logo first (so every screen picks up the new look), then the rename, t
   - [x] 9.1 Repeatable Polly generation script (generative Matthew, en-US) from voice-scripts.json for all 312 cues, trim and loudness-match, convert to 48 kHz mono AAC M4A in the existing folders and names, update the build report and size checks, tests for script coverage and failure safety, rebuild, iOS sync and Release build; do not deploy, commit or push
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6_
 
+- [x] 10. Teal glow app icon
+  - [x] 10.1 Regenerate the iPhone app icon as option A: teal gradient (light teal top to deep teal bottom) with a soft top highlight, the original STARTING LINE letters recolored white with a navy outline and a soft drop shadow, stacked, and a short coral bar under LINE; opaque 1024 px; update the icon script and its tests; previews at 180, 120, 60 and 40 px; iOS Release build
+    - _Requirements: 2.2_
+
 ## Notes
 
 - Property tests use fast-check with at least 100 runs, tagged `// Feature: starting-line-redesign, Property N`.
@@ -76,7 +80,8 @@ Theme and logo first (so every screen picks up the new look), then the rename, t
     { "id": 9, "tasks": ["7.1"] },
     { "id": 10, "tasks": ["7.2"] },
     { "id": 11, "tasks": ["8.1"] },
-    { "id": 12, "tasks": ["9.1"] }
+    { "id": 12, "tasks": ["9.1"] },
+    { "id": 13, "tasks": ["10.1"] }
   ]
 }
 ```

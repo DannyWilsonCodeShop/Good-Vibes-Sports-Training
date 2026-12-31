@@ -352,6 +352,30 @@
         "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
         "timestamp": 1798684580545
       }
+    ],
+    "10.1 Regenerate the iPhone app icon as option A: teal gradient (light teal top to deep teal bottom) with a soft top highlight, the original STARTING LINE letters recolored white with a navy outline and a soft drop shadow, stacked, and a short coral bar under LINE; opaque 1024 px; update the icon script and its tests; previews at 180, 120, 60 and 40 px; iOS Release build": [
+      {
+        "executionId": "e2a3ee12-b8a4-427b-97ac-13d77ceffdc2",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798685607464
+      },
+      {
+        "executionId": "e2a3ee12-b8a4-427b-97ac-13d77ceffdc2",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798685623308
+      },
+      {
+        "executionId": "e2a3ee12-b8a4-427b-97ac-13d77ceffdc2",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798685726532
+      }
+    ],
+    "10. Teal glow app icon": [
+      {
+        "executionId": "e2a3ee12-b8a4-427b-97ac-13d77ceffdc2",
+        "chatSessionId": "sess_49b77b35-9b57-4071-831d-c2d14a6a3486",
+        "timestamp": 1798685726595
+      }
     ]
   }
 }
